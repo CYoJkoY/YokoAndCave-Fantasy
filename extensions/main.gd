@@ -52,15 +52,15 @@ func _on_EntitySpawner_players_spawned(players: Array) -> void:
     call_deferred("_fantasy_sacrificial_circle", players)
     call_deferred("_fantasy_clock_tower_area", players)
 
-func _on_EntitySpawner_enemy_spawned(enemy: Enemy) -> void:
+func _on_EntitySpawner_enemy_spawned(enemy) -> void:
     ._on_EntitySpawner_enemy_spawned(enemy)
     _fantasy_twin_connect(enemy)
 
-func _on_EntitySpawner_enemy_respawned(_enemy: Enemy) -> void:
+func _on_EntitySpawner_enemy_respawned(_enemy) -> void:
     ._on_EntitySpawner_enemy_respawned(_enemy)
     call_deferred("_fantasy_finish_enemy_spawn", _enemy)
 
-func _on_enemy_died(enemy: Enemy, args: Entity.DieArgs) -> void:
+func _on_enemy_died(enemy, args: Entity.DieArgs) -> void:
     ._on_enemy_died(enemy, args)
     _fantasy_lightning_chain_on_death(enemy)
     _fantasy_change_living_cursed_enemy(enemy, false)
