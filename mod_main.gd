@@ -52,6 +52,9 @@ func install_script_extensions() -> void:
         # EFFECTS: on_target_enemy_killed_buff_future_target_enemy[ 1/2 ]
         #          cannot_damage_tree[ 1/5 ]
 
+        "shooting_attack_behavior.gd",
+        # ENEMIES: Preserve calculated projectile damage when evolution resets attacks
+
         "player_run_data.gd",
         # SYSTEMS: Job[ 3/6 ]
         # EFFECTS' NAMES

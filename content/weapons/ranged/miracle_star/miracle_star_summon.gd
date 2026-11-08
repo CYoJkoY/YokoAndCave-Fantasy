@@ -7,6 +7,9 @@ const TARGET_RETRY: float = 0.16
 const LASER_COOLDOWN_MULTIPLIER: float = 1.8
 const MIN_LASER_INTERVAL: float = 0.25
 const HOVER_HEIGHT: float = 175.0
+const EXTRA_LASER_DAMAGE: float = 0.25
+const EXTRA_LASER_WIDTH: float = 0.5
+const EXTRA_LASER_COLOR: Color = Color(0.3, 1.0, 0.8)
 
 var _weapon: Weapon
 var _main: Node
@@ -168,38 +171,77 @@ func _choose_target() -> Enemy:
     return selected
 
 
+func _choose_laser_targets() -> Array:
+    var candidates: Array = []
+    for enemy in _main._entity_spawner.get_all_enemies(false):
+        if _is_valid_target(enemy) and enemy != _last_target:
+            candidates.append(enemy)
+    var remaining: Array = candidates.duplicate()
+    remaining.erase(_target)
+    var targets: Array = [_target]
+    var last_target_valid: bool = _is_valid_target(_last_target)
+    for _i in range(2):
+        if not remaining.empty():
+            var index: int = Utils.randi_range(0, remaining.size() - 1)
+            targets.append(remaining[index])
+            remaining[index] = remaining.back()
+            remaining.pop_back()
+        elif last_target_valid and not targets.has(_last_target):
+            targets.append(_last_target)
+        elif not candidates.empty():
+            targets.append(candidates[Utils.randi_range(0, candidates.size() - 1)])
+        else:
+            # A charging target can leave the enemy pool before firing.
+            targets.append(_last_target if last_target_valid else _target)
+    return targets
+
+
 func _fire() -> void:
-    var target_position: Vector2 = _target._hurtbox.global_position
+    var targets: Array = _choose_laser_targets()
+    var attack_id: int = _weapon._shooting_behavior._get_next_attack_id()
+    _last_target = _target
+    _visual.flash()
+    _cooldown = _interval - _charge_duration
+    for i in range(targets.size()):
+        var target: Enemy = targets[i]
+        var width: float = 1.0 if i == 0 else EXTRA_LASER_WIDTH
+        var tint: Color = Color.white if i == 0 else EXTRA_LASER_COLOR
+        _play_beam(target._hurtbox.global_position, width, tint)
+    for i in range(targets.size()):
+        var target: Enemy = targets[i]
+        var damage_multiplier: float = 1.0 if i == 0 else EXTRA_LASER_DAMAGE
+        if _is_valid_target(target):
+            _hit_target(target, damage_multiplier, attack_id)
+    _target = null
+
+
+func _hit_target(target: Enemy, damage_multiplier: float, attack_id: int) -> void:
+    var target_position: Vector2 = target._hurtbox.global_position
     var current: WeaponStats = _weapon.current_stats
-    _laser_hitbox.set_damage(current.damage, Hitbox.HitboxArgs.new().set_from_weapon_stats(current))
+    _laser_hitbox.set_damage(int(round(current.damage * damage_multiplier)), Hitbox.HitboxArgs.new().set_from_weapon_stats(current))
     _laser_hitbox.effect_scale = current.effect_scale
     _laser_hitbox.speed_percent_modifier = current.speed_percent_modifier
     _laser_hitbox.effects = _weapon.effects
     _laser_hitbox.projectiles_on_hit = _weapon._hitbox.projectiles_on_hit
     _laser_hitbox.damage_tracking_key_hash = _weapon._hitbox.damage_tracking_key_hash
-    _laser_hitbox.player_attack_id = _weapon._shooting_behavior._get_next_attack_id()
+    _laser_hitbox.player_attack_id = attack_id
     _laser_hitbox.ignored_objects.clear()
     _laser_hitbox.global_position = target_position
     _laser_hitbox.set_knockback((target_position - _visual.global_position).normalized(), current.knockback, current.knockback_piercing)
-    _play_beam(target_position)
-    _visual.flash()
-    _last_target = _target
-    _cooldown = _interval - _charge_duration
     _laser_hitbox.active = true
-    _target.hurt_area_entered_deferred(_laser_hitbox)
+    target.hurt_area_entered_deferred(_laser_hitbox)
     _laser_hitbox.active = false
-    _target = null
 
 
-func _play_beam(target_position: Vector2) -> void:
+func _play_beam(target_position: Vector2, width: float, tint: Color) -> void:
     for beam in _beams:
         if not beam.is_processing():
-            beam.fire(_visual.get_emitter(), target_position)
+            beam.fire(_visual.get_emitter(), target_position, width, tint)
             return
     var new_beam: Node2D = BEAM_SCENE.instance()
     add_child(new_beam)
     _beams.append(new_beam)
-    new_beam.fire(_visual.get_emitter(), target_position)
+    new_beam.fire(_visual.get_emitter(), target_position, width, tint)
 
 
 func _on_laser_hit(target: Node, damage_dealt: int) -> void:

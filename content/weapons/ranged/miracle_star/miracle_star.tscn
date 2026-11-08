@@ -4,7 +4,7 @@
 [ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/weapons/ranged/miracle_star/miracle_star_crystal_bottom_right_held_layer1_no_outline.webp" type="Texture" id=2]
 [ext_resource path="res://resources/shaders/outline.gdshader" type="Shader" id=3]
 [ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/weapons/ranged/miracle_star/miracle_star.gd" type="Script" id=9]
-[ext_resource path="res://weapons/shooting_behaviors/melee_weapon_shooting_behavior.gd" type="Script" id=4]
+[ext_resource path="res://weapons/shooting_behaviors/ranged_weapon_shooting_behavior.gd" type="Script" id=4]
 
 [sub_resource type="ShaderMaterial" id=2]
 resource_local_to_scene = true
@@ -39,6 +39,7 @@ position = Vector2( 22, 0 )
 
 [node name="Collision" parent="Sprite/Hitbox" index="0"]
 shape = SubResource( 3 )
+disabled = true
 
 [node name="Muzzle" parent="Sprite" index="1"]
 position = Vector2( 48, 0 )

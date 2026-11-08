@@ -10,6 +10,7 @@ var _length: float = 0.0
 var _arrival_time: float = 0.0
 var _impact_started: bool = false
 var _envelope: float = 0.0
+var _width: float = 1.0
 
 onready var _shaft: Sprite = $Shaft
 onready var _afterglow: Sprite = $Afterglow
@@ -28,9 +29,15 @@ func _ready() -> void:
     set_process(false)
 
 
-func fire(emitter: Node2D, target: Vector2) -> void:
+func fire(emitter: Node2D, target: Vector2, width: float = 1.0, tint: Color = Color.white) -> void:
     _emitter = emitter
     _target_position = target
+    _width = width
+    modulate = tint
+    _shaft.scale.y = 1.35 * width
+    _afterglow.scale.y = 2.3 * width
+    _muzzle.scale = Vector2(0.66, 0.22) * width
+    _impact.scale = Vector2.ONE * width
     _time = 0.0
     _impact_started = false
     _sparks.emitting = false
@@ -116,9 +123,9 @@ func _draw() -> void:
             var u: float = float(j) / 11.0
             var t: float = lerp(start, end, u)
             var side: float = 1.0 if i % 2 == 0 else -1.0
-            points.append(Vector2(t * _length, side * sin(t * PI) * (10.0 + sin(t * TAU + float(i)) * 3.0)))
+            points.append(Vector2(t * _length, side * sin(t * PI) * (10.0 + sin(t * TAU + float(i)) * 3.0) * _width))
             var brightness: float = sin(u * PI) * alpha
             colors.append(Color(tint.r, tint.g, tint.b, brightness * 0.8))
             glow_colors.append(Color(tint.r, tint.g, tint.b, brightness * 0.18))
-        draw_polyline_colors(points, glow_colors, 7.0, true)
-        draw_polyline_colors(points, colors, 1.6, true)
+        draw_polyline_colors(points, glow_colors, 7.0 * _width, true)
+        draw_polyline_colors(points, colors, 1.6 * _width, true)
