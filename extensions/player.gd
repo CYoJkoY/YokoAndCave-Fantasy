@@ -1,6 +1,7 @@
 extends "res://entities/units/player/player.gd"
 
 const FANTASY_WIG_CONFIG = preload("res://mods-unpacked/YokoAndCave-Fantasy/extensions/effects/lyd_wig/lyd_wig_config.tres")
+const FANTASY_SOUL_CRYSTAL_SHOT = preload("res://mods-unpacked/YokoAndCave-Fantasy/content/items/inmo_soul_crystal/soul_crystal_shot.gd")
 
 var consumables_picked_up_this_run: Dictionary = {}
 var _fantasy_clock_tower_hat_sprite: Sprite = null
@@ -371,6 +372,8 @@ func fa_on_soul_effect(damage_to_add: int, speed_to_add: int) -> void:
     var soul_duration: float = 2.5 + RunData.get_player_effect(Utils.fantasy_soul_duration_hash, player_index)
     var timer: SceneTreeTimer = get_tree().create_timer(soul_duration, false)
     var _e: int = timer.connect("timeout", self , "fa_on_soul_effect_timer_timeout", [soul_effect])
+    # SoulEffect has already added this pickup; enforce the stack cap before firing.
+    _fantasy_fire_soul_crystal()
 
 func fa_on_soul_effect_timer_timeout(soul_effect: Dictionary) -> void:
     if !_fantasy_active_soul_effects.has(soul_effect): return
@@ -387,3 +390,11 @@ func _fantasy_remove_soul_effect(soul_effect: Dictionary) -> void:
 func _fantasy_clear_soul_effects() -> void:
     for soul_effect in _fantasy_active_soul_effects.duplicate():
         _fantasy_remove_soul_effect(soul_effect)
+
+func _fantasy_fire_soul_crystal() -> void:
+    if dead or cleaning_up: return
+    var base_damage: int = RunData.get_player_effect(Utils.fantasy_inmo_soul_crystal_hash, player_index)
+    if base_damage <= 0: return
+    var shot: Node2D = FANTASY_SOUL_CRYSTAL_SHOT.new()
+    add_child(shot)
+    shot.fire(self, base_damage)

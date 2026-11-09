@@ -1,6 +1,6 @@
 extends Node2D
 
-const BEAM_SCENE: PackedScene = preload("res://mods-unpacked/YokoAndCave-Fantasy/content/weapons/ranged/miracle_star/vfx/miracle_star_beam.tscn")
+const BEAM_SCENE: PackedScene = preload("res://mods-unpacked/YokoAndCave-Fantasy/content/visual_effects/prismatic_beam/prismatic_beam.tscn")
 const STAR_GROUP: String = "fantasy_miracle_stars"
 const ASCENT_DURATION: float = 2.25
 const TARGET_RETRY: float = 0.16
@@ -16,8 +16,9 @@ var _main: Node
 var _zone_rect: Rect2
 var _anchor: Vector2
 var _age: float = 0.0
-var _slot: int = 0
-var _count: int = 1
+var _size: float = 1.0
+var _sway_phase: float = 0.0
+var _active: bool = true
 var _cooldown: float = 0.2
 var _charge: float = 0.0
 var _charge_duration: float = 0.32
@@ -59,11 +60,14 @@ func _exit_tree() -> void:
 
 func _update_slot() -> void:
     var stars: Array = get_tree().get_nodes_in_group(STAR_GROUP)
-    _slot = stars.find(self)
-    _count = stars.size()
-    var columns: int = int(min(_count, 6))
-    var column: int = _slot % columns
-    var row: int = _slot / columns
+    var slot: int = stars.find(self)
+    var count: int = stars.size()
+    _size = clamp(1.5 / sqrt(float(count)), 0.50, 1.0)
+    _sway_phase = float(slot) * 1.7
+    _visual.scale = Vector2.ONE * _size
+    var columns: int = int(min(count, 6))
+    var column: int = slot % columns
+    var row: int = slot / columns
     _anchor = _zone_rect.position + _zone_rect.size * Vector2(0.5, 0.34)
     if columns > 1:
         var spread: float = min(_zone_rect.size.x * 0.64, float(columns - 1) * 250.0)
@@ -72,34 +76,37 @@ func _update_slot() -> void:
     if _age == 0.0:
         global_position = _anchor
     if _age < ASCENT_DURATION:
-        _cooldown = 0.18 + float(_slot) * 0.13
+        _cooldown = 0.18 + float(slot) * 0.13
 
 
 func _physics_process(delta: float) -> void:
     var active: bool = (not _weapon.is_queued_for_deletion() and _weapon.is_physics_processing()
         and not _weapon._parent.dead and not _weapon._parent.cleaning_up and not _main._cleaning_up)
-    visible = active
-    _visual.set_active(active)
+    if _active != active:
+        _active = active
+        visible = active
+        _visual.set_active(active)
+        if not active:
+            _cancel_charge()
+            for beam in _beams:
+                beam.cancel()
     if not active:
-        _cancel_charge()
-        for beam in _beams:
-            beam.cancel()
         return
 
+    var ascending: bool = _age < ASCENT_DURATION
     _age += delta
-    var ascent: float = clamp(_age / ASCENT_DURATION, 0.0, 1.0)
-    var rise: float = ascent * ascent * (3.0 - 2.0 * ascent)
-    var phase: float = float(_slot) * 1.7
+    var ascent: float = min(_age / ASCENT_DURATION, 1.0) if ascending else 1.0
+    var rise: float = ascent * ascent * (3.0 - 2.0 * ascent) if ascending else 1.0
     global_position = global_position.linear_interpolate(_anchor, 1.0 - exp(-delta * 2.5))
-    var size: float = clamp(1.5 / sqrt(float(_count)), 0.50, 1.0)
-    var sway := Vector2(sin(_age * 0.62 + phase) * 7.0, sin(_age * 1.1 + phase) * 5.0) * rise
-    var height: float = lerp(14.0, HOVER_HEIGHT * size, rise)
+    var sway := Vector2(sin(_age * 0.62 + _sway_phase) * 7.0, sin(_age * 1.1 + _sway_phase) * 5.0) * rise
+    var height: float = lerp(14.0, HOVER_HEIGHT * _size, rise) if ascending else HOVER_HEIGHT * _size
     _visual.position = Vector2(0, -height) + sway
-    _visual.scale = Vector2.ONE * size
-    _visual.set_ascent(ascent)
+    if ascending:
+        _visual.set_ascent(ascent)
     _shadow.position = Vector2(10.0 + sway.x * 0.3, 8.0)
-    _shadow.scale = Vector2.ONE * size * lerp(0.66, 1.12, rise)
-    _shadow.modulate.a = smoothstep(0.0, 0.12, ascent) * lerp(0.48, 0.29, rise) * (1.0 + sway.y * 0.008)
+    _shadow.scale = Vector2.ONE * _size * (lerp(0.66, 1.12, rise) if ascending else 1.12)
+    var shadow_alpha: float = smoothstep(0.0, 0.12, ascent) * lerp(0.48, 0.29, rise) if ascending else 0.29
+    _shadow.modulate.a = shadow_alpha * (1.0 + sway.y * 0.008)
     if ascent < 1.0:
         return
 
@@ -176,16 +183,23 @@ func _choose_laser_targets() -> Array:
     for enemy in _main._entity_spawner.get_all_enemies(false):
         if _is_valid_target(enemy) and enemy != _last_target:
             candidates.append(enemy)
-    var remaining: Array = candidates.duplicate()
-    remaining.erase(_target)
+    # Keep all candidates for fallback, and draw from the unselected prefix.
+    var remaining_count: int = candidates.size()
+    var target_index: int = candidates.find(_target)
+    if target_index >= 0:
+        remaining_count -= 1
+        candidates[target_index] = candidates[remaining_count]
+        candidates[remaining_count] = _target
     var targets: Array = [_target]
     var last_target_valid: bool = _is_valid_target(_last_target)
     for _i in range(2):
-        if not remaining.empty():
-            var index: int = Utils.randi_range(0, remaining.size() - 1)
-            targets.append(remaining[index])
-            remaining[index] = remaining.back()
-            remaining.pop_back()
+        if remaining_count > 0:
+            var index: int = Utils.randi_range(0, remaining_count - 1)
+            var selected: Enemy = candidates[index]
+            targets.append(selected)
+            remaining_count -= 1
+            candidates[index] = candidates[remaining_count]
+            candidates[remaining_count] = selected
         elif last_target_valid and not targets.has(_last_target):
             targets.append(_last_target)
         elif not candidates.empty():

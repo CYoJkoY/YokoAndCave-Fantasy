@@ -1,0 +1,11 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/items/inmo_soul_crystal/inmo_soul_crystal_effect.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+key = "fantasy_inmo_soul_crystal"
+text_key = "EFFECT_FANTASY_INMO_SOUL_CRYSTAL"
+value = 40
+effect_sign = 0
+custom_args = [  ]
