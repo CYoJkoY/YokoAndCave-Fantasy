@@ -372,10 +372,11 @@ static func _fantasy_upgrade_specific_tier_weapons(shop: BaseShop, combine_weapo
             for w in weapons:
                 if upgraded >= upgrade_num: break
 
+                if w.tier != specific_tier: continue
+
                 var w_special_upgrade: Array = fa_special_upgrade(w)
                 var can_special_upgrade: bool = w_special_upgrade[0]
                 var new_weapon_id: int = w_special_upgrade[1]
-                if w.tier != specific_tier: continue
 
                 match [w.upgrades_into == null, !can_special_upgrade]:
                     [true, true]: continue

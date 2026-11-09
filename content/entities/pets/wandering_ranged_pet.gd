@@ -132,19 +132,32 @@ func _spawn_projectile(position: Vector2) -> void:
         WeaponService.spawn_projectile(position, _current_weapon_stats, proj_rotation, self , args)
 
 func _on_TargetTriggerZone_body_entered(body):
-    _targets_in_range.push_back(body)
+    if !_targets_in_range.has(body):
+        _targets_in_range.push_back(body)
     _target_refresh_left = 0.0
-    var _error = body.connect("died", self , "on_target_died")
+    if !body.is_connected("died", self, "on_target_died"):
+        var _error = body.connect("died", self, "on_target_died")
 
 func _on_TargetTriggerZone_body_exited(body):
-    _targets_in_range.erase(body)
-    if _current_target.size() > 0 and _current_target[0] == body:
-        _current_target.clear()
-    _target_refresh_left = 0.0
-    body.disconnect("died", self , "on_target_died")
+    _remove_target(body)
 
 func on_target_died(target: Node2D, _args: Entity.DieArgs) -> void:
+    _remove_target(target)
+
+func _remove_target(target: Node2D) -> void:
+    _disconnect_target(target)
     _targets_in_range.erase(target)
     if _current_target.size() > 0 and _current_target[0] == target:
         _current_target.clear()
+    _target_refresh_left = 0.0
+
+func _disconnect_target(target: Node2D) -> void:
+    if is_instance_valid(target) and target.is_connected("died", self, "on_target_died"):
+        target.disconnect("died", self, "on_target_died")
+
+func _exit_tree() -> void:
+    for target in _targets_in_range:
+        _disconnect_target(target)
+    _targets_in_range.clear()
+    _current_target.clear()
     _target_refresh_left = 0.0
