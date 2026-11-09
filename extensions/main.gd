@@ -13,6 +13,8 @@ var FaTimers: Array = []
 var summoned_twins: Array = []
 var cursed_enemies: Array = []
 var _fantasy_time_distortion = null
+var _fantasy_tree_loot: bool = false
+var fantasy_autumn_fruit = null
 
 # ══════════════════════════════════════════ Extension ══════════════════════════════════════════ #
 func _ready() -> void:
@@ -87,6 +89,25 @@ func clean_up_room() -> void:
     _fantasy_clear_living_cursed_enemy()
 
 # ══════════════════════════════════════════ Custom ══════════════════════════════════════════ #
+func spawn_gold(value: float, pos: Vector2, spread: int) -> void:
+    var tree_batch: bool = _fantasy_tree_loot
+    if tree_batch: _fantasy_tree_loot = false
+    if tree_batch:
+        # Resolve the native fractional roll before the asynchronous pool spawn.
+        value = int(value) + (1 if Utils.get_chance_success(value - int(value)) else 0)
+    .spawn_gold(value, pos, spread)
+    if tree_batch and value > 0:
+        fantasy_autumn_fruit.on_materials_dropped(pos)
+
+func get_gold_value(entity_type: int, args: Entity.DieArgs, base_value: float, unit: Unit = null) -> float:
+    var value: float = .get_gold_value(entity_type, args, base_value, unit)
+    _fantasy_tree_loot = fantasy_autumn_fruit != null and unit != null and fantasy_autumn_fruit.is_ordinary_tree(unit)
+    return value
+
+func fa_spawn_bonus_materials(amount: int, pos: Vector2) -> void:
+    # Bonus materials bypass native tree-drop hooks to prevent recursion.
+    .spawn_gold(amount, pos, 25)
+
 func _fantasy_process_job_options() -> void:
     if RunData.is_coop_run:
         _hud.hide()

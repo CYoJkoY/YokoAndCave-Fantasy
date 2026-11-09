@@ -1,5 +1,9 @@
 extends "res://singletons/utils.gd"
 
+var item_fantasy_lyd_wig_hash: int = Keys.generate_hash("item_fantasy_lyd_wig")
+var item_fantasy_lyd_wig_spent_hash: int = Keys.generate_hash("item_fantasy_lyd_wig_spent")
+var item_fantasy_autumn_fruit_hash: int = Keys.generate_hash("item_fantasy_autumn_fruit")
+
 const CLOCK_TOWER_CONFIG = preload("res://mods-unpacked/YokoAndCave-Fantasy/extensions/effects/clock_tower_area/clock_tower_area_config.tres")
 
 # Enemy Stats

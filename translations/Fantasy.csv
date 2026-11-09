@@ -1800,3 +1800,83 @@ FANTASY_EROSION_SPEED,% Erosion speed,% Vitesse d'érosion,%侵蚀速度,% 侵�
 WEAPON_CLASS_FANTASY_UNIQUE,Unique,Unique,独武,固有武器,고유 무기,獨武,Уникальное,Unikatowa,Única,Única,Einzigartig,Eşsiz,Unica
 WEAPON_CLASS_FANTASY_UNIQUE_DESCRIPTION,You can only own one of each unique weapon,Vous ne pouvez posséder qu’un exemplaire de chaque arme unique,每种独武只能拥有一把,各固有武器は1本しか所持できない,각 고유 무기는 하나만 보유할 수 있습니다,每種獨武只能擁有一把,Можно иметь только один экземпляр каждого уникального оружия,Możesz posiadać tylko jeden egzemplarz każdej unikatowej broni,Solo puedes tener una de cada arma única,Você só pode possuir uma de cada arma única,Du kannst von jeder einzigartigen Waffe nur ein Exemplar besitzen,Her eşsiz silahtan yalnızca bir tane sahip olabilirsin,Puoi possedere solo un esemplare di ogni arma unica
 FANTASY_CONTENT_NAME,Fantasy · Sylvar,Fantasy · Sylvar,幻界·树海,Fantasy · Sylvar,Fantasy · Sylvar,幻界·樹海,Fantasy · Sylvar,Fantasy · Sylvar,Fantasy · Sylvar,Fantasy · Sylvar,Fantasy · Sylvar,Fantasy · Sylvar,Fantasy · Sylvar
+ITEM_FANTASY_MOCHIZUKI_CANDY,Mochizuki Xiaofeng's Candy,Bonbon de Mochizuki Xiaofeng,望月晓风的糖果,望月暁風のキャンディ,망월효풍의 사탕,望月曉風的糖果,Конфета Мочизуки Сяофэна,Cukierek Mochizuki Xiaofenga,Caramelo de Mochizuki Xiaofeng,Doce de Mochizuki Xiaofeng,Mochizuki Xiaofengs Bonbon,Mochizuki Xiaofeng'in Şekeri,Caramella di Mochizuki Xiaofeng
+ITEM_FANTASY_LYD_WIG,Lyd's Wig,Perruque de Lyd,龙眼皮Lyd的假发,竜眼皮Lydのかつら,용안피 Lyd의 가발,龍眼皮Lyd的假髮,Парик Lyd,Peruka Lyda,Peluca de Lyd,Peruca de Lyd,Lyds Perücke,Lyd'in Peruğu,Parrucca di Lyd
+ITEM_FANTASY_LYD_WIG_SPENT,Lyd's Wig (Spent),Perruque de Lyd (épuisée),龙眼皮Lyd的假发（失能）,竜眼皮Lydのかつら（消耗済み）,용안피 Lyd의 가발 (방전),龍眼皮Lyd的假髮（失能）,Парик Lyd (разряжен),Peruka Lyda (rozładowana),Peluca de Lyd (agotada),Peruca de Lyd (esgotada),Lyds Perücke (entladen),Lyd'in Peruğu (Tükenmiş),Parrucca di Lyd (scarica)
+ITEM_FANTASY_AUTUMN_FRUIT,Wanqiu Canxia's Great Fruit,Grand fruit de Wanqiu Canxia,晚秋残霞的大结果,晩秋残霞の大きな実,만추잔하의 거대한 열매,晚秋殘霞的大結果,Великий плод Ваньцю Цанься,Wielki owoc Wanqiu Canxia,Gran fruto de Wanqiu Canxia,Grande fruto de Wanqiu Canxia,Wanqiu Canxias große Frucht,Wanqiu Canxia'nın Büyük Meyvesi,Grande frutto di Wanqiu Canxia
+ITEM_FANTASY_MODRIC_MADRID,Modric's Real Madrid,Real Madrid de Modric,莫德里奇的皇马,モドリッチのレアル・マドリード,모드리치의 레알 마드리드,莫德里奇的皇馬,Реал Мадрид Модрича,Real Madryt Modricia,Real Madrid de Modric,Real Madrid de Modric,Modrics Real Madrid,Modric'in Real Madrid'i,Real Madrid di Modric
+EFFECT_FANTASY_MOCHIZUKI_CANDY,Free stats!,Des stats gratuites !,免费属性！,無料の能力値！,무료 능력치!,免費屬性！,Бесплатные характеристики!,Darmowe statystyki!,¡Estadísticas gratis!,Atributos grátis!,Kostenlose Werte!,Ücretsiz nitelikler!,Statistiche gratis!
+EFFECT_FANTASY_LYD_WIG,"Block the first lethal hit and restore full HP, then become spent.
+This wave: {0}
+Consume the next new tier {1} item to recharge. One rescue per wave.","Bloque le premier coup fatal et restaure tous les PV, puis s’épuise.
+Cette vague : {0}
+Consomme le prochain nouvel objet de rang {1} pour recharger. Un sauvetage par vague.","抵挡首次致命伤并回满生命，随后失能。
+本波获得：{0}
+消耗下一个新获得的{1}级道具充能；每波仅救命一次。","最初の致死ダメージを防ぎ、HP全回復後に消耗。
+このウェーブ：{0}
+次に得るティア{1}のアイテムを消費して充填。救命は各ウェーブ一度。","첫 치명상을 막고 체력을 모두 회복한 뒤 방전됩니다.
+이번 웨이브: {0}
+다음에 얻는 {1}등급 아이템을 소비해 충전합니다. 웨이브당 한 번만 구조합니다.","抵擋首次致命傷並回滿生命，隨後失能。
+本波獲得：{0}
+消耗下一個新獲得的{1}級道具充能；每波僅救命一次。","Блокирует первый смертельный удар и полностью лечит, затем разряжается.
+До конца волны: {0}
+Поглощает следующий новый предмет уровня {1} для зарядки. Одно спасение за волну.","Blokuje pierwszy śmiertelny cios i leczy do pełna, po czym się rozładowuje.
+Do końca fali: {0}
+Zużywa następny nowy przedmiot poziomu {1}, by się naładować. Jeden ratunek na falę.","Bloquea el primer golpe letal y restaura toda la vida; después se agota.
+Esta oleada: {0}
+Consume el siguiente objeto nuevo de nivel {1} para recargar. Un rescate por oleada.","Bloqueia o primeiro golpe fatal e restaura toda a vida; depois se esgota.
+Nesta onda: {0}
+Consome o próximo item novo de nível {1} para recarregar. Um resgate por onda.","Blockiert den ersten tödlichen Treffer und heilt vollständig, danach entladen.
+Diese Welle: {0}
+Verbraucht den nächsten neuen Gegenstand der Stufe {1} zum Aufladen. Eine Rettung pro Welle.","İlk ölümcül darbeyi engeller ve canı doldurur, sonra tükenir.
+Bu dalga: {0}
+Şarj için sonraki yeni {1}. seviye eşyayı tüketir. Dalga başına bir kurtarış.","Blocca il primo colpo letale e ripristina tutti i PV, poi si scarica.
+Questa ondata: {0}
+Consuma il prossimo nuovo oggetto di livello {1} per ricaricare. Un salvataggio per ondata."
+EFFECT_FANTASY_LYD_WIG_SPENT,"Spent: no death protection.
+Consume the next new tier {1} item to recharge. One rescue per wave.","Épuisée : aucune protection mortelle.
+Consomme le prochain nouvel objet de rang {1} pour recharger. Un sauvetage par vague.","失能：无法抵挡致命伤。
+消耗下一个新获得的{1}级道具充能；每波仅救命一次。","消耗済み：致死ダメージを防げない。
+次に得るティア{1}のアイテムを消費して充填。救命は各ウェーブ一度。","방전: 치명상을 막지 못합니다.
+다음에 얻는 {1}등급 아이템을 소비해 충전합니다. 웨이브당 한 번만 구조합니다.","失能：無法抵擋致命傷。
+消耗下一個新獲得的{1}級道具充能；每波僅救命一次。","Разряжен: не защищает от смерти.
+Поглощает следующий новый предмет уровня {1} для зарядки. Одно спасение за волну.","Rozładowana: brak ochrony przed śmiercią.
+Zużywa następny nowy przedmiot poziomu {1}, by się naładować. Jeden ratunek na falę.","Agotada: sin protección mortal.
+Consume el siguiente objeto nuevo de nivel {1} para recargar. Un rescate por oleada.","Esgotada: sem proteção contra morte.
+Consome o próximo item novo de nível {1} para recarregar. Um resgate por onda.","Entladen: kein Todesschutz.
+Verbraucht den nächsten neuen Gegenstand der Stufe {1} zum Aufladen. Eine Rettung pro Welle.","Tükenmiş: ölüm koruması yok.
+Şarj için sonraki yeni {1}. seviye eşyayı tüketir. Dalga başına bir kurtarış.","Scarica: nessuna protezione dalla morte.
+Consuma il prossimo nuovo oggetto di livello {1} per ricaricare. Un salvataggio per ondata."
+EFFECT_FANTASY_AUTUMN_FRUIT,"Each living ordinary tree drops {1} materials every {0}s.
+Tree materials have a {2} ({4}) chance to add a fruit; tree fruits have a {2} ({4}) chance to add {3} ({5}) materials.
+Bonuses do not chain.","Chaque arbre ordinaire vivant donne {1} matériaux toutes les {0} s.
+Matériaux d’arbre : {2} ({4}) de chance d’ajouter un fruit ; fruit d’arbre : {2} ({4}) d’ajouter {3} ({5}) matériaux.
+Sans réaction en chaîne.","每棵存活普通树每{0}秒产出{1}材料。
+树木材料有{2}（{4}）概率追加水果；树木水果有{2}（{4}）概率追加{3}（{5}）材料。
+追加不连锁。","生きた通常の木が{0}秒ごとに素材{1}個を生成。
+木の素材は{2}（{4}）で果物を追加。木の果物は{2}（{4}）で素材{3}（{5}）個を追加。
+連鎖なし。","살아 있는 일반 나무마다 {0}초마다 재료 {1}개를 생산합니다.
+나무 재료는 {2} ({4}) 확률로 과일을, 나무 과일은 {2} ({4}) 확률로 재료 {3} ({5})개를 추가합니다.
+연쇄되지 않습니다.","每棵存活普通樹每{0}秒產出{1}材料。
+樹木材料有{2}（{4}）機率追加水果；樹木水果有{2}（{4}）機率追加{3}（{5}）材料。
+追加不連鎖。","Каждое живое обычное дерево даёт {1} материала каждые {0} с.
+Материалы дерева: {2} ({4}) шанс добавить фрукт; фрукт дерева: {2} ({4}) шанс добавить {3} ({5}) материала.
+Без цепных бонусов.","Każde żywe zwykłe drzewo daje {1} materiały co {0} s.
+Materiały drzewa mają {2} ({4}) szans na owoc; owoc drzewa ma {2} ({4}) szans na {3} ({5}) materiały.
+Bez reakcji łańcuchowej.","Cada árbol normal vivo da {1} materiales cada {0} s.
+Materiales del árbol: {2} ({4}) de añadir fruta; fruta del árbol: {2} ({4}) de añadir {3} ({5}) materiales.
+Sin cadenas.","Cada árvore comum viva dá {1} materiais a cada {0} s.
+Materiais da árvore: {2} ({4}) de adicionar fruta; fruta da árvore: {2} ({4}) de adicionar {3} ({5}) materiais.
+Sem encadeamento.","Jeder lebende normale Baum gibt alle {0} s {1} Materialien.
+Baummaterialien: {2} ({4}) Chance auf eine Frucht; Baumfrucht: {2} ({4}) Chance auf {3} ({5}) Materialien.
+Keine Kettenreaktion.","Yaşayan her normal ağaç {0} sn’de {1} malzeme üretir.
+Ağaç malzemeleri {2} ({4}) ihtimalle meyve; ağaç meyveleri {2} ({4}) ihtimalle {3} ({5}) malzeme ekler.
+Zincirleme yok.","Ogni albero normale vivo dà {1} materiali ogni {0} s.
+Materiali dell’albero: {2} ({4}) di aggiungere frutta; frutta dell’albero: {2} ({4}) di aggiungere {3} ({5}) materiali.
+Nessuna catena."
+EFFECT_FANTASY_MODRIC_MADRID,"Each wave, each form has {0} chance to activate independently for that wave.","Chaque vague, chaque forme a indépendamment {0} de chances de s’activer pour la vague.",每波各形态独立有{0}概率生效，持续本波。,各ウェーブ、各形態が独立して{0}で発動。そのウェーブ中持続。,매 웨이브 각 형태가 독립적으로 {0} 확률로 발동하여 해당 웨이브 동안 지속됩니다.,每波各形態獨立有{0}機率生效，持續本波。,Каждую волну каждая форма независимо срабатывает с шансом {0} до конца волны.,Co falę każda forma niezależnie aktywuje się z szansą {0} do końca fali.,"Cada oleada, cada forma se activa independientemente con {0} de probabilidad durante esa oleada.","A cada onda, cada forma tem {0} de chance independente de ativar durante a onda.",Jede Welle wird jede Form unabhängig mit {0} Chance für diese Welle aktiv.,Her dalgada her biçim bağımsız {0} ihtimalle o dalga boyunca etkinleşir.,"Ogni ondata, ogni forma si attiva indipendentemente con probabilità {0} per l’ondata."
+FANTASY_MADRID_GOALKEEPER,Goalkeeper,Gardien,门将,ゴールキーパー,골키퍼,門將,Вратарь,Bramkarz,Portero,Goleiro,Torwart,Kaleci,Portiere
+FANTASY_MADRID_FORWARD,Forward,Attaquant,前锋,フォワード,공격수,前鋒,Нападающий,Napastnik,Delantero,Atacante,Stürmer,Forvet,Attaccante
+FANTASY_MADRID_MIDFIELDER,Midfielder,Milieu,中场,ミッドフィールダー,미드필더,中場,Полузащитник,Pomocnik,Centrocampista,Meio-campo,Mittelfeld,Orta saha,Centrocampista
+FANTASY_MADRID_DEFENDER,Defender,Défenseur,后卫,ディフェンダー,수비수,後衛,Защитник,Obrońca,Defensa,Defensor,Verteidiger,Defans,Difensore
+EFFECT_FANTASY_WAVE_FORM,{0}: {1},{0} : {1},{0}：{1},{0}：{1},{0}: {1},{0}：{1},{0}: {1},{0}: {1},{0}: {1},{0}: {1},{0}: {1},{0}: {1},{0}: {1}

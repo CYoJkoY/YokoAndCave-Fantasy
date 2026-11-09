@@ -1,0 +1,27 @@
+[gd_resource type="Resource" load_steps=6 format=2]
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/items/gradient_item_data.gd" type="Script" id=1]
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/items/modric_madrid/modric_madrid_icon.webp" type="Texture" id=2]
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/items/modric_madrid/modric_madrid_effect_0.tres" type="Resource" id=3]
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/items/modric_madrid/modric_madrid_effect_1.tres" type="Resource" id=4]
+[sub_resource type="Gradient" id=1]
+colors = PoolColorArray( 0.407843, 0.725490, 1.000000, 1, 1.000000, 0.854902, 0.439216, 1 )
+
+[resource]
+script = ExtResource( 1 )
+my_id = "item_fantasy_modric_madrid"
+unlocked_by_default = true
+can_be_looted = true
+icon = ExtResource( 2 )
+name = "ITEM_FANTASY_MODRIC_MADRID"
+tier = 3
+value = 100
+effects = [ ExtResource( 3 ), ExtResource( 4 ) ]
+tracking_text = ""
+is_lockable = true
+unlock_codex_descr_after_get_it = 1
+is_cursed = false
+curse_factor = 0.0
+max_nb = 1
+item_appearances = [  ]
+tags = [ "stat_fantasy_holy" ]
+name_gradient = SubResource( 1 )

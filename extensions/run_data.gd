@@ -1,16 +1,26 @@
 extends "res://singletons/run_data.gd"
 
 const FANTASY_UNIQUE_RUN = preload("res://mods-unpacked/YokoAndCave-Fantasy/extensions/services/unique_weapon_service.gd")
+const FANTASY_WIG_CONFIG = preload("res://mods-unpacked/YokoAndCave-Fantasy/extensions/effects/lyd_wig/lyd_wig_config.tres")
 
 signal on_soul_effect(damage_to_add, speed_to_add, player_index)
 
 var fantasy_resumed_from_state_in_shop: bool = false
 var _fantasy_blessed_replacement: ItemData = null
+var _fantasy_replacing_wig: bool = false
 var fantasy_pending_job_selections: Array = [[], [], [], []]
 const FANTASY_JOB_UI_LEVEL_BASE: int = -200000
 
 # ══════════════════════════════════════════ Extension ══════════════════════════════════════════ #
 func add_item(item: ItemData, player_index: int, is_selection: bool = false) -> void:
+    if !_fantasy_replacing_wig:
+        var spent: ItemData = fa_get_owned_wig(player_index, true)
+        # Consume before the new item's effects, linked stats or appearances are applied.
+        if spent != null and item.tier == FANTASY_WIG_CONFIG.recharge_tier:
+            fa_convert_wig(spent, Utils.item_fantasy_lyd_wig_hash, player_index)
+            return
+        if item.my_id_hash in [Utils.item_fantasy_lyd_wig_hash, Utils.item_fantasy_lyd_wig_spent_hash]:
+            if fa_get_owned_wig(player_index) != null or spent != null: return
     if item == _fantasy_blessed_replacement:
         _fantasy_blessed_replacement = null
         item = Utils.fa_bless_item(item) as ItemData
@@ -46,6 +56,7 @@ func reset(restart: bool = false) -> void:
     .reset(restart)
     fantasy_resumed_from_state_in_shop = false
     _fantasy_blessed_replacement = null
+    _fantasy_replacing_wig = false
     fantasy_pending_job_selections = [[], [], [], []]
 
 func continue_current_run_in_shop() -> void:
@@ -146,6 +157,24 @@ func _fantasy_update_limited_item_bonuses(player_index: int) -> void:
         effects[stat] += bonus
 
 # ══════════════════════════════════════════ Method ══════════════════════════════════════════ #
+func fa_get_owned_wig(player_index: int, spent: bool = false) -> ItemData:
+    var id: int = Utils.item_fantasy_lyd_wig_spent_hash if spent else Utils.item_fantasy_lyd_wig_hash
+    for item in get_player_items_ref(player_index):
+        if item.my_id_hash == id: return item
+    return null
+
+func fa_convert_wig(owned: ItemData, replacement_id: int, player_index: int) -> void:
+    var replacement: ItemData = ItemService.get_item_from_id(replacement_id).duplicate()
+    if owned.is_cursed:
+        replacement = Utils.ncl_curse_item(replacement, player_index) as ItemData
+    if Utils.fa_is_item_blessed(owned):
+        replacement = Utils.fa_bless_item(replacement) as ItemData
+    var was_replacing: bool = _fantasy_replacing_wig
+    _fantasy_replacing_wig = true
+    remove_item(owned, player_index, false, false)
+    add_item(replacement, player_index)
+    _fantasy_replacing_wig = was_replacing
+
 func fa_replace_item(item: ItemData, replacement: ItemData, player_index: int) -> void:
     var items: Array = get_player_items_ref(player_index)
     var item_index: int = items.find(item)

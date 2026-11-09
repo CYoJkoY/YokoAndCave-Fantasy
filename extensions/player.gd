@@ -1,5 +1,7 @@
 extends "res://entities/units/player/player.gd"
 
+const FANTASY_WIG_CONFIG = preload("res://mods-unpacked/YokoAndCave-Fantasy/extensions/effects/lyd_wig/lyd_wig_config.tres")
+
 var consumables_picked_up_this_run: Dictionary = {}
 var _fantasy_clock_tower_hat_sprite: Sprite = null
 var _fantasy_clock_tower_hat_tween: Tween = null
@@ -8,6 +10,8 @@ var _fantasy_clock_tower_hat_in_area: bool = false
 var _fantasy_is_clock_tower_guardian_character: bool = false
 var _fantasy_active_soul_effects: Array = []
 var _fantasy_soul_effect_id: int = 0
+var _fantasy_wig_used: bool = false
+var _fantasy_wave_stats: Array = []
 
 const FANTASY_CLOCK_TOWER_HAT_PATH: String = "res://mods-unpacked/YokoAndCave-Fantasy/content/characters/clock_tower_guardian/clock_tower_guardian_hat.webp"
 const FANTASY_CLOCK_TOWER_HAT_TWEEN_TIME: float = 0.35
@@ -27,6 +31,7 @@ func _physics_process(_delta: float) -> void:
 func get_damage_value(dmg_value: int, _from_player_index: int, armor_applied := true, dodgeable := true, _is_crit := false, _hitbox: Hitbox = null, _is_burning := false) -> Unit.GetDamageValueResult:
     var result: Unit.GetDamageValueResult =.get_damage_value(dmg_value, _from_player_index, armor_applied, dodgeable, _is_crit, _hitbox, _is_burning)
     result = _fantasy_damage_clamp(result)
+    _fantasy_try_wig(result)
 
     return result
 
@@ -80,14 +85,49 @@ func on_heal_over_time_effect(total_healing: int, duration: int) -> void:
     .on_heal_over_time_effect(total_healing, duration)
 
 func die(args = Utils.default_die_args) -> void:
+    _fantasy_clear_wave_stats()
     _fantasy_clear_soul_effects()
     .die(args)
 
 func on_room_cleanup() -> void:
+    _fantasy_clear_wave_stats()
     _fantasy_clear_soul_effects()
     .on_room_cleanup()
 
 # ══════════════════════════════════════════ Custom ══════════════════════════════════════════ #
+func _fantasy_try_wig(result: Unit.GetDamageValueResult) -> void:
+    if result.value <= 0 or _fantasy_wig_used or dead or cleaning_up: return
+    var lethal: bool = result.value >= current_stats.health
+    if uses_materials_as_health():
+        lethal = result.value >= RunData.get_player_gold(player_index)
+    if RunData.get_player_effect(Keys.die_in_one_hit_hash, player_index) > 0:
+        lethal = true
+    if !lethal: return
+    # Native material protection resolves after get_damage_value(), before death.
+    if !uses_materials_as_health() and RunData.get_player_effect(Keys.damage_taken_on_materials_hash, player_index) > 0:
+        var overflow: int = int(max(0, result.value - current_stats.health))
+        if RunData.get_player_gold(player_index) > overflow: return
+    var wig: ItemData = RunData.fa_get_owned_wig(player_index)
+    if wig == null: return
+    _fantasy_wig_used = true
+    result.value = 0
+    result.protected = true
+    current_stats.health = max_stats.health
+    emit_signal("health_updated", self, current_stats.health, max_stats.health)
+    RunData.fa_convert_wig(wig, Utils.item_fantasy_lyd_wig_spent_hash, player_index)
+    fa_add_wave_bonuses(FANTASY_WIG_CONFIG.wave_bonuses)
+
+func fa_add_wave_bonuses(bonuses: Array) -> void:
+    for bonus in bonuses:
+        var stat: int = Keys.generate_hash(bonus.key)
+        TempStats.add_stat(stat, bonus.value, player_index)
+        _fantasy_wave_stats.append([stat, bonus.value])
+
+func _fantasy_clear_wave_stats() -> void:
+    for stat in _fantasy_wave_stats:
+        TempStats.remove_stat(stat[0], stat[1], player_index)
+    _fantasy_wave_stats.clear()
+
 func _fantasy_damage_clamp(result: Unit.GetDamageValueResult) -> Unit.GetDamageValueResult:
     var effect_items: Array = RunData.get_player_effect(Utils.fantasy_damage_clamp_hash, player_index)
     for effect in effect_items:

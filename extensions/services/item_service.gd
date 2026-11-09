@@ -2,6 +2,8 @@ extends "res://singletons/item_service.gd"
 
 const FANTASY_UNIQUE = preload("res://mods-unpacked/YokoAndCave-Fantasy/extensions/services/unique_weapon_service.gd")
 
+signal fantasy_consumable_selected(unit, data)
+
 var _fantasy_unique_weapons: Array = []
 var jobs: Array = []
 var jobs_by_stage: Dictionary = {0: [], 1: []}
@@ -58,6 +60,21 @@ func _get_rand_item_for_wave(wave: int, player_index: int, type: int, args: GetR
                     unique_candidates = FANTASY_UNIQUE.prefer_sets(unique_candidates, RunData.get_player_sets(player_index))
                 return apply_item_effect_modifications(Utils.get_rand_element(unique_candidates), player_index)
     return ._get_rand_item_for_wave(wave, player_index, type, args)
+
+func get_consumable_to_drop(unit: Unit, item_chance: float) -> ConsumableData:
+    var data: ConsumableData = .get_consumable_to_drop(unit, item_chance)
+    if data != null:
+        emit_signal("fantasy_consumable_selected", unit, data)
+    return data
+
+func _get_limited_item_origins() -> Dictionary:
+    var origins: Dictionary = ._get_limited_item_origins()
+    var normal: int = Utils.item_fantasy_lyd_wig_hash
+    var spent: int = Utils.item_fantasy_lyd_wig_spent_hash
+    # Share native ownership limits without making recycling transform either state.
+    origins[spent] = normal
+    _limited_item_descendants[normal] = [spent]
+    return origins
 
 # ══════════════════════════════════════════ Custom ══════════════════════════════════════════ #
 func _fantasy_get_unique_weapon_candidates(player_index: int, args: GetRandItemForWaveArgs) -> Array:

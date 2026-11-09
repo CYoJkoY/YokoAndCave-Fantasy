@@ -25,6 +25,7 @@ func install_script_extensions() -> void:
         # ENEMIES: World Tree
         #          Slime
         # EFFECTS: extra_curse_enemy
+        # ITEMS: Autumn Fruit native material-drop hooks
         #          gain_stat_for_every_stat[ living_cursed_enemy ]
         #          slow_cursed_enemy,
         #          time_bonus_current_health_damage
@@ -45,6 +46,7 @@ func install_script_extensions() -> void:
         # ITEMS: Erosion Items
         # STATS: Holy[ 1/2 ]
         # EFFECTS: gain_stat_for_limited_item
+        # ITEMS: Wig shared limit; consumable selection notification
 
         "enemy.gd",
         # WEAPONS: Kou B Hand fixed self-loss
@@ -85,6 +87,7 @@ func install_script_extensions() -> void:
         # STATS: Soul[ 2/3 ]
         # CONSUMABLES: Attract Soul
         # EFFECTS: damage_clamp,
+        # ITEMS: Wig lethal-hit rescue; shared wave bonuses
         #          damage_reflect,
         #          material_loss_on_hit
         #          dmg_when_pickup_consumable
