@@ -1,7 +1,4 @@
-[gd_scene load_steps=3 format=2]
-[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/effect_behaviors/player/random_wave_forms/random_wave_forms.gd" type="Script" id=1]
-[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/items/modric_madrid/modric_madrid_forms.tres" type="Resource" id=2]
+[gd_scene load_steps=2 format=2]
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/effect_behaviors/player/modric_madrid/modric_madrid.gd" type="Script" id=1]
 [node name="FantasyModricMadrid" type="Node2D"]
 script = ExtResource( 1 )
-item_id = "item_fantasy_modric_madrid"
-config = ExtResource( 2 )

@@ -1,0 +1,26 @@
+[gd_scene load_steps=5 format=2]
+
+[ext_resource path="res://entities/structures/structure.tscn" type="PackedScene" id=1]
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/items/bear_sacred_capy/structure/capy_statue.gd" type="Script" id=2]
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/items/bear_sacred_capy/capy_statue.png" type="Texture" id=3]
+
+[sub_resource type="Animation" id=1]
+resource_name = "idle"
+length = 1.0
+loop = true
+
+[node name="FantasySacredCapyStatue" instance=ExtResource( 1 )]
+mode = 1
+collision_layer = 0
+collision_mask = 0
+script = ExtResource( 2 )
+
+[node name="Animation" parent="." index="0"]
+position = Vector2( 0, 20 )
+
+[node name="Sprite" parent="Animation" index="0"]
+position = Vector2( 0, 0 )
+texture = ExtResource( 3 )
+
+[node name="AnimationPlayer" parent="." index="2"]
+anims/idle = SubResource( 1 )

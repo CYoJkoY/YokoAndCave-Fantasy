@@ -41,6 +41,20 @@ func spawn_entity_birth(request: SpawnRequest) -> void:
         request.position = _fantasy_get_clock_tower_structure_pos(request.player_index, request.position)
     .spawn_entity_birth(request)
 
+func _on_StructureTimer_timeout() -> void:
+    var spawning_base_structures: bool = !_base_structures_spawned
+    ._on_StructureTimer_timeout()
+    if !spawning_base_structures: return
+    # Bypass the birth queue so other turrets cannot delay Capy's three-second drop.
+    for player_index in queues_to_spawn_structures.size():
+        var queue: Array = queues_to_spawn_structures[player_index]
+        for i in range(queue.size() - 1, -1, -1):
+            var request: SpawnRequest = queue[i]
+            if request.data.get_id() != "fantasy_bear_sacred_capy": continue
+            queue.remove(i)
+            request.player_index = player_index
+            _spawn_entity_from_request(request, request.position)
+
 # ══════════════════════════════════════════ Custom ══════════════════════════════════════════ #
 func _fantasy_get_clock_tower_structure_pos(player_index: int, fallback_pos: Vector2) -> Vector2:
     var clock_tower_areas: Array = RunData.get_player_effect(Utils.fantasy_clock_tower_area_hash, player_index)

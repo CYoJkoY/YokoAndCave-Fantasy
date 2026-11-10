@@ -1,12 +1,15 @@
 extends UnitEffectBehavior
 
-const CONFIG = preload("res://mods-unpacked/YokoAndCave-Fantasy/extensions/effects/autumn_fruit/autumn_fruit_config.tres")
 var source
-var _elapsed: float = 0.0
 
-func _process(delta: float) -> void:
-    if _parent.dead or _parent.cleaning_up: return
-    _elapsed += delta
-    if _elapsed < CONFIG.interval: return
-    _elapsed -= CONFIG.interval
-    source.spawn_periodic_materials(_parent.global_position)
+func _ready() -> void:
+    for owner in source.owners:
+        var timer = Timer.new()
+        timer.wait_time = owner.effect.interval
+        timer.autostart = true
+        timer.connect("timeout", self, "_on_timeout", [owner])
+        add_child(timer)
+
+func _on_timeout(owner: Dictionary) -> void:
+    if _parent.dead or _parent._pending_die or _parent.cleaning_up: return
+    source.spawn_periodic_materials(owner, _parent.global_position)

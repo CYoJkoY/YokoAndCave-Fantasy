@@ -1,6 +1,5 @@
 extends "res://entities/units/player/player.gd"
 
-const FANTASY_WIG_CONFIG = preload("res://mods-unpacked/YokoAndCave-Fantasy/extensions/effects/lyd_wig/lyd_wig_config.tres")
 const FANTASY_SOUL_CRYSTAL_SHOT = preload("res://mods-unpacked/YokoAndCave-Fantasy/content/items/inmo_soul_crystal/soul_crystal_shot.gd")
 
 var consumables_picked_up_this_run: Dictionary = {}
@@ -11,7 +10,6 @@ var _fantasy_clock_tower_hat_in_area: bool = false
 var _fantasy_is_clock_tower_guardian_character: bool = false
 var _fantasy_active_soul_effects: Array = []
 var _fantasy_soul_effect_id: int = 0
-var _fantasy_wig_used: bool = false
 var _fantasy_wave_stats: Array = []
 
 const FANTASY_CLOCK_TOWER_HAT_PATH: String = "res://mods-unpacked/YokoAndCave-Fantasy/content/characters/clock_tower_guardian/clock_tower_guardian_hat.webp"
@@ -97,7 +95,7 @@ func on_room_cleanup() -> void:
 
 # ══════════════════════════════════════════ Custom ══════════════════════════════════════════ #
 func _fantasy_try_wig(result: Unit.GetDamageValueResult) -> void:
-    if result.value <= 0 or _fantasy_wig_used or dead or cleaning_up: return
+    if result.value <= 0 or dead or cleaning_up: return
     var lethal: bool = result.value >= current_stats.health
     if uses_materials_as_health():
         lethal = result.value >= RunData.get_player_gold(player_index)
@@ -110,13 +108,15 @@ func _fantasy_try_wig(result: Unit.GetDamageValueResult) -> void:
         if RunData.get_player_gold(player_index) > overflow: return
     var wig: ItemData = RunData.fa_get_owned_wig(player_index)
     if wig == null: return
-    _fantasy_wig_used = true
+    var effect: Effect = RunData.fa_get_wig_effect(wig)
     result.value = 0
     result.protected = true
     current_stats.health = max_stats.health
     emit_signal("health_updated", self, current_stats.health, max_stats.health)
-    RunData.fa_convert_wig(wig, Utils.item_fantasy_lyd_wig_spent_hash, player_index)
-    fa_add_wave_bonuses(FANTASY_WIG_CONFIG.wave_bonuses)
+    fa_add_wave_bonuses(effect.wave_bonuses)
+    var uses_spent: int = effect.uses_spent + 1
+    var next_id: int = Utils.item_fantasy_lyd_wig_spent_hash if uses_spent >= effect.value else wig.my_id_hash
+    RunData.fa_convert_wig(wig, next_id, player_index, uses_spent)
 
 func fa_add_wave_bonuses(bonuses: Array) -> void:
     for bonus in bonuses:
@@ -393,8 +393,7 @@ func _fantasy_clear_soul_effects() -> void:
 
 func _fantasy_fire_soul_crystal() -> void:
     if dead or cleaning_up: return
-    var base_damage: int = RunData.get_player_effect(Utils.fantasy_inmo_soul_crystal_hash, player_index)
-    if base_damage <= 0: return
-    var shot: Node2D = FANTASY_SOUL_CRYSTAL_SHOT.new()
-    add_child(shot)
-    shot.fire(self, base_damage)
+    for effect in RunData.get_player_effect(Utils.fantasy_inmo_soul_crystal_hash, player_index):
+        var shot: Node2D = FANTASY_SOUL_CRYSTAL_SHOT.new()
+        add_child(shot)
+        shot.fire(self, effect[0], effect[1])

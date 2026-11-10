@@ -26,6 +26,37 @@ func _fantasy_curse_item(cursed_item_data: ItemParentData, turn_randomization_of
             new_effect.value = 2
 
         match [new_effect.get_id(), new_effect.key_hash, new_effect.custom_key_hash]:
+            ["fantasy_lyd_wig", _, _]:
+                new_effect.value = 2
+                if effect.uses_spent >= effect.value:
+                    new_effect.uses_spent = new_effect.value
+            ["fantasy_inmo_soul_crystal", _, _]:
+                new_effect.scaling_stats = _boost_scaling_sats(effect.scaling_stats, effect_modifier)
+            ["fantasy_modric_madrid", _, _]:
+                new_effect.value = min(new_effect.value, 100)
+                new_effect.forms = []
+                for form in effect.forms:
+                    var new_form = form.duplicate()
+                    new_form.bonuses = []
+                    for bonus in form.bonuses:
+                        var new_bonus: Effect = bonus.duplicate()
+                        new_bonus.value = _boost_effect_value_positively(bonus, effect_modifier)
+                        new_form.bonuses.append(new_bonus)
+                    new_effect.forms.append(new_form)
+            ["fantasy_autumn_fruit", _, _]:
+                new_effect.interval = Utils.ncl_curse_effect_value(effect.interval, effect_modifier, {"is_negative": true, "min_num": 0.01})
+                new_effect.materials = int(ceil(effect.materials * (1.0 + effect_modifier)))
+                new_effect.fruit_chance = Utils.ncl_curse_effect_value(effect.fruit_chance, effect_modifier, {"step": 0.0001, "max_num": 1.0})
+                new_effect.materials_chance = Utils.ncl_curse_effect_value(effect.materials_chance, effect_modifier, {"step": 0.0001, "max_num": 1.0})
+                new_effect.fruit_chance_scaling = Utils.ncl_curse_effect_value(effect.fruit_chance_scaling, effect_modifier, {"step": 0.0001})
+                new_effect.materials_chance_scaling = Utils.ncl_curse_effect_value(effect.materials_chance_scaling, effect_modifier, {"step": 0.0001})
+                new_effect.bonus_materials = int(ceil(effect.bonus_materials * (1.0 + effect_modifier)))
+                new_effect.bonus_materials_scaling = Utils.ncl_curse_effect_value(effect.bonus_materials_scaling, effect_modifier, {"step": 0.0001})
+            ["fantasy_bear_sacred_capy", _, _]:
+                # Native code boosts landing stats; duplicate() omits the runtime curse flag.
+                new_effect.is_cursed = effect.is_cursed
+                new_effect.healing_stats = _boost_weapon_stats_damage(effect.healing_stats, effect_modifier)
+                new_effect.blessing_amount = int(ceil(effect.blessing_amount * (1.0 + _get_cursed_item_effect_modifier(turn_randomization_off, min_modifier))))
             ["fantasy_kou_b_hand", _, _]:
                 new_effect.self_loss_percent = Utils.ncl_curse_effect_value(new_effect.self_loss_percent, cursed_item_data.curse_factor)
                 new_effect.boss_loss_percent = Utils.ncl_curse_effect_value(new_effect.boss_loss_percent, cursed_item_data.curse_factor)

@@ -1,11 +1,114 @@
-[gd_resource type="Resource" load_steps=2 format=2]
+[gd_resource type="Resource" load_steps=19 format=2]
+
 [ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/extensions/effects/modric_madrid/modric_madrid_effect.gd" type="Script" id=1]
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/extensions/effects/modric_madrid/modric_madrid_form.gd" type="Script" id=2]
+[ext_resource path="res://items/global/effect.gd" type="Script" id=3]
+
+[sub_resource type="Resource" id=1]
+script = ExtResource( 3 )
+key = "stat_max_hp"
+value = 10
+effect_sign = 3
+custom_args = [  ]
+
+[sub_resource type="Resource" id=2]
+script = ExtResource( 3 )
+key = "stat_armor"
+value = 3
+effect_sign = 3
+custom_args = [  ]
+
+[sub_resource type="Resource" id=3]
+script = ExtResource( 3 )
+key = "stat_speed"
+value = -8
+effect_sign = 3
+custom_args = [  ]
+
+[sub_resource type="Resource" id=4]
+script = ExtResource( 2 )
+name_key = "FANTASY_MADRID_GOALKEEPER"
+color = Color( 0.439216, 0.811765, 1.000000, 1 )
+bonuses = [ SubResource( 1 ), SubResource( 2 ), SubResource( 3 ) ]
+
+[sub_resource type="Resource" id=5]
+script = ExtResource( 3 )
+key = "stat_melee_damage"
+value = 8
+effect_sign = 3
+custom_args = [  ]
+
+[sub_resource type="Resource" id=6]
+script = ExtResource( 3 )
+key = "stat_ranged_damage"
+value = 4
+effect_sign = 3
+custom_args = [  ]
+
+[sub_resource type="Resource" id=7]
+script = ExtResource( 3 )
+key = "stat_elemental_damage"
+value = 6
+effect_sign = 3
+custom_args = [  ]
+
+[sub_resource type="Resource" id=8]
+script = ExtResource( 3 )
+key = "stat_engineering"
+value = 6
+effect_sign = 3
+custom_args = [  ]
+
+[sub_resource type="Resource" id=9]
+script = ExtResource( 2 )
+name_key = "FANTASY_MADRID_FORWARD"
+color = Color( 1.000000, 0.733333, 0.333333, 1 )
+bonuses = [ SubResource( 5 ), SubResource( 6 ), SubResource( 7 ), SubResource( 8 ) ]
+
+[sub_resource type="Resource" id=10]
+script = ExtResource( 3 )
+key = "stat_percent_damage"
+value = 15
+effect_sign = 3
+custom_args = [  ]
+
+[sub_resource type="Resource" id=11]
+script = ExtResource( 3 )
+key = "stat_crit_chance"
+value = 10
+effect_sign = 3
+custom_args = [  ]
+
+[sub_resource type="Resource" id=12]
+script = ExtResource( 2 )
+name_key = "FANTASY_MADRID_MIDFIELDER"
+color = Color( 0.874510, 0.545098, 1.000000, 1 )
+bonuses = [ SubResource( 10 ), SubResource( 11 ) ]
+
+[sub_resource type="Resource" id=13]
+script = ExtResource( 3 )
+key = "stat_dodge"
+value = 20
+effect_sign = 3
+custom_args = [  ]
+
+[sub_resource type="Resource" id=14]
+script = ExtResource( 3 )
+key = "stat_percent_damage"
+value = -10
+effect_sign = 3
+custom_args = [  ]
+
+[sub_resource type="Resource" id=15]
+script = ExtResource( 2 )
+name_key = "FANTASY_MADRID_DEFENDER"
+color = Color( 0.345098, 0.901961, 0.709804, 1 )
+bonuses = [ SubResource( 13 ), SubResource( 14 ) ]
+
 [resource]
 script = ExtResource( 1 )
-key = ""
 text_key = "EFFECT_FANTASY_MODRIC_MADRID"
-value = 0
-custom_key = ""
-storage_method = 0
-effect_sign = 2
+value = 25
+effect_sign = 0
 custom_args = [  ]
+forms = [ SubResource( 4 ), SubResource( 9 ), SubResource( 12 ), SubResource( 15 ) ]

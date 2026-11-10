@@ -1,0 +1,37 @@
+[gd_resource type="Resource" load_steps=6 format=2]
+
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/items/bear_sacred_capy/bear_sacred_capy_effect.gd" type="Script" id=1]
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/items/bear_sacred_capy/structure/capy_statue.tscn" type="PackedScene" id=2]
+[ext_resource path="res://weapons/weapon_stats/ranged_weapon_stats.gd" type="Script" id=3]
+
+[sub_resource type="Resource" id=1]
+script = ExtResource( 3 )
+damage = 100
+crit_chance = 0.0
+crit_damage = 2.0
+max_range = 520
+knockback = 12
+scaling_stats = [ [ "stat_fantasy_holy", 5.0 ] ]
+shooting_sounds = [  ]
+
+[sub_resource type="Resource" id=2]
+script = ExtResource( 3 )
+damage = 6
+cooldown = 300
+max_range = 340
+scaling_stats = [ [ "stat_fantasy_holy", 0.3 ] ]
+shooting_sounds = [  ]
+
+[resource]
+script = ExtResource( 1 )
+text_key = "EFFECT_FANTASY_CAPY_LANDING"
+value = 1
+effect_sign = 0
+custom_args = [  ]
+scene = ExtResource( 2 )
+stats = SubResource( 1 )
+effects = [  ]
+can_be_grouped = false
+spawn_around_player = 115
+healing_stats = SubResource( 2 )
+blessing_amount = 1

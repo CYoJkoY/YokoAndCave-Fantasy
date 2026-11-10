@@ -1,13 +1,12 @@
 extends Node2D
 
 const BEAM_SCENE: PackedScene = preload("res://mods-unpacked/YokoAndCave-Fantasy/content/visual_effects/prismatic_beam/prismatic_beam.tscn")
-const EFFECT = preload("res://mods-unpacked/YokoAndCave-Fantasy/content/items/inmo_soul_crystal/inmo_soul_crystal_effect.gd")
 const TINT: Color = Color(0.48, 0.82, 1.0)
 const HALF_WIDTH: float = 32.0
 
 var _player: Player
 
-func fire(player: Player, base_damage: int) -> void:
+func fire(player: Player, base_damage: int, scaling_stats: Array) -> void:
     _player = player
     set_as_toplevel(true)
     global_transform = Transform2D(0.0, player.global_position)
@@ -38,7 +37,7 @@ func fire(player: Player, base_damage: int) -> void:
     ray.extents = Vector2(length * 0.5, HALF_WIDTH)
     var ray_transform := Transform2D(direction.angle(), global_position + direction * length * 0.5)
     var damage: int = Utils.ncl_get_dmg_with_scaling_stats(base_damage,
-        [[Utils.stat_fantasy_soul_hash, EFFECT.SOUL_SCALING]], player.player_index)
+        scaling_stats, player.player_index)
     var args: TakeDamageArgs = Utils.ncl_create_custom_damage_args(player.player_index, TINT)
     args.from = player
     for enemy in enemies:

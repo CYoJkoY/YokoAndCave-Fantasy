@@ -9,3 +9,4 @@ text_key = "EFFECT_FANTASY_INMO_SOUL_CRYSTAL"
 value = 40
 effect_sign = 0
 custom_args = [  ]
+scaling_stats = [ [ "stat_fantasy_soul", 4.0 ] ]

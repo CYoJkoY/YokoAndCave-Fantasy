@@ -115,6 +115,7 @@ func install_script_extensions() -> void:
         # EFFECTS: gain_stat_every_killed_enemies[ 1/3 ]
         #          on_target_enemy_killed_buff_future_target_enemy[ 2/2 ]
         #          cursed_kill_healing
+        # ITEMS: Sacred Capy delayed landing
 
         "ui/entity_description.gd",
         # UI: reusable localized pet stat descriptions

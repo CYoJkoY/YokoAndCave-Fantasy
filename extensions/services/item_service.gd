@@ -43,6 +43,8 @@ func get_stat_description_text(stat_hash: int, value: int, player_index: int) ->
     return stat_description
 
 func get_icon_for_duplicate_shop_item(character: CharacterData, player_items: Array, player_weapons: Array, shop_item: ItemParentData, player_index: int):
+    var spent: ItemData = RunData.fa_get_wig_recharge_target(shop_item, player_index)
+    if spent != null: return spent.icon.get_data()
     var icon =.get_icon_for_duplicate_shop_item(character, player_items, player_weapons, shop_item, player_index)
     icon = _fantasy_get_icon_for_limited_shop_item(icon, character, shop_item)
 
