@@ -511,11 +511,20 @@ additional_starting_weapons = {
 "character_one_arm": [ ExtResource( 206 ), ExtResource( 233 ), ExtResource( 256 ), ExtResource( 175 ), ExtResource( 171 ), ExtResource( 159 ), ExtResource( 179 ) ],
 "character_soldier": [ ExtResource( 206 ), ExtResource( 233 ), ExtResource( 266 ), ExtResource( 249 ), ExtResource( 245 ), ExtResource( 241 ), ExtResource( 256 ), ExtResource( 297 ), ExtResource( 202 ), ExtResource( 171 ), ExtResource( 199 ), ExtResource( 179 ) ],
 "character_masochist": [ ExtResource( 175 ), ExtResource( 297 ), ExtResource( 159 ) ],
-"character_knight": [ ExtResource( 175 ), ExtResource( 297 ), ExtResource( 171 ), ExtResource( 159 ) ],
+"character_knight": [ ExtResource( 176 ), ExtResource( 298 ), ExtResource( 173 ), ExtResource( 161 ) ],
 "character_demon": [ ExtResource( 206 ), ExtResource( 233 ), ExtResource( 266 ), ExtResource( 249 ), ExtResource( 245 ), ExtResource( 241 ), ExtResource( 256 ), ExtResource( 175 ), ExtResource( 202 ), ExtResource( 171 ), ExtResource( 199 ), ExtResource( 159 ), ExtResource( 179 ) ],
 "character_baby": [ ExtResource( 206 ), ExtResource( 233 ), ExtResource( 266 ), ExtResource( 249 ), ExtResource( 245 ), ExtResource( 241 ), ExtResource( 256 ), ExtResource( 297 ), ExtResource( 171 ), ExtResource( 199 ), ExtResource( 159 ) ],
 "character_vagabond": [ ExtResource( 206 ), ExtResource( 233 ), ExtResource( 266 ), ExtResource( 249 ), ExtResource( 245 ), ExtResource( 241 ), ExtResource( 256 ), ExtResource( 175 ), ExtResource( 171 ), ExtResource( 199 ), ExtResource( 179 ) ],
 "character_technomage": [ ExtResource( 206 ), ExtResource( 233 ), ExtResource( 266 ), ExtResource( 249 ), ExtResource( 245 ), ExtResource( 241 ), ExtResource( 256 ) ],
 "character_vampire": [ ExtResource( 175 ), ExtResource( 159 ) ],
-"character_wounded": [ ExtResource( 206 ), ExtResource( 233 ), ExtResource( 266 ), ExtResource( 249 ), ExtResource( 245 ), ExtResource( 241 ), ExtResource( 256 ), ExtResource( 202 ), ExtResource( 199 ), ExtResource( 179 ) ]
+"character_wounded": [ ExtResource( 206 ), ExtResource( 233 ), ExtResource( 266 ), ExtResource( 249 ), ExtResource( 245 ), ExtResource( 241 ), ExtResource( 256 ), ExtResource( 202 ), ExtResource( 199 ), ExtResource( 179 ) ],
+"character_veteran": [ ExtResource( 297 ), ExtResource( 175 ), ExtResource( 171 ), ExtResource( 202 ), ExtResource( 159 ), ExtResource( 199 ), ExtResource( 179 ) ],
+"character_archaeologist": [ ExtResource( 256 ), ExtResource( 175 ), ExtResource( 202 ), ExtResource( 171 ), ExtResource( 199 ), ExtResource( 159 ), ExtResource( 179 ) ],
+"character_droid": [ ExtResource( 202 ), ExtResource( 199 ), ExtResource( 179 ) ],
+"character_time_shifter": [ ExtResource( 206 ), ExtResource( 233 ), ExtResource( 266 ), ExtResource( 249 ), ExtResource( 245 ), ExtResource( 241 ), ExtResource( 256 ), ExtResource( 159 ), ExtResource( 171 ), ExtResource( 202 ), ExtResource( 199 ), ExtResource( 179 ) ],
+"character_variant": [ ExtResource( 206 ), ExtResource( 233 ), ExtResource( 266 ), ExtResource( 249 ), ExtResource( 245 ), ExtResource( 241 ), ExtResource( 256 ), ExtResource( 175 ), ExtResource( 297 ), ExtResource( 202 ), ExtResource( 171 ), ExtResource( 199 ), ExtResource( 159 ), ExtResource( 179 ) ],
+"character_arsonist": [ ExtResource( 233 ) ],
+"character_mad_scientist": [ ExtResource( 202 ), ExtResource( 199 ), ExtResource( 179 ) ],
+"character_poacher": [ ExtResource( 202 ), ExtResource( 171 ), ExtResource( 199 ), ExtResource( 179 ) ],
+"character_survivor": [ ExtResource( 206 ), ExtResource( 233 ), ExtResource( 266 ), ExtResource( 249 ), ExtResource( 245 ), ExtResource( 241 ), ExtResource( 256 ), ExtResource( 202 ), ExtResource( 171 ), ExtResource( 199 ), ExtResource( 159 ), ExtResource( 179 ) ]
 }

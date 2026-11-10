@@ -2,7 +2,7 @@
 
 [ext_resource path="res://overlap/hitbox.tscn" type="PackedScene" id=1]
 [ext_resource path="res://projectiles/slash/sprites/slash_0003.png" type="Texture" id=2]
-[ext_resource path="res://projectiles/bullet_enemy/enemy_projectile.gd" type="Script" id=3]
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/projectiles/enemy/enemy_projectile_with_material.gd" type="Script" id=3]
 [ext_resource path="res://projectiles/slash/sprites/slash_0006.png" type="Texture" id=4]
 [ext_resource path="res://projectiles/slash/sprites/slash_0002.png" type="Texture" id=5]
 [ext_resource path="res://projectiles/slash/sprites/slash_0001.png" type="Texture" id=6]
@@ -21,7 +21,7 @@ shader_param/outline_color_0 = Color( 0, 0, 0, 1 )
 shader_param/outline_color_1 = Color( 0, 0, 0, 0 )
 shader_param/outline_color_2 = Color( 0, 0, 0, 0 )
 shader_param/outline_color_3 = Color( 0, 0, 0, 0 )
-shader_param/color_A = Color( 0, 0.439216, 1, 1 )
+shader_param/color_A = Color( 0.65098, 0.847059, 0.960784, 1 )
 shader_param/color_B = Color( 1, 1, 1, 1 )
 
 [sub_resource type="RectangleShape2D" id=4]
@@ -160,6 +160,7 @@ tracks/3/keys = {
 script = ExtResource( 3 )
 destroy_on_leaving_screen = false
 clear_material_when_pooled = false
+default_sprite_material = SubResource( 5 )
 
 [node name="Sprite" type="Sprite" parent="."]
 unique_name_in_owner = true
