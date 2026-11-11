@@ -23,18 +23,17 @@ func on_neutral_spawned(entity: Entity):
 func _fantasy_update_target_plant_enemy() -> bool:
     if RunData.get_player_effect_bool(Utils.fantasy_cannot_damage_tree_hash, _parent.player_index): return false
 
-    var min_dist_squared: int = Utils.LARGE_NUMBER
     var enemy_list: Array = _entity_spawner.plant_enemies
+    var alive_enemies: Array = []
 
     _fantasy_clear_current_target()
 
     for enemy in enemy_list:
-        if enemy.dead: continue
+        if !enemy.dead:
+            alive_enemies.append(enemy)
 
-        var dist_squared = global_position.distance_squared_to(enemy.global_position)
-        if dist_squared < min_dist_squared:
-            min_dist_squared = dist_squared
-            _parent.current_target = enemy
+    if alive_enemies.empty(): return false
+    _parent.current_target = _get_nearest_target(alive_enemies, _get_targets_of_other_lootworms())
 
     if _parent.current_target != null and !_parent.current_target.is_connected("died", self , "fa_on_dead_plant_enemy"):
         var _error = _parent.current_target.connect("died", self , "fa_on_dead_plant_enemy")
@@ -67,16 +66,15 @@ func fa_on_dead_plant_enemy(_entity: Entity, _die_args: Entity.DieArgs) -> void:
 
 func fa_update_target_gold() -> void:
     _fantasy_clear_current_target()
-    var min_dist_squared: int = Utils.LARGE_NUMBER
     var active_golds: Array = _main._active_golds
+    var available_golds: Array = []
 
     for gold in active_golds:
-        if gold.already_picked_up: continue
+        if !gold.already_picked_up:
+            available_golds.append(gold)
 
-        var dist_squared = global_position.distance_squared_to(gold.global_position)
-        if dist_squared < min_dist_squared:
-            min_dist_squared = dist_squared
-            _parent.current_target = gold
+    if !available_golds.empty():
+        _parent.current_target = _get_nearest_target(available_golds, _get_targets_of_other_lootworms())
 
     if _parent.current_target != null:
         if !_parent.current_target.is_connected("picked_up", self , "on_gold_picked_up_by_player"):
