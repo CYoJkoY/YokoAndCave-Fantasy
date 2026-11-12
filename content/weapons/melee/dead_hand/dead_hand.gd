@@ -1,4 +1,4 @@
-extends "res://weapons/melee/melee_weapon.gd"
+extends "res://mods-unpacked/YokoAndCave-Fantasy/content/weapons/melee/shared/phased_sweep_weapon.gd"
 
 const ECHO: PackedScene = preload("res://mods-unpacked/YokoAndCave-Fantasy/content/weapons/melee/dead_hand/vfx/dead_hand_echo.tscn")
 const SWEEP_FADE_DURATION: float = 0.24
@@ -32,12 +32,6 @@ func init_stats(at_wave_begin: bool = true) -> void:
             _hitbox.effects.erase(effect)
 
 
-func get_direction() -> float:
-    if _shooting_behavior.phase != _shooting_behavior.Phase.IDLE:
-        return _shooting_behavior.attack_angle
-    return .get_direction()
-
-
 func update_sprite_flipv() -> void:
     if _shooting_behavior.phase != _shooting_behavior.Phase.IDLE:
         return
@@ -46,26 +40,12 @@ func update_sprite_flipv() -> void:
     _halo.flip_v = sprite.flip_v
 
 
-func shoot() -> void:
-    if _parent.dead or _parent.cleaning_up:
-        _shooting_behavior.cancel_attack()
-        return
-    update_sprite_flipv()
-    .shoot()
-
-
-func _physics_process(delta: float) -> void:
-    if _parent.dead or _parent.cleaning_up:
-        _shooting_behavior.cancel_attack()
-        _sweep.visible = false
-        _flames.visible = false
-        _halo.visible = false
-        _embers.emitting = false
-        _trail.clear_trail()
-        set_process(false)
-        set_physics_process(false)
-        return
-    _shooting_behavior.advance(delta)
+func _stop_swing_visuals() -> void:
+    _sweep.visible = false
+    _flames.visible = false
+    _halo.visible = false
+    _embers.emitting = false
+    _trail.clear_trail()
 
 
 func _process(delta: float) -> void:
@@ -119,13 +99,3 @@ func end_swing(center: Vector2, side: float) -> void:
 
 func set_charge(charge: float) -> void:
     _charge = charge
-
-
-func enable_hitbox() -> void:
-    _hitbox.active = true
-    .enable_hitbox()
-
-
-func disable_hitbox() -> void:
-    _hitbox.active = false
-    .disable_hitbox()

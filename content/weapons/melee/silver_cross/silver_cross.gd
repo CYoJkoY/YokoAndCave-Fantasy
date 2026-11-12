@@ -1,4 +1,4 @@
-extends "res://weapons/melee/melee_weapon.gd"
+extends "res://mods-unpacked/YokoAndCave-Fantasy/content/weapons/melee/shared/phased_sweep_weapon.gd"
 
 const HOLY_STRIKE: PackedScene = preload("res://mods-unpacked/YokoAndCave-Fantasy/content/weapons/melee/silver_cross/silver_cross_strike.tscn")
 
@@ -25,12 +25,6 @@ func _ready() -> void:
     update_sprite_flipv()
 
 
-func get_direction() -> float:
-    if _shooting_behavior.phase != _shooting_behavior.Phase.IDLE:
-        return _shooting_behavior.attack_angle
-    return .get_direction()
-
-
 func update_sprite_flipv() -> void:
     if _shooting_behavior.phase != _shooting_behavior.Phase.IDLE:
         return
@@ -46,28 +40,14 @@ func update_sprite_flipv() -> void:
     _impact.position.y = 30 * facing
 
 
-func shoot() -> void:
-    if _parent.dead or _parent.cleaning_up:
-        _shooting_behavior.cancel_attack()
-        return
-    update_sprite_flipv()
-    .shoot()
-
-
-func _physics_process(delta: float) -> void:
-    if _parent.dead or _parent.cleaning_up:
-        _shooting_behavior.cancel_attack()
-        _trail.visible = false
-        _sparks.emitting = false
-        _impact.visible = false
-        _impact_time = 0.0
-        _trail_fade = 0.0
-        _blade.visible = false
-        _glow.visible = false
-        set_process(false)
-        set_physics_process(false)
-        return
-    _shooting_behavior.advance(delta)
+func _stop_swing_visuals() -> void:
+    _trail.visible = false
+    _sparks.emitting = false
+    _impact.visible = false
+    _impact_time = 0.0
+    _trail_fade = 0.0
+    _blade.visible = false
+    _glow.visible = false
 
 
 func _process(delta: float) -> void:
@@ -118,16 +98,6 @@ func end_swing() -> void:
 
 func set_charge(charge: float) -> void:
     _charge = charge
-
-
-func enable_hitbox() -> void:
-    _hitbox.active = true
-    .enable_hitbox()
-
-
-func disable_hitbox() -> void:
-    _hitbox.active = false
-    .disable_hitbox()
 
 
 func on_weapon_hit_something(thing_hit: Node, damage_dealt: int, hitbox: Hitbox) -> void:
