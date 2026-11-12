@@ -1,178 +1,36 @@
-[gd_scene load_steps=11 format=2]
+[gd_scene load_steps=5 format=2]
 
 [ext_resource path="res://projectiles/projectile.tscn" type="PackedScene" id=1]
-[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/projectiles/player/brave_sword_projectile/brave_sword_projectile.webp" type="Texture" id=2]
-[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/projectiles/player/brave_sword_projectile/brave_sword_projectile.gd" type="Script" id=3]
-[ext_resource path="res://particles/sprites/particle_15.png" type="Texture" id=4]
-[ext_resource path="res://resources/shaders/shader_double_color.gdshader" type="Shader" id=5]
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/projectiles/player/brave_sword_projectile/brave_sword_projectile.gd" type="Script" id=2]
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/projectiles/player/brave_sword_projectile/brave_laser.shader" type="Shader" id=3]
 
-[sub_resource type="CanvasItemMaterial" id=2]
-blend_mode = 1
-
-[sub_resource type="Gradient" id=3]
-colors = PoolColorArray( 1, 1, 1, 1, 0, 0, 0, 1 )
-
-[sub_resource type="ShaderMaterial" id=4]
-shader = ExtResource( 5 )
-shader_param/color_A = Color( 0.317647, 0.317647, 0.317647, 1 )
-shader_param/color_B = Color( 1, 1, 1, 1 )
-
-[sub_resource type="CircleShape2D" id=1]
-radius = 398.502
-
-[sub_resource type="CanvasItemMaterial" id=5]
-blend_mode = 1
+[sub_resource type="ShaderMaterial" id=1]
+resource_local_to_scene = true
+shader = ExtResource( 3 )
 
 [node name="BraveSwordProjectile" instance=ExtResource( 1 )]
-script = ExtResource( 3 )
+script = ExtResource( 2 )
+destroy_on_leaving_screen = false
 rotation_speed = 0
 
-[node name="LaserContainer" type="Node2D" parent="." index="0"]
-[node name="LaserBeam0" type="Node2D" parent="LaserContainer" index="0"]
+[node name="Sprite" parent="." index="0"]
 visible = false
+texture = null
 
-[node name="Aura" type="Line2D" parent="LaserContainer/LaserBeam0" index="0"]
-material = SubResource( 5 )
-points = PoolVector2Array( -3600, 0, 3600, 0 )
-width = 84.0
-default_color = Color( 1, 0.72, 0.18, 0.32 )
-begin_cap_mode = 2
-end_cap_mode = 2
-
-[node name="Core" type="Line2D" parent="LaserContainer/LaserBeam0" index="1"]
-material = SubResource( 5 )
-points = PoolVector2Array( -3600, 0, 3600, 0 )
-width = 28.0
-default_color = Color( 1, 0.98, 0.88, 0.9 )
-begin_cap_mode = 2
-end_cap_mode = 2
-
-[node name="LaserBeam1" type="Node2D" parent="LaserContainer" index="1"]
-visible = false
-
-[node name="Aura" type="Line2D" parent="LaserContainer/LaserBeam1" index="0"]
-material = SubResource( 5 )
-points = PoolVector2Array( -3600, 0, 3600, 0 )
-width = 84.0
-default_color = Color( 1, 0.72, 0.18, 0.32 )
-begin_cap_mode = 2
-end_cap_mode = 2
-
-[node name="Core" type="Line2D" parent="LaserContainer/LaserBeam1" index="1"]
-material = SubResource( 5 )
-points = PoolVector2Array( -3600, 0, 3600, 0 )
-width = 28.0
-default_color = Color( 1, 0.98, 0.88, 0.9 )
-begin_cap_mode = 2
-end_cap_mode = 2
-
-[node name="LaserBeam2" type="Node2D" parent="LaserContainer" index="2"]
-visible = false
-
-[node name="Aura" type="Line2D" parent="LaserContainer/LaserBeam2" index="0"]
-material = SubResource( 5 )
-points = PoolVector2Array( -3600, 0, 3600, 0 )
-width = 84.0
-default_color = Color( 1, 0.72, 0.18, 0.32 )
-begin_cap_mode = 2
-end_cap_mode = 2
-
-[node name="Core" type="Line2D" parent="LaserContainer/LaserBeam2" index="1"]
-material = SubResource( 5 )
-points = PoolVector2Array( -3600, 0, 3600, 0 )
-width = 28.0
-default_color = Color( 1, 0.98, 0.88, 0.9 )
-begin_cap_mode = 2
-end_cap_mode = 2
-
-[node name="LaserBeam3" type="Node2D" parent="LaserContainer" index="3"]
-visible = false
-
-[node name="Aura" type="Line2D" parent="LaserContainer/LaserBeam3" index="0"]
-material = SubResource( 5 )
-points = PoolVector2Array( -3600, 0, 3600, 0 )
-width = 84.0
-default_color = Color( 1, 0.72, 0.18, 0.32 )
-begin_cap_mode = 2
-end_cap_mode = 2
-
-[node name="Core" type="Line2D" parent="LaserContainer/LaserBeam3" index="1"]
-material = SubResource( 5 )
-points = PoolVector2Array( -3600, 0, 3600, 0 )
-width = 28.0
-default_color = Color( 1, 0.98, 0.88, 0.9 )
-begin_cap_mode = 2
-end_cap_mode = 2
-
-[node name="LaserBeam4" type="Node2D" parent="LaserContainer" index="4"]
-visible = false
-
-[node name="Aura" type="Line2D" parent="LaserContainer/LaserBeam4" index="0"]
-material = SubResource( 5 )
-points = PoolVector2Array( -3600, 0, 3600, 0 )
-width = 84.0
-default_color = Color( 1, 0.72, 0.18, 0.32 )
-begin_cap_mode = 2
-end_cap_mode = 2
-
-[node name="Core" type="Line2D" parent="LaserContainer/LaserBeam4" index="1"]
-material = SubResource( 5 )
-points = PoolVector2Array( -3600, 0, 3600, 0 )
-width = 28.0
-default_color = Color( 1, 0.98, 0.88, 0.9 )
-begin_cap_mode = 2
-end_cap_mode = 2
-
-[node name="LaserBeam5" type="Node2D" parent="LaserContainer" index="5"]
-visible = false
-
-[node name="Aura" type="Line2D" parent="LaserContainer/LaserBeam5" index="0"]
-material = SubResource( 5 )
-points = PoolVector2Array( -3600, 0, 3600, 0 )
-width = 84.0
-default_color = Color( 1, 0.72, 0.18, 0.32 )
-begin_cap_mode = 2
-end_cap_mode = 2
-
-[node name="Core" type="Line2D" parent="LaserContainer/LaserBeam5" index="1"]
-material = SubResource( 5 )
-points = PoolVector2Array( -3600, 0, 3600, 0 )
-width = 28.0
-default_color = Color( 1, 0.98, 0.88, 0.9 )
-begin_cap_mode = 2
-end_cap_mode = 2
-
-
-[node name="CPUParticles2D" type="CPUParticles2D" parent="." index="1"]
-unique_name_in_owner = true
-modulate = Color( 1, 0.929412, 0.329412, 1 )
-material = SubResource( 2 )
-position = Vector2( 1, 0 )
-amount = 120
-lifetime = 0.2
-local_coords = false
-texture = ExtResource( 4 )
-emission_shape = 1
-emission_sphere_radius = 366.42
-gravity = Vector2( 0, 0 )
-angle = 720.0
-angle_random = 1.0
-scale_amount = 0.2
-scale_amount_random = 0.45
-color = Color( 0.298039, 0.298039, 0.298039, 1 )
-color_ramp = SubResource( 3 )
-
-[node name="Sprite" parent="." index="2"]
-material = SubResource( 4 )
-texture = ExtResource( 2 )
-
-[node name="Hitbox" parent="." index="3"]
-visible = false
-collision_layer = 8
+[node name="Hitbox" parent="." index="1"]
+collision_layer = 0
 
 [node name="Collision" parent="Hitbox" index="0"]
-position = Vector2( -27, -20 )
-shape = SubResource( 1 )
+disabled = true
+
+[node name="Beam" type="ColorRect" parent="." index="3"]
+material = SubResource( 1 )
+margin_left = -3600.0
+margin_top = -32.0
+margin_right = 3600.0
+margin_bottom = 32.0
+rect_pivot_offset = Vector2( 3600, 32 )
+mouse_filter = 2
 
 [connection signal="critically_hit_something" from="Hitbox" to="." method="_on_Hitbox_critically_hit_something"]
 [connection signal="hit_something" from="Hitbox" to="." method="_on_Hitbox_hit_something"]

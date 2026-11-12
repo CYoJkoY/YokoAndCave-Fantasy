@@ -1,0 +1,41 @@
+[gd_scene load_steps=5 format=2]
+
+[ext_resource path="res://projectiles/projectile.tscn" type="PackedScene" id=1]
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/projectiles/player/brave_sword_wave/brave_sword_wave.gd" type="Script" id=2]
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/projectiles/player/brave_sword_wave/brave_sword_wave.shader" type="Shader" id=3]
+
+[sub_resource type="ShaderMaterial" id=1]
+resource_local_to_scene = true
+shader = ExtResource( 3 )
+
+[node name="BraveSwordWave" instance=ExtResource( 1 )]
+script = ExtResource( 2 )
+rotation_speed = 0
+
+[node name="Sprite" parent="." index="0"]
+visible = false
+texture = null
+
+[node name="Hitbox" parent="." index="1"]
+collision_layer = 8
+
+[node name="Collision" parent="Hitbox" index="0"]
+position = Vector2( 0, 0 )
+disabled = true
+
+[node name="ArcCollision" type="CollisionPolygon2D" parent="Hitbox" index="1"]
+disabled = true
+
+[node name="Wave" type="ColorRect" parent="." index="3"]
+material = SubResource( 1 )
+margin_left = -416.0
+margin_top = -416.0
+margin_right = 416.0
+margin_bottom = 416.0
+rect_pivot_offset = Vector2( 416, 416 )
+mouse_filter = 2
+
+[connection signal="critically_hit_something" from="Hitbox" to="." method="_on_Hitbox_critically_hit_something"]
+[connection signal="hit_something" from="Hitbox" to="." method="_on_Hitbox_hit_something"]
+
+[editable path="Hitbox"]

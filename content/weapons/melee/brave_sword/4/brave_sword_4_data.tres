@@ -1,4 +1,4 @@
-[gd_resource type="Resource" load_steps=10 format=2]
+[gd_resource type="Resource" load_steps=11 format=2]
 
 [ext_resource path="res://items/global/weapon_data.gd" type="Script" id=1]
 [ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/weapons/melee/brave_sword/brave_sword.tscn" type="PackedScene" id=2]
@@ -9,6 +9,7 @@
 [ext_resource path="res://items/sets/legendary/legendary_set_data.tres" type="Resource" id=7]
 [ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/weapons/melee/brave_sword/4/brave_sword_4_effect_2.tres" type="Resource" id=8]
 [ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/weapons/melee/brave_sword/4/brave_sword_4_effect_1.tres" type="Resource" id=10]
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/weapons/melee/brave_sword/4/brave_sword_4_effect_3.tres" type="Resource" id=11]
 
 [resource]
 script = ExtResource( 1 )
@@ -19,7 +20,7 @@ icon = ExtResource( 4 )
 name = "WEAPON_FANTASY_BRAVE_SWORD"
 tier = 3
 value = 230
-effects = [ ExtResource( 10 ), ExtResource( 8 ) ]
+effects = [ ExtResource( 10 ), ExtResource( 11 ), ExtResource( 8 ) ]
 tracking_text = ""
 is_lockable = true
 unlock_codex_descr_after_get_it = 1

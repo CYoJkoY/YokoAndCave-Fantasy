@@ -49,6 +49,7 @@ func _fantasy_projectiles_every_x_melee_shoot() -> void:
         var args: WeaponServiceInitStatsArgs = WeaponServiceInitStatsArgs.new()
         args.effects = effects
         var proj_stats: RangedWeaponStats = WeaponService.init_ranged_stats(effect.projectile_stats, player_index, false, args)
+        _fantasy_configure_melee_projectile_stats(proj_stats)
         var proj_args: WeaponServiceSpawnProjectileArgs = WeaponServiceSpawnProjectileArgs.new()
         var proj_pos: Vector2 = muzzle.global_position
 
@@ -59,43 +60,45 @@ func _fantasy_projectiles_every_x_melee_shoot() -> void:
         proj_args.from_player_index = player_index
 
         melee_shooting_cancelled = false
-        _fantasy_spawn_melee_projectils(proj_stats, proj_pos, proj_args, projs_per_frame)
+        _fantasy_spawn_melee_projectiles(proj_stats, proj_pos, proj_args, projs_per_frame)
 
-func _fantasy_spawn_melee_projectils(proj_stats: RangedWeaponStats, proj_pos: Vector2, proj_args: WeaponServiceSpawnProjectileArgs, projs_per_frame: int) -> void:
-        var projs_this_frame: int = 0
+func _fantasy_configure_melee_projectile_stats(_proj_stats: RangedWeaponStats) -> void:
+    pass
 
-        for _i in range(proj_stats.nb_projectiles):
-            if melee_shooting_cancelled: return
+func _fantasy_spawn_melee_projectiles(proj_stats: RangedWeaponStats, proj_pos: Vector2, proj_args: WeaponServiceSpawnProjectileArgs, projs_per_frame: int) -> void:
+    var projs_this_frame: int = 0
 
-            var proj_rotation: float = rand_range(rotation - proj_stats.projectile_spread, rotation + proj_stats.projectile_spread)
-            var proj_knockback: Vector2 = Vector2(cos(proj_rotation), sin(proj_rotation))
-            proj_args.knockback_direction = proj_knockback
+    for _i in range(proj_stats.nb_projectiles):
+        if melee_shooting_cancelled: return
 
-            var projectile: PlayerProjectile = WeaponService.spawn_projectile(
-                proj_pos,
-                proj_stats,
-                proj_rotation,
-                self ,
-                proj_args
-            )
+        var proj_rotation: float = rand_range(rotation - proj_stats.projectile_spread, rotation + proj_stats.projectile_spread)
+        var proj_knockback: Vector2 = Vector2(cos(proj_rotation), sin(proj_rotation))
+        proj_args.knockback_direction = proj_knockback
 
-            projectile._hitbox.player_attack_id = _hitbox.player_attack_id
+        var projectile: PlayerProjectile = WeaponService.spawn_projectile(
+            proj_pos,
+            proj_stats,
+            proj_rotation,
+            self ,
+            proj_args
+        )
 
-            if !effects.empty() or !RunData.get_player_effect(Keys.gain_stat_when_attack_killed_enemies_hash, player_index).empty():
-                if !projectile.killed_something_connected:
-                    var _killed_sthing = projectile._hitbox.connect("killed_something", self , "on_killed_something", [projectile._hitbox])
-                    projectile.killed_something_connected = true
+        projectile._hitbox.player_attack_id = _hitbox.player_attack_id
 
-            if !projectile.hit_something_connected:
-                var _hit_sthing = projectile.connect("hit_something", self , "on_weapon_hit_something", [projectile._hitbox])
-                projectile.hit_something_connected = true
+        if !projectile.killed_something_connected:
+            var _killed_sthing = projectile._hitbox.connect("killed_something", self , "on_killed_something", [projectile._hitbox])
+            projectile.killed_something_connected = true
 
-            if !projectile.critically_hit_something_connected:
-                var _crit_hit_sthing = projectile.connect("critically_hit_something", self , "_on_weapon_critically_hit_something")
-                projectile.critically_hit_something_connected = true
+        if !projectile.hit_something_connected:
+            var _hit_sthing = projectile.connect("hit_something", self , "on_weapon_hit_something", [projectile._hitbox])
+            projectile.hit_something_connected = true
 
-            projs_this_frame += 1
-            if projs_this_frame < projs_per_frame: continue
+        if !projectile.critically_hit_something_connected:
+            var _crit_hit_sthing = projectile.connect("critically_hit_something", self , "_on_weapon_critically_hit_something")
+            projectile.critically_hit_something_connected = true
 
-            yield (get_tree(), "idle_frame")
-            projs_this_frame = 0
+        projs_this_frame += 1
+        if projs_this_frame < projs_per_frame: continue
+
+        yield (get_tree(), "idle_frame")
+        projs_this_frame = 0
