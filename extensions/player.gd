@@ -1,6 +1,9 @@
 extends "res://entities/units/player/player.gd"
 
 const FANTASY_SOUL_CRYSTAL_SHOT = preload("res://mods-unpacked/YokoAndCave-Fantasy/content/items/inmo_soul_crystal/soul_crystal_shot.gd")
+const FANTASY_WIG_BURST = preload("res://mods-unpacked/YokoAndCave-Fantasy/content/items/lyd_wig/wig_burst.gd")
+const FANTASY_WIG_PUSH_RADIUS: float = 220.0
+const FANTASY_WIG_PUSH_FORCE: float = 35.0
 
 var consumables_picked_up_this_run: Dictionary = {}
 var _fantasy_clock_tower_hat_sprite: Sprite = null
@@ -11,6 +14,7 @@ var _fantasy_is_clock_tower_guardian_character: bool = false
 var _fantasy_active_soul_effects: Array = []
 var _fantasy_soul_effect_id: int = 0
 var _fantasy_wave_stats: Array = []
+var _fantasy_wig_burst: Node2D = null
 
 const FANTASY_CLOCK_TOWER_HAT_PATH: String = "res://mods-unpacked/YokoAndCave-Fantasy/content/characters/clock_tower_guardian/clock_tower_guardian_hat.webp"
 const FANTASY_CLOCK_TOWER_HAT_TWEEN_TIME: float = 0.35
@@ -117,6 +121,22 @@ func _fantasy_try_wig(result: Unit.GetDamageValueResult) -> void:
     var uses_spent: int = effect.uses_spent + 1
     var next_id: int = Utils.item_fantasy_lyd_wig_spent_hash if uses_spent >= effect.value else wig.my_id_hash
     RunData.fa_convert_wig(wig, next_id, player_index, uses_spent)
+    _fantasy_wig_knockback()
+    if not is_instance_valid(_fantasy_wig_burst) or _fantasy_wig_burst.is_queued_for_deletion():
+        _fantasy_wig_burst = FANTASY_WIG_BURST.new()
+        add_child(_fantasy_wig_burst)
+    _fantasy_wig_burst.play(ProgressData.settings.explosion_opacity, Utils.get_scene_node()._tile_map, FANTASY_WIG_PUSH_RADIUS)
+
+func _fantasy_wig_knockback() -> void:
+    var enemies: Array = Utils.get_scene_node()._entity_spawner.get_all_enemies(false)
+    for enemy in enemies:
+        if not is_instance_valid(enemy) or enemy.dead or enemy._pending_die or enemy.is_queued_for_deletion(): continue
+        var offset: Vector2 = enemy.global_position - global_position
+        var distance_squared: float = offset.length_squared()
+        if distance_squared > FANTASY_WIG_PUSH_RADIUS * FANTASY_WIG_PUSH_RADIUS: continue
+        var direction: Vector2 = offset.normalized() if distance_squared > 0.001 else Vector2.RIGHT
+        # Unit's movement applies knockback resistance and decay; no damage/hit procs.
+        enemy.knockback_vector = direction * FANTASY_WIG_PUSH_FORCE
 
 func fa_add_wave_bonuses(bonuses: Array) -> void:
     for bonus in bonuses:
@@ -125,6 +145,9 @@ func fa_add_wave_bonuses(bonuses: Array) -> void:
         _fantasy_wave_stats.append([stat, bonus.value])
 
 func _fantasy_clear_wave_stats() -> void:
+    if is_instance_valid(_fantasy_wig_burst):
+        _fantasy_wig_burst.cancel()
+    _fantasy_wig_burst = null
     for stat in _fantasy_wave_stats:
         TempStats.remove_stat(stat[0], stat[1], player_index)
     _fantasy_wave_stats.clear()
