@@ -102,6 +102,9 @@ func install_script_extensions() -> void:
         # EFFECTS: crit_overflow
         #          structure_scaling_stats
 
+        "weapon_data.gd",
+        # EFFECTS: per-weapon cumulative growth ownership
+
         "wave_manager.gd",
         # EFFECTS: extra_elites_next_wave
         #          extra_enemies_each_wave_by_stat

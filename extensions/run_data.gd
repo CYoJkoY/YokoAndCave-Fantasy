@@ -48,6 +48,12 @@ func has_weapon_slot_available(shop_weapon: WeaponData, player_index: int) -> bo
         return false
     return .has_weapon_slot_available(shop_weapon, player_index)
 
+func ncl_can_replace_weapon(old_weapon: WeaponData, new_weapon: WeaponData, player_index: int) -> bool:
+    if !.ncl_can_replace_weapon(old_weapon, new_weapon, player_index):
+        return false
+    var owned: WeaponData = FANTASY_UNIQUE_RUN.get_owned_unique_weapon(new_weapon, get_player_weapons_ref(player_index))
+    return owned == null or owned == old_weapon
+
 func reset(restart: bool = false) -> void:
     .reset(restart)
     fantasy_resumed_from_state_in_shop = false

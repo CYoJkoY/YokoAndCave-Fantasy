@@ -208,11 +208,14 @@ func _fantasy_reload_when_shoot(weapon: Node) -> void:
         fantasy_reset_weapon_cooldown(weapon)
 
 func _fantasy_change_weapon_every_killed_enemies(weapon: Node) -> void:
-    for effect in weapon.effects:
-        if effect.get_id() != "fantasy_change_weapon_every_killed_enemies" or \
-        weapon._enemies_killed_this_wave_count != effect.value: continue
-
-        Utils.ncl_change_weapon_within_run(weapon.weapon_pos, effect.key_hash, weapon.player_index)
+    if weapon.has_meta("ncl_replacement_pending"):
+        return
+    var weapon_data: WeaponData = RunData.get_player_weapons_ref(weapon.player_index)[weapon.weapon_pos]
+    for effect in weapon_data.effects:
+        if effect.get_id() != "fantasy_change_weapon_every_killed_enemies": continue
+        if effect.record_kill():
+            Utils.ncl_change_weapon_within_run(weapon.weapon_pos, effect.key_hash, weapon.player_index)
+        return
 
 func _fantasy_reload_when_critically_hit(weapon: Node) -> void:
     for effect in weapon.effects:

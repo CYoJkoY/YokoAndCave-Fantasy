@@ -99,7 +99,7 @@ static func _fantasy_synthesis_materials_has_gear(synthesis_materials: Array, ge
 static func _fantasy_has_synthesis_materials(
     synthesis_materials: Array,
     player_index: int,
-    source_gear_id: int = Keys.empty_hash
+    source_gear_id: int
 ) -> bool:
     var required_materials: Dictionary = {}
     for material in synthesis_materials:
@@ -122,55 +122,87 @@ static func _fantasy_synthesis(
     source_gear_id: int,
     cursed_materials: Array
 ) -> void:
-    var result_is_cursed: bool = _fantasy_has_cursed_synthesis_materials(cursed_materials, player_index)
+    var consumed: Array = _fantasy_select_synthesis_materials(synthesis_materials, source_gear_id, player_index)
+    var result_is_cursed: bool = _fantasy_has_cursed_synthesis_materials(cursed_materials, consumed)
+    var result: ItemParentData = _fantasy_build_synthesis_result(synthesis_result_id, player_index, result_is_cursed, consumed)
+    var refunded_parts: int = 0
+    for gear in consumed:
+        if gear is WeaponData:
+            if result_is_cursed and gear.is_meca:
+                refunded_parts += ItemService.get_meca_parts(gear)
+            var index: int = RunData.get_player_weapons_ref(player_index).find(gear)
+            assert(index != -1)
+            RunData.remove_weapon_by_index(index, player_index)
+        else:
+            RunData.remove_item(gear, player_index)
+    if result is WeaponData:
+        RunData.add_weapon(result, player_index)
+    else:
+        RunData.add_item(result, player_index)
+    RunData.add_meca_parts(refunded_parts, player_index)
 
-    for material in synthesis_materials:
-        var material_id: int = material[0]
-        var material_count: int = material[1]
-        Utils.ncl_remove_gear_by_id(material_id, player_index, material_count)
+static func _fantasy_select_synthesis_materials(materials: Array, source_id: int, player_index: int) -> Array:
+    var requirements: Array = materials.duplicate()
+    if source_id != Keys.empty_hash:
+        requirements.append([source_id, 1])
+    var available: Array = RunData.get_player_items(player_index)
+    available.append_array(RunData.get_player_weapons(player_index))
+    var consumed: Array = []
+    for requirement in requirements:
+        var remaining: int = requirement[1]
+        var index: int = 0
+        while remaining > 0 and index < available.size():
+            var gear: ItemParentData = available[index]
+            if gear.my_id_hash != requirement[0]:
+                index += 1
+                continue
+            consumed.append(gear)
+            available.remove(index)
+            remaining -= 1
+        assert(remaining == 0)
+    return consumed
 
-    if source_gear_id != Keys.empty_hash:
-        Utils.ncl_remove_gear_by_id(source_gear_id, player_index)
-
-    _fantasy_add_synthesis_result(synthesis_result_id, player_index, result_is_cursed)
-
-static func _fantasy_has_cursed_synthesis_materials(cursed_materials: Array, player_index: int) -> bool:
-    for cursed_material in cursed_materials:
-        var gear_id: int = cursed_material[0]
-        var required_count: int = cursed_material[1]
-        if _fantasy_get_nb_cursed_gear(gear_id, player_index) < required_count:
-            return false
-
+static func _fantasy_has_cursed_synthesis_materials(cursed_materials: Array, consumed: Array) -> bool:
+    for requirement in cursed_materials:
+        var count: int = 0
+        for gear in consumed:
+            if gear.my_id_hash == requirement[0] and gear.is_cursed:
+                count += 1
+        if count < requirement[1]: return false
     return !cursed_materials.empty()
 
-static func _fantasy_get_nb_cursed_gear(gear_id: int, player_index: int) -> int:
-    var count: int = 0
-    for item in RunData.get_player_items(player_index):
-        if item.my_id_hash == gear_id and item.is_cursed:
-            count += 1
-
-    for weapon in RunData.get_player_weapons(player_index):
-        if weapon.my_id_hash == gear_id and weapon.is_cursed:
-            count += 1
-
-    return count
-
-static func _fantasy_add_synthesis_result(result_id: int, player_index: int, is_cursed: bool) -> void:
+static func _fantasy_build_synthesis_result(result_id: int, player_index: int, is_cursed: bool, consumed: Array) -> ItemParentData:
     if ItemService.is_item_id(result_id):
         var item_data: ItemData = ItemService.get_item_from_id(result_id)
         if is_cursed:
-            item_data = Utils.ncl_curse_item(item_data, player_index)
-        else:
-            item_data = ItemService.apply_item_effect_modifications(item_data, player_index)
-        RunData.add_item(item_data, player_index)
+            return Utils.ncl_curse_item(item_data, player_index)
+        return ItemService.apply_item_effect_modifications(item_data, player_index)
 
-    elif ItemService.ncl_is_weapon_id(result_id):
-        var weapon_data: WeaponData = ItemService.ncl_get_weapon_from_id(result_id)
-        if is_cursed:
-            weapon_data = Utils.ncl_curse_item(weapon_data, player_index)
-        else:
-            weapon_data = ItemService.apply_item_effect_modifications(weapon_data, player_index)
-        RunData.add_weapon(weapon_data, player_index)
+    var weapon_data: WeaponData = ItemService.ncl_get_weapon_from_id(result_id)
+    if is_cursed:
+        return Utils.ncl_curse_item(weapon_data, player_index)
+    var dlc_data = null
+    var power: int = 0
+    var parts: int = 0
+    var rank: int = 0
+    var modular_effects: Array = []
+    for weapon in consumed:
+        if !(weapon is WeaponData) or !weapon.is_meca: continue
+        if dlc_data == null:
+            dlc_data = ItemService.get_dlc_data_by_id("primal_dread")
+            assert(dlc_data != null)
+        power += dlc_data.get_meca_power(weapon)
+        parts += ItemService.get_meca_parts(weapon)
+        rank = max(rank, weapon.meca_rank)
+        modular_effects.append_array(ItemService._get_modular_effects(weapon))
+    if dlc_data == null:
+        return ItemService.apply_item_effect_modifications(weapon_data, player_index)
+    weapon_data = dlc_data.meca_item(weapon_data, player_index, true)
+    dlc_data.set_meca_parts(weapon_data, parts)
+    weapon_data.meca_rank = rank
+    dlc_data.apply_meca_power(weapon_data, power)
+    weapon_data.effects.append_array(ItemService._merge_modular_effects(modular_effects))
+    return weapon_data
 
 # ══════════════════════════════════════════ Blessing Ritual ══════════════════════════════════════════ #
 static func _fantasy_attach_bless_button(
