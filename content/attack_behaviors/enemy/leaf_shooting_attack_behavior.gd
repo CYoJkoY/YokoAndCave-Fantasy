@@ -20,10 +20,29 @@ onready var main: Main = Utils.get_scene_node()
 
 # ══════════════════════════════════════════ Extension ══════════════════════════════════════════ #
 func reset() -> void:
+    fa_interrupt_attack()
     _time_passed = 0.0
     active_projectiles.clear()
 
+func fa_interrupt_attack() -> void:
+    .reset()
+    _recovery_cooldown = 0
+
 func physics_process(delta: float) -> void:
+    fa_update_active_projectiles(delta)
+
+    if _current_initial_cooldown > 0:
+        _current_initial_cooldown = _current_initial_cooldown - Utils.physics_one(delta)
+        return
+
+    _current_cd = _current_cd - Utils.physics_one(delta)
+
+    if !_parent.is_playing_shoot_animation() and _current_cd <= 0 and Utils.is_between(_parent.global_position.distance_to(_parent.current_target.global_position), min_range, max_range):
+        _parent._animation_player.playback_speed = attack_anim_speed
+        _parent._animation_player.play(_parent.shoot_animation_name)
+        emit_signal("shot")
+
+func fa_update_active_projectiles(delta: float) -> void:
     _time_passed += delta
 
     for i in range(active_projectiles.size() - 1, -1, -1):
@@ -41,19 +60,9 @@ func physics_process(delta: float) -> void:
         p.velocity.x = sin(_time_passed * wave_speed + p_id_offset) * wave_range
         p.velocity.y = p.velocity.y / (1.0 + air_resistance * delta)
 
-    if _current_initial_cooldown > 0:
-        _current_initial_cooldown = _current_initial_cooldown - Utils.physics_one(delta)
-        return
-
-    _current_cd = _current_cd - Utils.physics_one(delta)
-
-    if !_parent.is_playing_shoot_animation() and _current_cd <= 0 and Utils.is_between(_parent.global_position.distance_to(_parent.current_target.global_position), min_range, max_range):
-        _parent._animation_player.playback_speed = attack_anim_speed
-        _parent._animation_player.play(_parent.shoot_animation_name)
-        emit_signal("shot")
-
 func shoot() -> void:
     if !_has_live_shooting_context(): return
+    if _parent.fa_control_blocks_attacks(): return
 
     var speed: float = 0
 

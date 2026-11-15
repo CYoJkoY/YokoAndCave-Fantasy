@@ -22,10 +22,36 @@ func _fantasy_curse_item(cursed_item_data: ItemParentData, turn_randomization_of
 
         var effect_modifier: float = _get_cursed_item_effect_modifier(turn_randomization_off, min_modifier)
         var new_effect: Effect = effect.duplicate()
+        if new_effect is PetEffect:
+            new_effect.is_cursed = effect.is_cursed
         if new_effect is PetEffect and new_effect.scene != null and new_effect.scene.resource_path == HEALING_STAR_SCENE_PATH:
             new_effect.value = 2
 
         match [new_effect.get_id(), new_effect.key_hash, new_effect.custom_key_hash]:
+            ["fantasy_pipi_cat", _, _]:
+                new_effect.charge_duration = Utils.ncl_curse_effect_value(
+                    new_effect.charge_duration,
+                    cursed_item_data.curse_factor,
+                    {"is_negative": true}
+                )
+                new_effect.cooldown_duration = Utils.ncl_curse_effect_value(
+                    new_effect.cooldown_duration,
+                    cursed_item_data.curse_factor,
+                    {"is_negative": true}
+                )
+                new_effect.blow_radius = Utils.ncl_curse_effect_value(
+                    new_effect.blow_radius,
+                    cursed_item_data.curse_factor
+                )
+                new_effect.blow_distance_map_ratio = Utils.ncl_curse_effect_value(
+                    new_effect.blow_distance_map_ratio,
+                    cursed_item_data.curse_factor
+                )
+                new_effect.stun_duration = Utils.ncl_curse_effect_value(
+                    new_effect.stun_duration,
+                    cursed_item_data.curse_factor
+                )
+
             ["fantasy_lyd_wig", _, _]:
                 new_effect.value = 2
                 if effect.uses_spent >= effect.value:
@@ -67,7 +93,6 @@ func _fantasy_curse_item(cursed_item_data: ItemParentData, turn_randomization_of
             ["fantasy_melee_pet", _, _], ["fantasy_ranged_pet", _, _]:
                 new_effect.weapon_stats = _boost_weapon_stats_damage(new_effect.weapon_stats, effect_modifier)
             ["fantasy_a135_pet", _, _]:
-                new_effect.is_cursed = effect.is_cursed
                 new_effect.weapon_stats = _boost_weapon_stats_damage(effect.weapon_stats, effect_modifier)
                 new_effect.laser_weapon_stats = _boost_weapon_stats_damage(effect.laser_weapon_stats, effect_modifier)
             ["fantasy_damage_clamp", _, _]:

@@ -17,7 +17,7 @@ var _forward = Vector2.ZERO
 var pre_forward = Vector2.ZERO
 var _perpendicular: Vector2 = Vector2.ZERO
 
-var _shooting_cancelled: bool = false
+var _shoot_token: int = 0
 
 onready var main: Main = Utils.get_scene_node()
 
@@ -26,27 +26,17 @@ func _ready() -> void:
     if prediction_line_scene: prediction_line_pool_id = Keys.generate_hash(prediction_line_scene.resource_path)
 
 func reset() -> void:
-    _shooting_cancelled = true
+    fa_interrupt_attack()
     _time_passed = 0.0
     active_projectiles.clear()
 
+func fa_interrupt_attack() -> void:
+    _shoot_token += 1
+    .reset()
+    _recovery_cooldown = 0
+
 func physics_process(delta: float) -> void:
-    _time_passed += delta
-
-    for i in range(active_projectiles.size() - 1, -1, -1):
-        var p = active_projectiles[i]
-
-        if !p._hitbox.active:
-            active_projectiles.remove(i)
-            continue
-        
-        if _forward == Vector2.ZERO or _forward != pre_forward:
-            _forward = p.velocity.normalized()
-            pre_forward = _forward
-            _perpendicular = _forward.rotated(PI / 2.0)
-
-        var delta_wave_offset: Vector2 = _perpendicular * wave_range * cos(_time_passed * wave_speed * TAU) * wave_speed * TAU * delta
-        p.position += delta_wave_offset
+    fa_update_active_projectiles(delta)
 
     if _current_initial_cooldown > 0:
         _current_initial_cooldown = _current_initial_cooldown - Utils.physics_one(delta)
@@ -59,8 +49,27 @@ func physics_process(delta: float) -> void:
         _parent._animation_player.play(_parent.shoot_animation_name)
         emit_signal("shot")
 
+func fa_update_active_projectiles(delta: float) -> void:
+    _time_passed += delta
+
+    for i in range(active_projectiles.size() - 1, -1, -1):
+        var p = active_projectiles[i]
+
+        if !is_instance_valid(p) or !p._hitbox.active:
+            active_projectiles.remove(i)
+            continue
+        
+        if _forward == Vector2.ZERO or _forward != pre_forward:
+            _forward = p.velocity.normalized()
+            pre_forward = _forward
+            _perpendicular = _forward.rotated(PI / 2.0)
+
+        var delta_wave_offset: Vector2 = _perpendicular * wave_range * cos(_time_passed * wave_speed * TAU) * wave_speed * TAU * delta
+        p.position += delta_wave_offset
+
 func shoot() -> void:
-    _shooting_cancelled = true
+    _shoot_token += 1
+    if !_has_live_shooting_context(): return
 
     var target_pos = _parent.current_target.global_position
     var base_randomization = rand_range(-base_direction_randomization, base_direction_randomization)
@@ -80,16 +89,23 @@ func shoot() -> void:
 
     var rand_rot = rand_range(-random_rotation, random_rotation)
     _current_cd = cooldown
-    _shooting_cancelled = false
-    _fantasy_distribute_shots(target_pos, base_randomization, base_pos, rand_rot)
+    _fantasy_distribute_shots(target_pos, base_randomization, base_pos, rand_rot, _shoot_token)
 
 # ══════════════════════════════════════════ Custom ══════════════════════════════════════════ #
-func _fantasy_distribute_shots(target_pos: Vector2, base_randomization: float, base_pos: float, rand_rot: float) -> void:
+func _has_live_shooting_context() -> bool:
+    return is_instance_valid(_parent) and \
+    !_parent.dead and \
+    _parent.is_inside_tree() and \
+    !_parent.fa_control_blocks_attacks() and \
+    is_instance_valid(main) and \
+    is_instance_valid(main._enemy_projectiles)
+
+func _fantasy_distribute_shots(target_pos: Vector2, base_randomization: float, base_pos: float, rand_rot: float, token: int) -> void:
     var speed: int = 0
     var bullets_this_frame = 0
 
     for i in range(number_projectiles):
-        if _shooting_cancelled: return
+        if token != _shoot_token or !_has_live_shooting_context(): return
 
         var pos: Vector2 = get_projectile_spawn_pos(target_pos, i, base_pos)
         var base_rot = (target_pos - _parent.global_position).angle() + base_randomization
@@ -133,7 +149,7 @@ func _fantasy_distribute_shots(target_pos: Vector2, base_randomization: float, b
         yield (get_tree(), "idle_frame")
         bullets_this_frame = 0
 
-    if !_shooting_cancelled: _shots_taken += 1
+    if token == _shoot_token and _has_live_shooting_context(): _shots_taken += 1
 
 func _fantasy_spawn_prediction_line(rot: float, pos: Vector2, spd: int) -> void:
     var prediction_line: Node = main.get_node_from_pool(prediction_line_pool_id, main._effects)

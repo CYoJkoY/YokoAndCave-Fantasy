@@ -49,6 +49,7 @@ func install_script_extensions() -> void:
         # ITEMS: Wig shared limit; consumable selection notification
 
         "enemy.gd",
+        # CONTROL: shared dance, airborne and slam ownership
         # WEAPONS: Kou B Hand fixed self-loss
         # STATS: Holy[ 2/2 ]
         # EFFECTS: on_target_enemy_killed_buff_future_target_enemy[ 1/2 ]

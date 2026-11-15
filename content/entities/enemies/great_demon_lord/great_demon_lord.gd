@@ -115,3 +115,8 @@ func switch_can_move(can_move: bool) -> void:
 func choose_random_mutation_3_global_shoot() -> void:
     if randf() < 0.5: _horizontal_global_shooting_attack_behavior_3.shoot()
     else: _vertical_global_shooting_attack_behavior_3.shoot()
+
+
+func fa_on_attack_interrupted() -> void:
+    .fa_on_attack_interrupted()
+    _mutation_2_slash_shoot_token += 1

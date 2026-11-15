@@ -18,13 +18,17 @@ onready var map_center: Vector2 = ZoneService.get_map_center()
 onready var main: Main = Utils.get_scene_node()
 
 var true_number_projectiles: int = 0
-var _shooting_cancelled: bool = false
+var _shoot_token: int = 0
 
 func _ready() -> void:
     true_number_projectiles = number_projectiles - specific_projectiles.size()
 
+func reset() -> void:
+    _shoot_token += 1
+    .reset()
+
 func shoot() -> void:
-    _shooting_cancelled = true
+    _shoot_token += 1
     if !_has_live_shooting_context(): return
 
     var target_pos: Vector2
@@ -47,11 +51,10 @@ func shoot() -> void:
         base_rot = (_parent.global_position + _parent.get_movement()).angle()
 
     _current_cd = cooldown
-    _shooting_cancelled = false
-    _fantasy_distribute_shots(target_pos, base_rot)
+    _fantasy_distribute_shots(target_pos, base_rot, _shoot_token)
 
 func spawn_projectile(rot: float, pos: Vector2, spd: int) -> Node:
-    if !_can_continue_shooting(): return null
+    if !_has_live_shooting_context(): return null
 
     var projectile = main.get_node_from_pool(projectile_pool_id, main._enemy_projectiles)
     if !is_instance_valid(projectile):
@@ -85,17 +88,18 @@ func _has_live_shooting_context() -> bool:
     return is_instance_valid(_parent) and \
     !_parent.dead and \
     _parent.is_inside_tree() and \
+    !_parent.fa_control_blocks_attacks() and \
     is_instance_valid(main) and \
     is_instance_valid(main._enemy_projectiles)
 
-func _can_continue_shooting() -> bool:
-    return !_shooting_cancelled and _has_live_shooting_context()
+func _can_continue_shooting(token: int) -> bool:
+    return token == _shoot_token and _has_live_shooting_context()
 
-func _fantasy_distribute_shots(target_pos: Vector2, base_rot: float) -> void:
+func _fantasy_distribute_shots(target_pos: Vector2, base_rot: float, token: int) -> void:
     var bullets_this_frame: int = 0
 
     for i in range(number_projectiles):
-        if !_can_continue_shooting(): return
+        if !_can_continue_shooting(token): return
 
         var angle: float = 0.0
         var spawn_pos: Vector2 = Vector2.ZERO
@@ -117,5 +121,5 @@ func _fantasy_distribute_shots(target_pos: Vector2, base_rot: float) -> void:
         if bullets_this_frame < bullets_per_frame: continue
 
         yield (get_tree(), "idle_frame")
-        if !_can_continue_shooting(): return
+        if !_can_continue_shooting(token): return
         bullets_this_frame = 0

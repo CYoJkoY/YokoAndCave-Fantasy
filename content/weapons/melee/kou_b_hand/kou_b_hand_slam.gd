@@ -1,6 +1,5 @@
 extends Node2D
 
-const META_KEY: String = "fantasy_kou_b_hand_airborne"
 const HITBOX: PackedScene = preload("res://overlap/hitbox.tscn")
 const TARGET_INDEX = preload("res://mods-unpacked/YokoAndCave-Fantasy/content/utils/projectile_target_index.gd")
 const FLIGHT_DURATION: float = 0.78
@@ -18,23 +17,19 @@ var _destination: Vector2
 var _sprite_position: Vector2
 var _sprite_rotation: float
 var _sprite_scale: Vector2
-var _mode: int
-var _layer: int
-var _mask: int
-var _physics_enabled: bool
-var _animation_active: bool
-var _hitbox_active: bool
-var _hitbox_disabled: bool
-var _hurtbox_disabled: bool
+var _control: Node
 var _z_index: int
 var _spin: float
 var _self_loss_ratio: float
 var _impact_radius: float
 var _player_index: int
-var _boss_timer_paused: bool
 
 
-func begin(source: Node, target: Node, weapon: Node, main: Node, effect: Effect) -> void:
+func begin(source: Node, target: Node, weapon: Node, main: Node, effect: Effect) -> bool:
+    _control = source.fa_get_control()
+    if !_control.acquire_motion(self, "slam"):
+        queue_free()
+        return false
     _source = source
     _target = target
     _weapon = weapon
@@ -44,37 +39,14 @@ func begin(source: Node, target: Node, weapon: Node, main: Node, effect: Effect)
     _sprite_position = source.sprite.position
     _sprite_rotation = source.sprite.rotation
     _sprite_scale = source.sprite.scale
-    _mode = source.mode
-    _layer = source.collision_layer
-    _mask = source.collision_mask
-    _physics_enabled = source.is_physics_processing()
-    _animation_active = source._animation_player.is_active()
-    _hitbox_active = source._hitbox.active
-    _hitbox_disabled = source._hitbox.is_disabled()
-    _hurtbox_disabled = source._hurtbox.is_disabled()
     _z_index = source.z_index
     _spin = -1.0 if _destination.x < _start.x else 1.0
     _self_loss_ratio = (effect.boss_loss_percent if source is Boss else effect.self_loss_percent) / 100.0
     _impact_radius = effect.impact_radius
     _player_index = weapon.player_index
-    if source is Boss:
-        _boss_timer_paused = source._check_state_timer.paused
-        source._check_state_timer.paused = true
-    source.set_meta(META_KEY, self)
-    source.connect("died", self, "_on_source_died")
-    source.connect("tree_exiting", self, "_on_source_exiting")
-    source.set_physics_process(false)
-    source._animation_player.set_active(false)
-    source.mode = RigidBody2D.MODE_STATIC
-    source.linear_velocity = Vector2.ZERO
-    source._integrate_forces_velocity = Vector2.ZERO
-    source.collision_layer = 0
-    source.collision_mask = 0
-    source._hitbox.active = false
-    source._hitbox.disable()
-    source._hurtbox.disable()
     source.z_index = 25
     _hitbox = _create_hitbox(int(max(1, source.max_stats.health)), weapon._hitbox.player_attack_id)
+    return true
 
 
 func _create_hitbox(damage: int, attack_id: int) -> Hitbox:
@@ -106,7 +78,7 @@ func _physics_process(delta: float) -> void:
         _finish()
         return
     var progress: float = min(_age / FLIGHT_DURATION, 1.0)
-    if progress < 0.64 and is_instance_valid(_target) and not _target.dead and not _target._pending_die and not _target.has_meta(META_KEY):
+    if progress < 0.64 and is_instance_valid(_target) and not _target.dead and not _target._pending_die and not _target.fa_has_forced_motion():
         _destination = _target.global_position
     _destination.x = clamp(_destination.x, _source._min_pos.x, _source._max_pos.x)
     _destination.y = clamp(_destination.y, _source._min_pos.y, _source._max_pos.y)
@@ -156,7 +128,7 @@ func _apply_impact(thrown: Node) -> void:
     for enemy in index.candidates(_main, global_position, _impact_radius):
         if not is_instance_valid(_weapon) or _weapon.is_queued_for_deletion():
             break
-        if not is_instance_valid(enemy) or enemy == thrown or enemy.dead or enemy._pending_die or enemy.has_meta(META_KEY):
+        if not is_instance_valid(enemy) or enemy == thrown or enemy.dead or enemy._pending_die or enemy._hurtbox.is_disabled():
             continue
         if enemy.global_position.distance_squared_to(global_position) <= _impact_radius * _impact_radius:
             enemy.hurt_area_entered_deferred(_hitbox)
@@ -166,28 +138,12 @@ func _restore_source() -> void:
     if not is_instance_valid(_source):
         _source = null
         return
-    if _source.is_connected("died", self, "_on_source_died"):
-        _source.disconnect("died", self, "_on_source_died")
-    if _source.is_connected("tree_exiting", self, "_on_source_exiting"):
-        _source.disconnect("tree_exiting", self, "_on_source_exiting")
-    _source.remove_meta(META_KEY)
     _source.sprite.position = _sprite_position
     _source.sprite.rotation = _sprite_rotation
     _source.sprite.scale = _sprite_scale
     _source.z_index = _z_index
-    _source.mode = _mode
-    _source.collision_layer = _layer
-    _source.collision_mask = _mask
-    _source.set_physics_process(_physics_enabled)
-    _source._animation_player.set_active(_animation_active)
-    if _source is Boss:
-        _source._check_state_timer.paused = _boss_timer_paused
-    _source._hitbox.active = _hitbox_active
-    if not _source.dead and not _source._pending_die:
-        if not _hitbox_disabled:
-            _source._hitbox.enable()
-        if not _hurtbox_disabled:
-            _source._hurtbox.enable()
+    if is_instance_valid(_control):
+        _control.release(self)
     _source = null
 
 
@@ -198,11 +154,7 @@ func _finish() -> void:
     queue_free()
 
 
-func _on_source_died(_enemy: Node, _args) -> void:
-    _finish()
-
-
-func _on_source_exiting() -> void:
+func fa_control_cancelled() -> void:
     _finish()
 
 

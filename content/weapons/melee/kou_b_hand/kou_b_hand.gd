@@ -77,7 +77,7 @@ func on_weapon_hit_something(thing_hit: Node, damage_dealt: int, hitbox: Hitbox)
     var chance: float = _climax_effect.value / 100.0
     if thing_hit is Boss:
         chance *= 0.1
-    if not thing_hit.dead and not thing_hit._pending_die and not thing_hit.has_meta(SLAM.META_KEY) and Utils.get_chance_success(chance):
+    if not thing_hit.dead and not thing_hit._pending_die and not thing_hit.fa_has_forced_motion() and Utils.get_chance_success(chance):
         target = _find_slam_target(main, thing_hit, origin)
 
     var now: int = OS.get_ticks_msec()
@@ -91,7 +91,8 @@ func on_weapon_hit_something(thing_hit: Node, damage_dealt: int, hitbox: Hitbox)
         return
     var slam = SLAM.new()
     main.add_effect(slam)
-    slam.begin(thing_hit, target, self, main, _climax_effect)
+    if !slam.begin(thing_hit, target, self, main, _climax_effect):
+        return
     var hearts_id: int = HEARTS_SCENE.get_instance_id()
     var hearts = VISUAL_UTILS.get_pooled_effect(HEARTS_SCENE, main)
     hearts.play(thing_hit, main, hearts_id)
@@ -102,7 +103,7 @@ func _find_slam_target(main: Node, source: Node, origin: Vector2) -> Node:
     var nearest: Node = null
     var nearest_distance: float = TARGET_RANGE * TARGET_RANGE
     for enemy in index.candidates(main, origin, TARGET_RANGE):
-        if not is_instance_valid(enemy) or enemy == source or not (enemy is Enemy) or enemy.dead or enemy._pending_die or enemy.has_meta(SLAM.META_KEY):
+        if not is_instance_valid(enemy) or enemy == source or not (enemy is Enemy) or enemy.dead or enemy._pending_die or enemy.fa_has_forced_motion():
             continue
         var distance_squared: float = origin.distance_squared_to(enemy._hurtbox.global_position)
         if distance_squared < nearest_distance:

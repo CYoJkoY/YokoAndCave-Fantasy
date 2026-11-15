@@ -10,6 +10,7 @@ class ActiveDance:
     var stacks: int = 0
     var source_id: int = Keys.empty_hash
 
+var _control: Node = null
 var _elapsed: float = 0.0
 var _previous_sprite_rotation: float = 0.0
 
@@ -55,6 +56,9 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
     if !is_instance_valid(_parent) or _parent.dead or _parent._pending_die or !is_instance_valid(from_player) or from_player.dead:
         fa_cleanup()
+        return
+
+    if !_control.can_dance(self):
         return
 
     var dir = (_parent.global_position - from_player.global_position).normalized()
@@ -122,14 +126,14 @@ func on_death(_die_args: Entity.DieArgs) -> void:
 func fa_start_dance(dance: ActiveDance) -> void:
     if !is_instance_valid(_parent) or _parent.dead or _parent._pending_die: return
 
+    _control = _parent.fa_get_control()
+    if !_control.acquire_dance(self):
+        return
     is_active = true
     dance.stacks -= 1
     from_player = main._players[dance.player_index]
     dance_id = dance.source_id
     dance_speed = dance.speed
-
-    if _parent is Boss: _parent._check_state_timer.stop()
-    _parent.set_physics_process(false)
 
     timer.start(dance.cd)
     set_physics_process(true)
@@ -160,12 +164,32 @@ func fa_on_dance_end() -> void:
 func fa_cleanup() -> void:
     if !is_instance_valid(_parent): return
 
-    _parent.set_physics_process(true)
-    if _parent is Boss and !_parent.dead and !_parent._pending_die: _parent._check_state_timer.start()
+    if is_instance_valid(_control) and _control.can_dance(self):
+        _parent.sprite.rotation_degrees = _previous_sprite_rotation
+    if is_instance_valid(_control):
+        _control.release(self)
 
     is_cooling_down = is_active and !_parent.dead and !_parent._pending_die
     is_active = false
     timer.stop()
     if is_cooling_down: timer.start(2.0)
     set_physics_process(false)
+
+
+func fa_control_cancelled() -> void:
+    is_active = false
+    is_cooling_down = false
+    timer.stop()
+    set_physics_process(false)
     _parent.sprite.rotation_degrees = _previous_sprite_rotation
+
+
+func fa_control_motion_started() -> void:
+    _parent.sprite.rotation_degrees = _previous_sprite_rotation
+
+
+func _exit_tree() -> void:
+    if is_instance_valid(_control):
+        if _control.can_dance(self):
+            _parent.sprite.rotation_degrees = _previous_sprite_rotation
+        _control.release(self)

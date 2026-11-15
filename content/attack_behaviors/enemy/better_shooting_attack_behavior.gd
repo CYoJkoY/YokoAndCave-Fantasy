@@ -2,15 +2,15 @@ extends ShootingAttackBehavior
 
 export(int) var bullets_per_frame = 2
 
-var _shooting_cancelled: bool = false
+var _shoot_token: int = 0
 
 # ══════════════════════════════════════════ Extension ══════════════════════════════════════════ #
 func reset() -> void:
+    _shoot_token += 1
     .reset()
-    _shooting_cancelled = true
 
 func shoot() -> void:
-    _shooting_cancelled = true
+    _shoot_token += 1
     if !_has_live_shooting_context(): return
 
     var target_pos = _parent.current_target.global_position
@@ -32,11 +32,10 @@ func shoot() -> void:
     var rand_rot = rand_range(-random_rotation, random_rotation)
 
     _current_cd = cooldown
-    _shooting_cancelled = false
-    _fantasy_distribute_shots(target_pos, base_randomization, base_pos, rand_rot)
+    _fantasy_distribute_shots(target_pos, base_randomization, base_pos, rand_rot, _shoot_token)
 
 func spawn_projectile(rot: float, pos: Vector2, spd: int) -> Node:
-    if !_can_continue_shooting(): return null
+    if !_has_live_shooting_context(): return null
 
     return .spawn_projectile(rot, pos, spd)
 
@@ -45,18 +44,19 @@ func _has_live_shooting_context() -> bool:
     return is_instance_valid(_parent) and \
     !_parent.dead and \
     _parent.is_inside_tree() and \
+    !_parent.fa_control_blocks_attacks() and \
     is_instance_valid(main) and \
     is_instance_valid(main._enemy_projectiles)
 
-func _can_continue_shooting() -> bool:
-    return !_shooting_cancelled and _has_live_shooting_context()
+func _can_continue_shooting(token: int) -> bool:
+    return token == _shoot_token and _has_live_shooting_context()
 
-func _fantasy_distribute_shots(target_pos: Vector2, base_randomization: float, base_pos: float, rand_rot: float) -> void:
+func _fantasy_distribute_shots(target_pos: Vector2, base_randomization: float, base_pos: float, rand_rot: float, token: int) -> void:
     var speed: int = projectile_speed
     var bullets_this_frame: int = 0
 
     for i in range(number_projectiles):
-        if !_can_continue_shooting(): return
+        if !_can_continue_shooting(token): return
 
         var pos: Vector2 = get_projectile_spawn_pos(target_pos, i, base_pos)
         var base_rot = (target_pos - _parent.global_position).angle() + base_randomization
@@ -93,7 +93,7 @@ func _fantasy_distribute_shots(target_pos: Vector2, base_randomization: float, b
         if bullets_this_frame < bullets_per_frame: continue
 
         yield (get_tree(), "idle_frame")
-        if !_can_continue_shooting(): return
+        if !_can_continue_shooting(token): return
         bullets_this_frame = 0
 
-    if !_shooting_cancelled: _shots_taken += 1
+    if _can_continue_shooting(token): _shots_taken += 1

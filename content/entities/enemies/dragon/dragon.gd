@@ -127,3 +127,8 @@ func show_breath_warning(direction: float, behavior: ShootingAttackBehavior, cha
 func on_charge_finished() -> void:
     _charge_shots_remaining = 0
     breath_warning.hide()
+
+
+func fa_on_attack_interrupted() -> void:
+    .fa_on_attack_interrupted()
+    on_charge_finished()
