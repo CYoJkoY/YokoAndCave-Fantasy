@@ -9,7 +9,7 @@ func _ready() -> void:
 		max_range = int(ceil(ZoneService.get_current_zone_rect().size.length()))
 
 func spawn_projectile(rot: float, pos: Vector2, spd: int) -> Node:
-	if !_has_live_shooting_context(): return null
+	if !fa_has_live_shooting_context(main): return null
 
 	var projectile: Node = main.get_node_from_pool(projectile_pool_id, main._enemy_projectiles)
 	
@@ -39,10 +39,3 @@ func spawn_projectile(rot: float, pos: Vector2, spd: int) -> Node:
 
 	projectile.shoot()
 	return projectile
-
-func _has_live_shooting_context() -> bool:
-	return is_instance_valid(_parent) and \
-	!_parent.dead and \
-	_parent.is_inside_tree() and \
-	is_instance_valid(main) and \
-	is_instance_valid(main._enemy_projectiles)

@@ -11,6 +11,8 @@ var _nodes: Array = []
 var _pooled_collisions: Array = []
 var _projectile_behaviors: Array = []
 var _closing: bool = false
+var _deferred_state: Dictionary = {}
+var _deferred_revision: int = 0
 
 
 func _ready() -> void:
@@ -77,12 +79,12 @@ func _begin() -> void:
         return
     var cancelled_jump: bool = ATTACK_INTERRUPT.interrupt(_enemy)
     _saved = {
-        "mode": _enemy.mode, "layer": _enemy.collision_layer, "mask": _enemy.collision_mask,
+        "mode": _get_deferred_state(_enemy, "mode"), "layer": _enemy.collision_layer, "mask": _enemy.collision_mask,
         "can_move": _enemy._can_move, "move_locked": _enemy._move_locked,
         "prevent_contact": _enemy._prevent_contact_damage,
-        "body_disabled": _enemy._collision.disabled,
-        "contact_active": _enemy._hitbox.active, "contact_disabled": _enemy._hitbox.is_disabled(),
-        "hurtbox_disabled": _enemy._hurtbox.is_disabled()
+        "body_disabled": _get_deferred_state(_enemy._collision, "disabled"),
+        "contact_active": _enemy._hitbox.active, "contact_disabled": _get_deferred_state(_enemy._hitbox._collision, "disabled"),
+        "hurtbox_disabled": _get_deferred_state(_enemy._hurtbox._collision, "disabled")
     }
     if cancelled_jump:
         _saved.contact_disabled = false
@@ -90,7 +92,7 @@ func _begin() -> void:
     _suspend(_enemy)
     _enemy._can_move = false
     _enemy._move_locked = true
-    _enemy.set_deferred("mode", RigidBody2D.MODE_STATIC)
+    _set_deferred_state(_enemy, "mode", RigidBody2D.MODE_STATIC)
     clear_velocity()
     set_physics_process(true)
 
@@ -103,11 +105,11 @@ func _suspend(node: Node) -> void:
     var saved: Dictionary = {"node": node, "process": node.is_processing(), "physics": node.is_physics_processing()}
     if ATTACK_INTERRUPT.uses_script(node, "hitbox.gd") and node != _enemy._hitbox:
         saved.contact_active = node.active
-        saved.contact_disabled = node.is_disabled()
+        saved.contact_disabled = _get_deferred_state(node._collision, "disabled")
         node.active = false
-        node.disable()
+        _set_deferred_state(node._collision, "disabled", true)
     if node is CollisionShape2D and node.get_parent() is RigidBody2D and node != _enemy._collision:
-        saved.body_disabled = node.disabled
+        saved.body_disabled = _get_deferred_state(node, "disabled")
     if ATTACK_INTERRUPT.uses_script(node, "shooting_attack_behavior.gd"):
         saved.number_projectiles = node.number_projectiles
         node.number_projectiles = 0
@@ -142,12 +144,12 @@ func _apply_collisions() -> void:
     _enemy.collision_mask = 0 if invulnerable else _saved.mask
     _enemy._prevent_contact_damage = forced or _saved.prevent_contact
     _enemy._hitbox.active = false if forced else _saved.contact_active
-    _enemy._hitbox.get_node("Collision").set_deferred("disabled", forced or _saved.contact_disabled)
-    _enemy._hurtbox.get_node("Collision").set_deferred("disabled", invulnerable or _saved.hurtbox_disabled)
-    _enemy._collision.set_deferred("disabled", flying or _saved.body_disabled)
+    _set_deferred_state(_enemy._hitbox._collision, "disabled", forced or _saved.contact_disabled)
+    _set_deferred_state(_enemy._hurtbox._collision, "disabled", invulnerable or _saved.hurtbox_disabled)
+    _set_deferred_state(_enemy._collision, "disabled", flying or _saved.body_disabled)
     for saved in _nodes:
         if saved.has("body_disabled") and is_instance_valid(saved.node):
-            saved.node.set_deferred("disabled", flying or saved.body_disabled)
+            _set_deferred_state(saved.node, "disabled", flying or saved.body_disabled)
 
 
 func clear_velocity() -> void:
@@ -181,16 +183,16 @@ func respawn() -> void:
             _restore_collision(saved)
     _pooled_collisions.clear()
     _enemy._hitbox.active = true
-    _enemy._collision.set_deferred("disabled", false)
-    _enemy._hitbox.enable()
-    _enemy._hurtbox.enable()
+    _set_deferred_state(_enemy._collision, "disabled", false)
+    _set_deferred_state(_enemy._hitbox._collision, "disabled", false)
+    _set_deferred_state(_enemy._hurtbox._collision, "disabled", false)
     _closing = false
 
 
 func _restore(alive: bool) -> void:
     set_physics_process(false)
     clear_velocity()
-    _enemy.set_deferred("mode", _saved.mode)
+    _set_deferred_state(_enemy, "mode", _saved.mode)
     _enemy.collision_layer = _saved.layer
     _enemy.collision_mask = _saved.mask
     for saved in _nodes:
@@ -203,9 +205,9 @@ func _restore(alive: bool) -> void:
             _pooled_collisions.append(saved)
             if saved.has("contact_active"):
                 node.active = false
-                node.disable()
+                _set_deferred_state(node._collision, "disabled", true)
             if saved.has("body_disabled"):
-                node.set_deferred("disabled", true)
+                _set_deferred_state(node, "disabled", true)
         if saved.has("number_projectiles"):
             node.number_projectiles = saved.number_projectiles
         node.set_process(saved.process)
@@ -218,9 +220,9 @@ func _restore(alive: bool) -> void:
     _enemy._move_locked = _saved.move_locked
     _enemy._prevent_contact_damage = _saved.prevent_contact
     _enemy._hitbox.active = _saved.contact_active if alive else false
-    _enemy._collision.set_deferred("disabled", _saved.body_disabled if alive else true)
-    _enemy._hitbox.get_node("Collision").set_deferred("disabled", _saved.contact_disabled if alive else true)
-    _enemy._hurtbox.get_node("Collision").set_deferred("disabled", _saved.hurtbox_disabled if alive else true)
+    _set_deferred_state(_enemy._collision, "disabled", _saved.body_disabled if alive else true)
+    _set_deferred_state(_enemy._hitbox._collision, "disabled", _saved.contact_disabled if alive else true)
+    _set_deferred_state(_enemy._hurtbox._collision, "disabled", _saved.hurtbox_disabled if alive else true)
     _saved.clear()
     _nodes.clear()
     _projectile_behaviors.clear()
@@ -229,9 +231,38 @@ func _restore(alive: bool) -> void:
 func _restore_collision(saved: Dictionary) -> void:
     if saved.has("contact_active"):
         saved.node.active = saved.contact_active
-        saved.node.get_node("Collision").set_deferred("disabled", saved.contact_disabled)
+        _set_deferred_state(saved.node._collision, "disabled", saved.contact_disabled)
     if saved.has("body_disabled"):
-        saved.node.set_deferred("disabled", saved.body_disabled)
+        _set_deferred_state(saved.node, "disabled", saved.body_disabled)
+
+
+func _get_deferred_state(node: Node, property: String):
+    var id: int = node.get_instance_id()
+    if _deferred_state.has(id) and _deferred_state[id].has(property):
+        return _deferred_state[id][property][0]
+    return node.get(property)
+
+
+func _set_deferred_state(node: Node, property: String, value) -> void:
+    # A new control can start before the previous deferred restore reaches the node.
+    # Read the latest requested value until its own write has completed.
+    _deferred_revision += 1
+    var id: int = node.get_instance_id()
+    if !_deferred_state.has(id):
+        _deferred_state[id] = {}
+    _deferred_state[id][property] = [value, _deferred_revision]
+    node.set_deferred(property, value)
+    call_deferred("_forget_deferred_state", id, property, _deferred_revision)
+
+
+func _forget_deferred_state(id: int, property: String, revision: int) -> void:
+    if !_deferred_state.has(id) or !_deferred_state[id].has(property):
+        return
+    if _deferred_state[id][property][1] != revision:
+        return
+    _deferred_state[id].erase(property)
+    if _deferred_state[id].empty():
+        _deferred_state.erase(id)
 
 
 func _exit_tree() -> void:

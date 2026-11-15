@@ -69,7 +69,7 @@ func fa_update_active_projectiles(delta: float) -> void:
 
 func shoot() -> void:
     _shoot_token += 1
-    if !_has_live_shooting_context(): return
+    if !fa_has_live_shooting_context(main): return
 
     var target_pos = _parent.current_target.global_position
     var base_randomization = rand_range(-base_direction_randomization, base_direction_randomization)
@@ -92,20 +92,12 @@ func shoot() -> void:
     _fantasy_distribute_shots(target_pos, base_randomization, base_pos, rand_rot, _shoot_token)
 
 # ══════════════════════════════════════════ Custom ══════════════════════════════════════════ #
-func _has_live_shooting_context() -> bool:
-    return is_instance_valid(_parent) and \
-    !_parent.dead and \
-    _parent.is_inside_tree() and \
-    !_parent.fa_control_blocks_attacks() and \
-    is_instance_valid(main) and \
-    is_instance_valid(main._enemy_projectiles)
-
 func _fantasy_distribute_shots(target_pos: Vector2, base_randomization: float, base_pos: float, rand_rot: float, token: int) -> void:
     var speed: int = 0
     var bullets_this_frame = 0
 
     for i in range(number_projectiles):
-        if token != _shoot_token or !_has_live_shooting_context(): return
+        if token != _shoot_token or !fa_has_live_shooting_context(main): return
 
         var pos: Vector2 = get_projectile_spawn_pos(target_pos, i, base_pos)
         var base_rot = (target_pos - _parent.global_position).angle() + base_randomization
@@ -149,7 +141,7 @@ func _fantasy_distribute_shots(target_pos: Vector2, base_randomization: float, b
         yield (get_tree(), "idle_frame")
         bullets_this_frame = 0
 
-    if token == _shoot_token and _has_live_shooting_context(): _shots_taken += 1
+    if token == _shoot_token and fa_has_live_shooting_context(main): _shots_taken += 1
 
 func _fantasy_spawn_prediction_line(rot: float, pos: Vector2, spd: int) -> void:
     var prediction_line: Node = main.get_node_from_pool(prediction_line_pool_id, main._effects)

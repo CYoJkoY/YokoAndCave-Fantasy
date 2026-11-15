@@ -29,7 +29,7 @@ func reset() -> void:
 
 func shoot() -> void:
     _shoot_token += 1
-    if !_has_live_shooting_context(): return
+    if !fa_has_live_shooting_context(main): return
 
     var target_pos: Vector2
     match target_class:
@@ -54,7 +54,7 @@ func shoot() -> void:
     _fantasy_distribute_shots(target_pos, base_rot, _shoot_token)
 
 func spawn_projectile(rot: float, pos: Vector2, spd: int) -> Node:
-    if !_has_live_shooting_context(): return null
+    if !fa_has_live_shooting_context(main): return null
 
     var projectile = main.get_node_from_pool(projectile_pool_id, main._enemy_projectiles)
     if !is_instance_valid(projectile):
@@ -84,16 +84,8 @@ func spawn_projectile(rot: float, pos: Vector2, spd: int) -> Node:
     return projectile
 
 # ══════════════════════════════════════════ Custom ══════════════════════════════════════════ #
-func _has_live_shooting_context() -> bool:
-    return is_instance_valid(_parent) and \
-    !_parent.dead and \
-    _parent.is_inside_tree() and \
-    !_parent.fa_control_blocks_attacks() and \
-    is_instance_valid(main) and \
-    is_instance_valid(main._enemy_projectiles)
-
 func _can_continue_shooting(token: int) -> bool:
-    return token == _shoot_token and _has_live_shooting_context()
+    return token == _shoot_token and fa_has_live_shooting_context(main)
 
 func _fantasy_distribute_shots(target_pos: Vector2, base_rot: float, token: int) -> void:
     var bullets_this_frame: int = 0
