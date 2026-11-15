@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=3 format=2]
+
+[ext_resource path="res://entities/units/unit/stats.gd" type="Script" id=1]
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/entities/pets/a135/art/item_icon.webp" type="Texture" id=2]
+
+[resource]
+script = ExtResource( 1 )
+icon = ExtResource( 2 )
+health = 1
+speed = 300
+speed_randomization = 0
+damage = 1
+value = 1
+can_drop_consumables = false
+generate_blood = false

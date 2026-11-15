@@ -5,7 +5,7 @@ export(Dictionary) var fantasy_affected_player_stat_scopes: Dictionary = {}
 
 
 func get_fantasy_behaviour_description() -> String:
-    var description: String = Text.text(behaviour_description)
+    var description: String = Text.text(behaviour_description, get_fantasy_behaviour_args())
     if fantasy_affected_player_stats.empty():
         return description
 
@@ -18,3 +18,7 @@ func get_fantasy_behaviour_description() -> String:
         lines.push_back(stat_line)
 
     return PoolStringArray(lines).join("\n")
+
+
+func get_fantasy_behaviour_args() -> Array:
+    return []

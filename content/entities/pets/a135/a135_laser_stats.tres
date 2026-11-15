@@ -1,0 +1,19 @@
+[gd_resource type="Resource" load_steps=3 format=2]
+
+[ext_resource path="res://weapons/weapon_stats/ranged_weapon_stats.gd" type="Script" id=1]
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/entities/pets/a135/a135_laser.tscn" type="PackedScene" id=2]
+
+[resource]
+script = ExtResource( 1 )
+damage = 25
+accuracy = 1.0
+crit_chance = 0.0
+crit_damage = 1.5
+min_range = 0
+knockback = 12
+scaling_stats = [ [ "stat_ranged_damage", 3.25 ] ]
+nb_projectiles = 1
+piercing_dmg_reduction = 0.0
+can_bounce = false
+projectile_speed = 1
+projectile_scene = ExtResource( 2 )

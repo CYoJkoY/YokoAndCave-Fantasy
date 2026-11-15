@@ -1,0 +1,16 @@
+[gd_resource type="Resource" load_steps=5 format=2]
+
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/items/a135/a135_effect.gd" type="Script" id=1]
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/entities/pets/a135/a135.tscn" type="PackedScene" id=2]
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/entities/pets/a135/a135_rifle_stats.tres" type="Resource" id=3]
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/entities/pets/a135/a135_laser_stats.tres" type="Resource" id=4]
+
+[resource]
+script = ExtResource( 1 )
+text_key = "EFFECT_FANTASY_PET_A135"
+value = 1
+effect_sign = 3
+scene = ExtResource( 2 )
+is_structure = true
+weapon_stats = ExtResource( 3 )
+laser_weapon_stats = ExtResource( 4 )

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" load_steps=6 format=2]
+
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/entities/pets/a135/a135_pet_data.gd" type="Script" id=1]
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/items/a135/a135_data.tres" type="Resource" id=2]
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/entities/pets/a135/a135_stats.tres" type="Resource" id=3]
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/entities/pets/a135/art/item_icon.webp" type="Texture" id=4]
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/entities/pets/a135/art/a135_portrait.webp" type="Texture" id=5]
+
+[resource]
+script = ExtResource( 1 )
+my_id = "fantasy_a135"
+icon = ExtResource( 4 )
+name = "ITEM_FANTASY_A135"
+tier = 2
+value = 1
+stats = ExtResource( 3 )
+screen_example = ExtResource( 5 )
+behaviour_description = "FANTASY_A135_BEHAVIOUR"
+fantasy_affected_player_stats = [ "stat_ranged_damage", "stat_percent_damage", "stat_crit_chance", "stat_fantasy_crit_damage", "stat_lifesteal", "stat_fantasy_pet_attack_speed", "stat_range", "stat_speed", "knockback", "damage_against_bosses", "projectiles", "piercing", "bounce" ]
+fantasy_affected_player_stat_scopes = {
+"stat_fantasy_pet_attack_speed": "FANTASY_A135_RIFLE_ONLY",
+"stat_range": "FANTASY_A135_RIFLE_ONLY",
+"projectiles": "FANTASY_A135_RIFLE_ONLY",
+"piercing": "FANTASY_A135_RIFLE_ONLY",
+"bounce": "FANTASY_A135_RIFLE_ONLY"
+}
+show_hp = false
+show_dammage = false
+show_speed = true
+show_knoback_resistance = false
+show_material_dropped = false
+item_drop = ExtResource( 2 )

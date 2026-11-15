@@ -66,6 +66,10 @@ func _fantasy_curse_item(cursed_item_data: ItemParentData, turn_randomization_of
                 new_effect.curse_num = Utils.ncl_curse_effect_value(new_effect.curse_num, effect_modifier, {"step": 1})
             ["fantasy_melee_pet", _, _], ["fantasy_ranged_pet", _, _]:
                 new_effect.weapon_stats = _boost_weapon_stats_damage(new_effect.weapon_stats, effect_modifier)
+            ["fantasy_a135_pet", _, _]:
+                new_effect.is_cursed = effect.is_cursed
+                new_effect.weapon_stats = _boost_weapon_stats_damage(effect.weapon_stats, effect_modifier)
+                new_effect.laser_weapon_stats = _boost_weapon_stats_damage(effect.laser_weapon_stats, effect_modifier)
             ["fantasy_damage_clamp", _, _]:
                 new_effect.value2 = Utils.ncl_curse_effect_value(new_effect.value2, effect_modifier, {"is_negative": true, "step": 1})
             ["fantasy_longinus", _, _]:
