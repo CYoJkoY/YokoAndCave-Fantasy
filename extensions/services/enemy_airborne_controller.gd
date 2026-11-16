@@ -4,6 +4,7 @@ const DURATION: float = 0.6
 const HEIGHT: float = 56.0
 const SCALE_GAIN: float = 0.3
 const STUN_PARTICLES = preload("res://mods-unpacked/YokoAndCave-Fantasy/extensions/services/enemy_stun_particles.gd")
+const AIRBORNE_TARGETS = preload("res://mods-unpacked/YokoAndCave-Fantasy/extensions/services/enemy_airborne_targets.gd")
 
 enum State { IDLE, AIRBORNE, STUNNED }
 
@@ -24,6 +25,7 @@ var _height: float = 0.0
 var _launch_rotation: float = 0.0
 var _control: Node
 var _stun_particles: Node2D = null
+var _airborne_targets: Reference
 
 func _ready() -> void:
     set_physics_process(false)
@@ -42,6 +44,12 @@ func launch(
     _control = enemy.fa_get_control()
     if !_control.acquire_motion(self, "airborne"):
         return
+    var spawner: Node = enemy._entity_spawner_ref
+    if not spawner.has_meta(AIRBORNE_TARGETS.META_KEY):
+        var targets = AIRBORNE_TARGETS.new()
+        targets.bind(spawner)
+        spawner.set_meta(AIRBORNE_TARGETS.META_KEY, targets)
+    _airborne_targets = spawner.get_meta(AIRBORNE_TARGETS.META_KEY)
     _impact_damage_rate = (boss_impact_damage_percent if "is_elite" in enemy else impact_damage_percent) / 100.0
     if _state == State.IDLE:
         _base_transform = enemy._animation.transform
@@ -113,7 +121,7 @@ func _damage_collisions(motion: Dictionary, delta: float) -> void:
     source_transform.origin += motion.from - _enemy.global_position
     var source_motion: Vector2 = motion.to - motion.from
     var source_bounds: Rect2 = _swept_bounds(source.shape, source_transform, source_motion)
-    for target in _enemy._entity_spawner_ref.get_all_enemies(false).duplicate():
+    for target in _airborne_targets.targets(_enemy._entity_spawner_ref):
         if target == _enemy or !is_instance_valid(target) or target.dead or target._pending_die:
             continue
         var id: int = target.get_instance_id()
