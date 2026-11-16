@@ -5,12 +5,11 @@ class ActiveErosion:
     var player_index: int = -1
     var damage: int = 0
     var current_times: int = 3
-    var times: int = 3
     var cd: float = 0.5
     var current_cd: float = 0.5
     var crit_chance: float = 0.0
     var crit_damage: float = 1.5
-    var stacks: int = 1
+    var scaling_stats: Array = []
     var source_id: int = Keys.empty_hash
     var weapon_pos: int = -1
 
@@ -19,6 +18,7 @@ var active_erosions: Array = []
 onready var erosion_particles: CPUParticles2D = $"ErosionParticles"
 onready var erosion_glow: CPUParticles2D = $"ErosionParticles/Glow"
 onready var timer: Timer = $"Timer"
+onready var damage_hitbox: Hitbox = $"DamageHitbox"
 
 # ══════════════════════════════════════════ Extension ══════════════════════════════════════════ #
 func should_add_on_spawn() -> bool:
@@ -32,7 +32,9 @@ func on_hurt(hitbox: Hitbox) -> void:
 
     if !is_instance_valid(from) or !("player_index" in from): return
 
-    var from_player_index: int = from.player_index if (from.player_index != -1) else RunData.DUMMY_PLAYER_INDEX
+    var from_player_index: int = from.player_index
+    if from_player_index < 0 or from_player_index >= RunData.get_player_count(): return
+
     var item_effects: Array = RunData.get_player_effect(Utils.fantasy_erosion_hash, from_player_index)
     var speed_boost: float = max(0.01, 1.0 + Utils.get_stat(Utils.fantasy_erosion_speed_hash, from_player_index) / 100.0)
     var erosion_crit: float = Utils.get_capped_stat(Keys.stat_crit_chance_hash, from_player_index) / 100.0 \
@@ -67,27 +69,17 @@ func on_hurt(hitbox: Hitbox) -> void:
 func fa_try_add_erosion(from_player_index: int, base_damage: int, scaling_stats: Array, chance: float, times: int, cd: float, crit_chance: float, crit_damage: float, source_id: int, weapon_pos: int = -1) -> void:
     if !Utils.get_chance_success(chance): return
 
-    var damage: int = Utils.ncl_get_dmg_with_scaling_stats(base_damage, scaling_stats, from_player_index)
-    for existing_erosion in active_erosions:
-        if existing_erosion.source_id != source_id or existing_erosion.player_index != from_player_index: continue
-        if existing_erosion.weapon_pos != weapon_pos: continue
-        if existing_erosion.damage != damage or existing_erosion.times != times or existing_erosion.cd != cd: continue
-        if existing_erosion.crit_chance != crit_chance or existing_erosion.crit_damage != crit_damage: continue
-
-        existing_erosion.stacks += 1
-        existing_erosion.marked_for_removal = false
-        return
-
     var erosion: ActiveErosion = ActiveErosion.new()
     erosion.player_index = from_player_index
-    erosion.damage = damage
+    erosion.damage = Utils.ncl_get_dmg_with_scaling_stats(base_damage, scaling_stats, from_player_index)
     erosion.current_times = times
-    erosion.times = times
     erosion.cd = cd
     erosion.current_cd = cd
+    if not timer.is_stopped():
+        erosion.current_cd += timer.wait_time - timer.time_left
     erosion.crit_chance = crit_chance
     erosion.crit_damage = crit_damage
-    erosion.stacks = 1
+    erosion.scaling_stats = scaling_stats.duplicate(true)
     erosion.source_id = source_id
     erosion.weapon_pos = weapon_pos
     active_erosions.append(erosion)
@@ -100,7 +92,7 @@ func fa_try_add_erosion(from_player_index: int, base_damage: int, scaling_stats:
 func fa_on_Timer_timeout() -> void:
     for i in range(active_erosions.size() - 1, -1, -1):
         var erosion: ActiveErosion = active_erosions[i]
-        erosion.current_cd -= 0.1
+        erosion.current_cd -= timer.wait_time
         while erosion.current_cd <= 0.00001 and not erosion.marked_for_removal:
             if _parent.dead or _parent._pending_die: return
             erosion.current_cd += erosion.cd
@@ -114,29 +106,15 @@ func fa_on_Timer_timeout() -> void:
         timer.stop()
 
 func fa_on_erosion_cd_timeout(erosion: ActiveErosion) -> void:
-    var damage_args: TakeDamageArgs = Utils.ncl_create_custom_damage_args(erosion.player_index, Color.white)
+    damage_hitbox.crit_chance = erosion.crit_chance
+    damage_hitbox.crit_damage = erosion.crit_damage
+    damage_hitbox.scaling_stats = erosion.scaling_stats
+    var damage_args: TakeDamageArgs = TakeDamageArgs.new(erosion.player_index, damage_hitbox)
+    damage_args.set_meta("custom_color", Color.white)
     damage_args.set_meta("fantasy_erosion_gradient", true)
-    var final_damage: int = erosion.damage
-    var was_crit: bool = Utils.get_chance_success(erosion.crit_chance)
-    if was_crit:
-        final_damage = int(erosion.damage * erosion.crit_damage)
-
-    var health_before: int = _parent.current_stats.health
-    var take_damage_array: Array = _parent.take_damage(final_damage, damage_args)
+    var take_damage_array: Array = _parent.take_damage(erosion.damage, damage_args)
     RunData.add_tracked_value(erosion.player_index, erosion.source_id, take_damage_array[1])
     if erosion.weapon_pos >= 0:
         RunData.add_weapon_dmg_dealt(erosion.weapon_pos, take_damage_array[1], erosion.player_index)
-    Utils.fa_apply_direct_crit_kill_gold_rewards(
-        erosion.player_index,
-        was_crit,
-        health_before > 0 and take_damage_array[1] >= health_before
-    )
-
     erosion.current_times -= 1
-    if erosion.current_times > 0: return
-
-    erosion.stacks -= 1
-    erosion.current_times = erosion.times
-    if erosion.stacks > 0: return
-
-    erosion.marked_for_removal = true
+    erosion.marked_for_removal = erosion.current_times <= 0
