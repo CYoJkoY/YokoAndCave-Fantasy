@@ -28,6 +28,10 @@ func _fantasy_curse_item(cursed_item_data: ItemParentData, turn_randomization_of
             new_effect.value = 2
 
         match [new_effect.get_id(), new_effect.key_hash, new_effect.custom_key_hash]:
+            ["fantasy_akishigure_spatula", _, _]:
+                new_effect.materials = []
+                for amount in effect.materials:
+                    new_effect.materials.append(int(Utils.ncl_curse_effect_value(amount, effect_modifier, {"step": 1})))
             ["fantasy_pipi_cat", _, _]:
                 new_effect.charge_duration = Utils.ncl_curse_effect_value(
                     new_effect.charge_duration,
