@@ -33,10 +33,10 @@ texture = ExtResource( 3 )
 visible = false
 
 [node name="Muzzle" parent="Sprite" index="1"]
-position = Vector2( 57, 0 )
+position = Vector2( 28, 0 )
 
 [node name="FrostParticles" parent="Sprite/Muzzle" index="0" instance=ExtResource( 5 )]
-position = Vector2( -41, 0 )
+position = Vector2( -28, 0 )
 amount = 4
 scale_amount = 0.4
 local_coords = false

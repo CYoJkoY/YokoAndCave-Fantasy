@@ -708,7 +708,7 @@ anims/shoot_charmed = SubResource( 8 )
 
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="."]
 stream = ExtResource( 8 )
-volume_db = 12.0
+volume_db = 6.0
 
 [node name="FlashTimer" type="Timer" parent="."]
 wait_time = 0.1
