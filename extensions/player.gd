@@ -2,6 +2,7 @@ extends "res://entities/units/player/player.gd"
 
 const FANTASY_SOUL_CRYSTAL_SHOT = preload("res://mods-unpacked/YokoAndCave-Fantasy/content/items/inmo_soul_crystal/soul_crystal_shot.gd")
 const FANTASY_WIG_BURST = preload("res://mods-unpacked/YokoAndCave-Fantasy/content/items/lyd_wig/wig_burst.gd")
+const FANTASY_AKISHIGURE_SPATULA = preload("res://mods-unpacked/YokoAndCave-Fantasy/content/items/akishigure_spatula/akishigure_spatula_effect.gd")
 const FANTASY_WIG_PUSH_RADIUS: float = 220.0
 const FANTASY_WIG_PUSH_FORCE: float = 35.0
 
@@ -65,6 +66,7 @@ func on_consumable_picked_up(consumable_data: ConsumableData) -> void:
     _fantasy_dmg_when_pickup_consumable(consumable_data)
     _fantasy_add_stat_when_pickup_consumable(consumable_data)
     _fantasy_gain_xp_on_consumable(consumable_data)
+    _fantasy_spatula_on_fruit(consumable_data)
 
 func fa_begin_healing_star_collection(receiver) -> void:
     _fa_healing_star_receiver = receiver
@@ -338,6 +340,21 @@ func _fantasy_lose_hp_per_second_min_hp() -> bool:
     else: var _healed: int = on_healing_effect(-lose_hp_per_second)
 
     return true
+
+func _fantasy_spatula_on_fruit(consumable_data: ConsumableData) -> void:
+    if dead or cleaning_up: return
+    var effect_items: Array = RunData.get_player_effect(Utils.fantasy_akishigure_spatula_hash, player_index)
+    for effect in effect_items:
+        if consumable_data.my_id_hash != effect[0]: continue
+        var amount: int = FANTASY_AKISHIGURE_SPATULA.roll_materials(effect[1], effect[2])
+        if amount > 0:
+            RunData.add_gold(amount, player_index)
+            RunData.emit_signal("stat_added", Keys.stat_materials_hash, amount, -15.0, player_index)
+        elif amount < 0:
+            var loss: int = int(min(-amount, RunData.get_player_gold(player_index)))
+            if loss > 0:
+                RunData.remove_gold(loss, player_index)
+                RunData.emit_signal("stat_removed", Keys.stat_materials_hash, loss, -15.0, player_index)
 
 func _fantasy_gain_xp_on_consumable(consumable_data: ConsumableData) -> void:
     var effect_items: Array = RunData.get_player_effect(Utils.fantasy_xp_on_consumable_hash, player_index)

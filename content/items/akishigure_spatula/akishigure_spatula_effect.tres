@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/items/akishigure_spatula/akishigure_spatula_effect.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+key = "consumable_fruit"
+text_key = "EFFECT_FANTASY_AKISHIGURE_SPATULA"
+value = 1
+custom_key = "fantasy_akishigure_spatula"
+storage_method = 0
+effect_sign = 2
+custom_args = [  ]
+chances = [ 2, 80, 15, 3 ]
+materials = [ 77, 5, -3, -99 ]

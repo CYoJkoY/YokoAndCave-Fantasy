@@ -70,6 +70,7 @@ static func init_effects() -> Dictionary:
 
         var new_effects: Dictionary = {
 
+            Utils.fantasy_akishigure_spatula_hash: [],
             Utils.fantasy_inmo_soul_crystal_hash: [],
             Utils.fantasy_time_bonus_current_health_damage_hash: [],
             Utils.fantasy_shop_enter_stat_curse_hash: [],

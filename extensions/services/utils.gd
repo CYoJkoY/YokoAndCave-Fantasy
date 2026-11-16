@@ -1,5 +1,7 @@
 extends "res://singletons/utils.gd"
 
+var fantasy_akishigure_spatula_hash: int = Keys.generate_hash("fantasy_akishigure_spatula")
+
 var fantasy_inmo_soul_crystal_hash: int = Keys.generate_hash("fantasy_inmo_soul_crystal")
 var item_fantasy_inmo_soul_crystal_hash: int = Keys.generate_hash("item_fantasy_inmo_soul_crystal")
 

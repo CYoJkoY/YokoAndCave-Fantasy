@@ -89,6 +89,7 @@ func install_script_extensions() -> void:
         # CONSUMABLES: Attract Soul
         # EFFECTS: damage_clamp,
         # ITEMS: Wig lethal-hit rescue; shared wave bonuses
+        #          Akishigure Spatula fruit material lottery
         #          damage_reflect,
         #          material_loss_on_hit
         #          dmg_when_pickup_consumable
