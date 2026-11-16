@@ -1,4 +1,4 @@
-[gd_resource type="Resource" load_steps=73 format=2]
+[gd_resource type="Resource" load_steps=74 format=2]
 
 [ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/characters/apostle/apostle_data.tres" type="Resource" id=1]
 [ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/items/rotten_plant/rotten_plant_data.tres" type="Resource" id=2]
@@ -80,6 +80,8 @@
 [ext_resource path="res://dlcs/dlc_1/weapons/melee/sickle/1/sickle_data.tres" type="Resource" id=228]
 [ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/characters/bard/bard_data.tres" type="Resource" id=229]
 
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/jobs/universal/prophet/prophet_data.tres" type="Resource" id=230]
+
 [resource]
 script = ExtResource( 4 )
 my_id = ""
@@ -138,7 +140,7 @@ translation_keys_needing_percent = {
 scene_effect_behaviors = [  ]
 enemy_effect_behaviors = [  ]
 player_effect_behaviors = [  ]
-jobs = [ ExtResource( 23 ), ExtResource( 48 ), ExtResource( 179 ), ExtResource( 180 ), ExtResource( 181 ), ExtResource( 182 ), ExtResource( 184 ) ]
+jobs = [ ExtResource( 23 ), ExtResource( 48 ), ExtResource( 179 ), ExtResource( 180 ), ExtResource( 181 ), ExtResource( 182 ), ExtResource( 184 ), ExtResource( 230 ) ]
 dlc_additional_starting_weapons = {
 "character_well_rounded": [ ExtResource( 175 ), ExtResource( 167 ), ExtResource( 185 ) ],
 "character_brawler": [ ExtResource( 175 ) ],

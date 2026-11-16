@@ -212,14 +212,8 @@ func _fantasy_on_job_element_unfocused(element: InventoryElement) -> void:
         _item_popup.hide()
 
 func _fantasy_display_job_element(element: InventoryElement, player_index: int) -> void:
-    var job_data: UpgradeData = element.item
     _item_popup.player_index = player_index
     _item_popup.display_element(element)
-    _fantasy_set_job_popup_category(job_data)
-
-func _fantasy_set_job_popup_category(job_data: UpgradeData) -> void:
-    var category_text: String = Utils.fa_get_job_category_text(job_data)
-    _item_popup._panel._item_description._category.text = category_text
 
 func _fantasy_reset_job_popup_state() -> void:
     _item_popup.hide()

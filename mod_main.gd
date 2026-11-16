@@ -172,6 +172,9 @@ func install_script_extensions() -> void:
         "ui/menu_codex.gd",
         # UI: pause menu coop focus
 
+        "ui/menu_item_sets.gd",
+        # UI: registered Fantasy jobs in content pack details
+
         "ui/upgrades_ui_player_container.gd",
         # SYSTEMS: Job[ skip job selection ]
 

@@ -11,6 +11,7 @@ var jobs_by_stage: Dictionary = {0: [], 1: []}
 # ══════════════════════════════════════════ Extension ══════════════════════════════════════════ #
 func init_unlocked_pool() -> void:
     .init_unlocked_pool()
+    _fantasy_rebuild_jobs_by_stage()
     _fantasy_unique_weapons.clear()
     for tier_data in _tiers_data:
         for weapon in tier_data[TierData.WEAPONS].duplicate():
@@ -120,7 +121,9 @@ func _fantasy_extra_curse_item(item: ItemParentData, player_index: int) -> ItemP
 
 func _fantasy_rebuild_jobs_by_stage() -> void:
     jobs_by_stage = {0: [], 1: []}
+    if !ProgressData.has_item_set("YokoAndCave-Fantasy"): return
     for job in jobs:
+        if job.required_item_set != "" and !ProgressData.has_item_set(job.required_item_set): continue
         var job_stage: int = job.stage
         jobs_by_stage[job_stage].append(job)
 
@@ -166,18 +169,11 @@ func _fantasy_get_icon_for_limited_shop_item(icon, character: CharacterData, sho
 
 # ══════════════════════════════════════════ Method ══════════════════════════════════════════ #
 func fa_get_jobs(stage: int, number: int = Utils.LARGE_NUMBER, way: int = Keys.empty_hash) -> Array:
-    var source = jobs_by_stage.get(stage, [])
-    var candidates = source
-
-    if way == Utils.job_fantasy_universal_hash:
-        candidates = []
-        for job in source:
-            if job.upgrade_id_hash != Utils.job_fantasy_universal_hash: continue
-
-            candidates.append(job)
-
-    elif way != Keys.empty_hash:
-        candidates = []
+    var source: Array = jobs_by_stage.get(stage, [])
+    var candidates: Array = []
+    if way == Keys.empty_hash:
+        candidates = source.duplicate()
+    else:
         for job in source:
             if job.upgrade_id_hash != way and \
             job.upgrade_id_hash != Utils.job_fantasy_universal_hash: continue

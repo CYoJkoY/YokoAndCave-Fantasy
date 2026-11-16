@@ -45,7 +45,6 @@ func show_fantasy_job_selection(job_selection: Array) -> void:
         upgrade_ui.visible = i < jobs.size()
         if upgrade_ui.visible:
             upgrade_ui.set_upgrade(jobs[i], player_index)
-            _fantasy_set_job_category(upgrade_ui, jobs[i])
             _fantasy_set_job_option_description_visible(upgrade_ui, !RunData.is_coop_run)
 
     _reroll_price = 0
@@ -94,9 +93,6 @@ func _fantasy_finish_job_selection_phase() -> void:
     _fantasy_hide_checkmark_group()
     _items_container.hide()
     _upgrades_container.hide()
-
-func _fantasy_set_job_category(upgrade_ui: UpgradeUI, job_data: UpgradeData) -> void:
-    upgrade_ui._upgrade_description._category.text = Utils.fa_get_job_category_text(job_data)
 
 func _fantasy_on_job_option_focused(upgrade_ui: UpgradeUI) -> void:
     if !_fantasy_showing_job_selection or !RunData.is_coop_run: return

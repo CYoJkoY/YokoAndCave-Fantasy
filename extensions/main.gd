@@ -377,6 +377,7 @@ func fa_on_soul_effect(damage_to_add: int, speed_to_add: int, player_index: int)
     _players[player_index].fa_on_soul_effect(damage_to_add, speed_to_add)
 
 func fa_queue_job_selection(player_index: int, job_stage: int) -> void:
+    if ItemService.jobs_by_stage.get(job_stage, []).empty(): return
     var ui_level: int = RunData.fa_queue_pending_job_selection(player_index, job_stage, RunData.current_wave)
 
     _things_to_process_player_containers[player_index].upgrades.add_element(ItemService.get_icon(Utils.icon_fantasy_job_to_process_hash), ui_level)
