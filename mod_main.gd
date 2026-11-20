@@ -56,7 +56,7 @@ func install_script_extensions() -> void:
         #          cannot_damage_tree[ 1/5 ]
 
         "shooting_attack_behavior.gd",
-        # ENEMIES: Preserve calculated projectile damage when evolution resets attacks
+        # ENEMIES: Check whether delayed shots can still fire
 
         "player_run_data.gd",
         # SYSTEMS: Job[ 3/6 ]

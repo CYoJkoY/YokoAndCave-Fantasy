@@ -921,6 +921,5 @@ func _on_Hitbox_hit_something(thing_hit: Node, _damage_dealt: int) -> void:
     _flash_timer.start()
 
 func _on_FlashTimer_timeout() -> void:
-    if sprite.material == flash_mat:
-        sprite.material = _non_flash_material
+    ._on_FlashTimer_timeout()
     _body.modulate = Color.white

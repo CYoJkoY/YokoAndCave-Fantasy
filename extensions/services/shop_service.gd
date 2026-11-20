@@ -294,10 +294,6 @@ static func _fantasy_cleanup_popup(shop: BaseShop, item_popup: ItemPopup, player
     item_popup._item_data = null
     item_popup.hide()
 
-    var block_bg = shop.get_node_or_null("Content/BlockBackground")
-    if block_bg != null:
-        block_bg.hide()
-
     shop._popup_manager.reset_focus(player_index)
 
     if shop._focused_shop_item[player_index] != null:

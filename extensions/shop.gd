@@ -18,7 +18,7 @@ func _on_element_pressed(element: InventoryElement, player_index: int, popup_foc
         if _focused_shop_item[player_index] != null:
             _focused_shop_item[player_index]._can_be_selected(false)
         FANTASY_SHOP_SERVICE._fantasy_show_item_popup(self, element, player_index)
-        _block_background.show()
+        _set_popup_block(true)
         return
 
     ._on_element_pressed(element, player_index, popup_focused)
@@ -33,3 +33,5 @@ func _fantasy_on_popup_bless_pressed(
     FANTASY_SHOP_SERVICE._fantasy_on_popup_bless_pressed(
         self, item_popup, get_gear_container, update_stats, player_index
     )
+    if not item_popup.visible:
+        _set_popup_block(false)

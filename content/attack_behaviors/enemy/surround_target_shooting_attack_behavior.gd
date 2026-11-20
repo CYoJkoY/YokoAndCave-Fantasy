@@ -112,6 +112,9 @@ func _fantasy_distribute_shots(target_pos: Vector2, base_rot: float, token: int)
         bullets_this_frame += 1
         if bullets_this_frame < bullets_per_frame: continue
 
-        yield (get_tree(), "idle_frame")
+        var tree := get_tree()
+        yield(tree, "idle_frame")
+        if tree.paused:
+            yield(tree.create_timer(0.0, false), "timeout")
         if !_can_continue_shooting(token): return
         bullets_this_frame = 0

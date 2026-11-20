@@ -11,12 +11,6 @@ export(float) var wave_range = 100.0
 export(float) var wave_speed = 1.0
 export(int) var bullets_per_frame = 2
 
-var active_projectiles: Array = []
-var _time_passed: float = 0.0
-var _forward = Vector2.ZERO
-var pre_forward = Vector2.ZERO
-var _perpendicular: Vector2 = Vector2.ZERO
-
 var _shoot_token: int = 0
 
 onready var main: Main = Utils.get_scene_node()
@@ -27,8 +21,6 @@ func _ready() -> void:
 
 func reset() -> void:
     fa_interrupt_attack()
-    _time_passed = 0.0
-    active_projectiles.clear()
 
 func fa_interrupt_attack() -> void:
     _shoot_token += 1
@@ -36,8 +28,6 @@ func fa_interrupt_attack() -> void:
     _recovery_cooldown = 0
 
 func physics_process(delta: float) -> void:
-    fa_update_active_projectiles(delta)
-
     if _current_initial_cooldown > 0:
         _current_initial_cooldown = _current_initial_cooldown - Utils.physics_one(delta)
         return
@@ -48,24 +38,6 @@ func physics_process(delta: float) -> void:
         _parent._animation_player.playback_speed = attack_anim_speed
         _parent._animation_player.play(_parent.shoot_animation_name)
         emit_signal("shot")
-
-func fa_update_active_projectiles(delta: float) -> void:
-    _time_passed += delta
-
-    for i in range(active_projectiles.size() - 1, -1, -1):
-        var p = active_projectiles[i]
-
-        if !is_instance_valid(p) or !p._hitbox.active:
-            active_projectiles.remove(i)
-            continue
-        
-        if _forward == Vector2.ZERO or _forward != pre_forward:
-            _forward = p.velocity.normalized()
-            pre_forward = _forward
-            _perpendicular = _forward.rotated(PI / 2.0)
-
-        var delta_wave_offset: Vector2 = _perpendicular * wave_range * cos(_time_passed * wave_speed * TAU) * wave_speed * TAU * delta
-        p.position += delta_wave_offset
 
 func shoot() -> void:
     _shoot_token += 1
@@ -128,22 +100,24 @@ func _fantasy_distribute_shots(target_pos: Vector2, base_randomization: float, b
             if rand_rot != 0.0: player_pos = get_new_target_pos(player_pos, rand_rot)
             rot = (player_pos - pos).angle()
 
-        _fantasy_spawn_prediction_line(rot, pos, speed)
-
         var spd_with_random = int(rand_range(speed - projectile_speed_randomization, speed + projectile_speed_randomization))
-        var _projectile = spawn_projectile(rot, pos, spd_with_random)
-        if _projectile: active_projectiles.append(_projectile)
+        var projectile = spawn_projectile(rot, pos, spd_with_random)
+        projectile.set_wave_motion(wave_range, wave_speed)
+        _fantasy_spawn_prediction_line(pos, projectile.velocity)
 
         bullets_this_frame += 1
 
         if bullets_this_frame < bullets_per_frame: continue
 
-        yield (get_tree(), "idle_frame")
+        var tree := get_tree()
+        yield(tree, "idle_frame")
+        if tree.paused:
+            yield(tree.create_timer(0.0, false), "timeout")
         bullets_this_frame = 0
 
     if token == _shoot_token and fa_has_live_shooting_context(main): _shots_taken += 1
 
-func _fantasy_spawn_prediction_line(rot: float, pos: Vector2, spd: int) -> void:
+func _fantasy_spawn_prediction_line(pos: Vector2, velocity: Vector2) -> void:
     var prediction_line: Node = main.get_node_from_pool(prediction_line_pool_id, main._effects)
     if !is_instance_valid(prediction_line):
         prediction_line = prediction_line_scene.instance()
@@ -151,7 +125,6 @@ func _fantasy_spawn_prediction_line(rot: float, pos: Vector2, spd: int) -> void:
         var _error: int = prediction_line.connect("duration_timeout", self , "fa_on_DurationTimer_timeout", [prediction_line])
 
     prediction_line.already_recycle = false
-    var velocity: Vector2 = Vector2.RIGHT.rotated(rot) * spd * RunData.current_run_accessibility_settings.speed
     prediction_line.points = fa_get_prediction_points(pos, velocity, prediction_line_time, prediction_line_precision)
     prediction_line.default_color = prediction_line_color
     prediction_line.width = prediction_line_width
