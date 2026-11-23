@@ -88,6 +88,7 @@ func fantasy_explosion_args_from_hitbox(source: Hitbox, player_index: int) -> We
     return args
 
 func fantasy_spawn_weapon_explosion(effect: ExplodingEffect, args: WeaponServiceExplodeArgs, weapon: Weapon, attack_id: int) -> Node:
+    args.from = weapon
     var explosion = explode(effect, args)
     explosion._hitbox.player_attack_id = attack_id
     explosion.connect("hit_something", weapon, "on_weapon_hit_something", [explosion._hitbox])
