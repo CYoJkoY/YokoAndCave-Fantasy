@@ -1,8 +1,10 @@
-[gd_resource type="Resource" load_steps=4 format=2]
+[gd_resource type="Resource" load_steps=5 format=2]
 
 [ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/jobs/job_data.gd" type="Script" id=1]
 [ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/jobs/universal/gardener/gardener_icon.webp" type="Texture" id=2]
 [ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/jobs/universal/gardener/gardener_effect_1.tres" type="Resource" id=3]
+
+[ext_resource path="res://items/all/00_base_game/lemonade/lemonade_effect_1.tres" type="Resource" id=4]
 
 [resource]
 script = ExtResource( 1 )
@@ -13,7 +15,7 @@ icon = ExtResource( 2 )
 name = "JOB_FANTASY_GARDENER"
 tier = 0
 value = 1
-effects = [ ExtResource( 3 ) ]
+effects = [ ExtResource( 3 ), ExtResource( 4 ) ]
 tracking_text = ""
 is_lockable = true
 unlock_codex_descr_after_get_it = 1
