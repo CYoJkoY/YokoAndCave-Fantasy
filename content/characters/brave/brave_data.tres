@@ -1,10 +1,10 @@
-[gd_resource type="Resource" load_steps=33 format=2]
+[gd_resource type="Resource" load_steps=35 format=2]
 
 [ext_resource path="res://items/characters/character_data.gd" type="Script" id=1]
 [ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/characters/brave/brave_icon.webp" type="Texture" id=2]
 [ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/characters/brave/brave_appearance.tres" type="Resource" id=3]
 [ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/characters/brave/brave_effect_0.tres" type="Resource" id=4]
-[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/characters/brave/brave_effect_4.tres" type="Resource" id=5]
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/characters/brave/brave_periodic_elites.tres" type="Resource" id=5]
 [ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/characters/brave/brave_effect_2.tres" type="Resource" id=6]
 [ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/characters/brave/brave_effect_1.tres" type="Resource" id=7]
 [ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/characters/brave/brave_effect_3.tres" type="Resource" id=8]
@@ -32,6 +32,8 @@
 [ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/weapons/ranged/myriad_flourish/1/myriad_flourish_data.tres" type="Resource" id=30]
 [ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/weapons/ranged/cross_staff/1/cross_staff_data.tres" type="Resource" id=31]
 [ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/weapons/ranged/kunai/1/kunai_data.tres" type="Resource" id=32]
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/characters/brave/brave_elite_kill.tres" type="Resource" id=33]
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/characters/brave/brave_elite_crates.tres" type="Resource" id=34]
 
 [resource]
 script = ExtResource( 1 )
@@ -43,7 +45,7 @@ icon = ExtResource( 2 )
 name = "CHARACTER_FANTASY_BRAVE"
 tier = 0
 value = 1
-effects = [ ExtResource( 4 ), ExtResource( 7 ), ExtResource( 6 ), ExtResource( 8 ), ExtResource( 5 ) ]
+effects = [ ExtResource( 4 ), ExtResource( 7 ), ExtResource( 6 ), ExtResource( 5 ), ExtResource( 33 ), ExtResource( 34 ), ExtResource( 8 ) ]
 tracking_text = ""
 is_lockable = true
 unlock_codex_descr_after_get_it = 1

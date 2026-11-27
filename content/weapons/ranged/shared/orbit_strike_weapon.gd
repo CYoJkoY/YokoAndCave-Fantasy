@@ -151,8 +151,7 @@ func _collect_targets(main: Node) -> Array:
             nearest_distance = distance
     candidates.erase(nearest)
     var targets: Array = [nearest]
-    var projectile_bonus: int = attack_stats.nb_projectiles - stats.nb_projectiles
-    var extra_count: int = int(min(max(0, _targeting_effect.value + projectile_bonus), candidates.size()))
+    var extra_count: int = int(clamp(_targeting_effect.value, 0, candidates.size()))
     for i in range(extra_count):
         var selected_index: int = Utils.randi_range(i, candidates.size() - 1)
         var selected: Unit = candidates[selected_index]

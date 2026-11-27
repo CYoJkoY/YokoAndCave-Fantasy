@@ -50,6 +50,7 @@ func _physics_process(delta: float) -> void:
 
 func _emit_orb() -> void:
     var angle: float = _angle + GOLDEN_ANGLE * float(_count - _remaining)
+    _remaining -= 1
     _ranged_spawn_projectile_args.effects = _parent.effects
     _ranged_spawn_projectile_args.from_player_index = _parent.player_index
     _ranged_spawn_projectile_args.knockback_direction = Vector2.RIGHT.rotated(angle)
@@ -59,7 +60,6 @@ func _emit_orb() -> void:
     projectile._hitbox.player_attack_id = _attack_id
     _parent.on_orb_emitted(projectile.get_element())
     emit_signal("projectile_shot", projectile)
-    _remaining -= 1
 
 
 func _finish() -> void:

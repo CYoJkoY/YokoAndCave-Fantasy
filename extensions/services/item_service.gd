@@ -65,7 +65,11 @@ func _get_rand_item_for_wave(wave: int, player_index: int, type: int, args: GetR
     return ._get_rand_item_for_wave(wave, player_index, type, args)
 
 func get_consumable_to_drop(unit: Unit, item_chance: float) -> ConsumableData:
-    var data: ConsumableData = .get_consumable_to_drop(unit, item_chance)
+    var data: ConsumableData
+    if unit is Boss and unit.is_elite and RunData.get_players_effect_bool(Utils.fantasy_normal_elite_crates_hash):
+        data = get_consumable_for_tier(Tier.UNCOMMON)
+    else:
+        data = .get_consumable_to_drop(unit, item_chance)
     if data != null:
         emit_signal("fantasy_consumable_selected", unit, data)
     return data

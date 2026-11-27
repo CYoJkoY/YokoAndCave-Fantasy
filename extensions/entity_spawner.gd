@@ -29,6 +29,12 @@ func _on_enemy_died(enemy: Node2D, _args: Entity.DieArgs) -> void:
     if !_cleaning_up:
         _fantasy_gain_stat_every_killed_enemies()
         if plant_enemies.has(enemy): plant_enemies.erase(enemy)
+        if enemy is Boss and enemy.is_elite and !_args.cleaning_up:
+            var killer: int = _args.killed_by_player_index
+            if killer >= 0 and killer < RunData.get_player_count():
+                var bonus: int = RunData.get_player_effect(Utils.fantasy_xp_gain_on_elite_kill_hash, killer)
+                if bonus != 0:
+                    RunData.add_stat(Keys.xp_gain_hash, bonus, killer)
         _fantasy_target_enemy_killed(enemy, _args)
         if enemy._outline_colors.has(Utils.CURSE_COLOR): _fantasy_cursed_kill_healing(_args)
 

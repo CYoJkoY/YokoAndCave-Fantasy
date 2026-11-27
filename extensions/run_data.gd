@@ -10,6 +10,29 @@ var fantasy_pending_job_selections: Array = [[], [], [], []]
 const FANTASY_JOB_UI_LEVEL_BASE: int = -200000
 
 # ══════════════════════════════════════════ Extension ══════════════════════════════════════════ #
+func init_elites_spawn(base_wave: int = 10, horde_chance: float = 0.4) -> void:
+    if check_elite_generation.has(base_wave): return
+    .init_elites_spawn(base_wave, horde_chance)
+
+    var schedules: Array = []
+    for schedule in concat_all_player_effects(Utils.fantasy_periodic_elites_hash):
+        if !schedules.has(schedule): schedules.append(schedule)
+
+    for schedule in schedules:
+        var first_wave: int = schedule[0]
+        var interval: int = schedule[1]
+        # Plan a window only in the native batch containing its last wave.
+        var first_end: int = first_wave + interval - 1
+        var batch_start: int = first_end if base_wave == 10 else max(first_end, base_wave)
+        for end in range(batch_start, base_wave + 10):
+            if (end - first_end) % interval != 0: continue
+            var free_waves: Array = _get_free_elite_waves(end - interval + 1, end)
+            if free_waves.empty(): continue
+            var wave: int = Utils.get_rand_element(free_waves)
+            var elite_id: int = ItemService.get_random_neutral_elite_id_hash_from_zone(current_zone)
+            elites_spawn.append([wave, EliteType.ELITE, elite_id])
+    if !schedules.empty(): reorderEliteSpawns()
+
 func add_item(item: ItemData, player_index: int, is_selection: bool = false) -> void:
     var spent: ItemData = fa_get_wig_recharge_target(item, player_index)
     if spent != null:
@@ -41,7 +64,28 @@ func remove_item(item: ItemData, player_index: int, by_id: bool = false, apply_r
 func add_weapon(weapon: WeaponData, player_index: int, is_selection: bool = false) -> WeaponData:
     var owned: WeaponData = FANTASY_UNIQUE_RUN.get_owned_unique_weapon(weapon, get_player_weapons_ref(player_index))
     if owned != null: return owned
-    return .add_weapon(weapon, player_index, is_selection)
+    var added: WeaponData = .add_weapon(weapon, player_index, is_selection)
+    if is_selection:
+        for effect in added.effects:
+            if effect.get_id() == "fantasy_change_weapon_every_killed_enemies":
+                effect.kills = 0
+    return added
+
+func on_wave_start(timer: WaveTimer) -> void:
+    .on_wave_start(timer)
+    var kills_at_wave_start: Dictionary = {}
+    for player_data in start_wave_state.players_data:
+        for weapon in player_data.weapons:
+            for effect in weapon.effects:
+                if effect.get_id() == "fantasy_change_weapon_every_killed_enemies":
+                    kills_at_wave_start[effect] = effect.kills
+    start_wave_state.fantasy_weapon_upgrade_kills = kills_at_wave_start
+
+func reset_to_start_wave_state() -> void:
+    var kills_at_wave_start: Dictionary = start_wave_state.fantasy_weapon_upgrade_kills
+    for effect in kills_at_wave_start:
+        effect.kills = kills_at_wave_start[effect]
+    .reset_to_start_wave_state()
 
 func has_weapon_slot_available(shop_weapon: WeaponData, player_index: int) -> bool:
     if FANTASY_UNIQUE_RUN.get_owned_unique_weapon(shop_weapon, get_player_weapons_ref(player_index)) != null:

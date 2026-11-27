@@ -704,6 +704,12 @@ func _setup_guard_satellite() -> void:
     _guard_satellite.name = "%sGuardSatellite" % name
     parent.add_child(_guard_satellite)
     _guard_satellite.setup(_get_guard_satellite_config())
+    _guard_satellite.set_opacity(_animation.modulate.a)
+
+func _update_transparency(value) -> void:
+    ._update_transparency(value)
+    if is_instance_valid(_guard_satellite):
+        _guard_satellite.set_opacity(value)
 
 func _sync_guard_satellite_stats() -> void:
     if is_instance_valid(_guard_satellite):

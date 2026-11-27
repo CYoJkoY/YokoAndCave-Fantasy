@@ -106,6 +106,10 @@ func sync_weapon_stats(stats: MeleeWeaponStats) -> void:
     weapon_stats = stats
     _apply_weapon_stats()
 
+func set_opacity(value: float) -> void:
+    _body.self_modulate.a = value
+    _motion_streak_visual.set_opacity(value)
+
 func reset() -> void:
     _cancel_coordinated_attack()
     _state = SatelliteState.ORBIT
@@ -627,4 +631,6 @@ func _on_Hitbox_hit_something(thing_hit: Node, _damage_dealt: int) -> void:
             direction = Vector2.RIGHT
         var hit_pos: Vector2 = thing_hit.global_position
         var hit_dir: Vector2 = direction.normalized()
-        _vfx_pool.emit_hit_flash(hit_pos, hit_dir, trail_core_color, 18.0, 0.08, 24)
+        var flash_color: Color = trail_core_color
+        flash_color.a *= _body.self_modulate.a
+        _vfx_pool.emit_hit_flash(hit_pos, hit_dir, flash_color, 18.0, 0.08, 24)

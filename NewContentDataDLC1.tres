@@ -1,4 +1,4 @@
-[gd_resource type="Resource" load_steps=74 format=2]
+[gd_resource type="Resource" load_steps=79 format=2]
 
 [ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/characters/apostle/apostle_data.tres" type="Resource" id=1]
 [ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/items/rotten_plant/rotten_plant_data.tres" type="Resource" id=2]
@@ -81,6 +81,11 @@
 [ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/characters/bard/bard_data.tres" type="Resource" id=229]
 
 [ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/jobs/universal/prophet/prophet_data.tres" type="Resource" id=230]
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/weapons/melee/handbell/2/handbell_2_data.tres" type="Resource" id=231]
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/weapons/melee/holy_battleaxe/2/holy_battleaxe_2_data.tres" type="Resource" id=232]
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/weapons/melee/kou_b_hand/2/kou_b_hand_2_data.tres" type="Resource" id=233]
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/weapons/melee/moonlight_rapier/2/moonlight_rapier_2_data.tres" type="Resource" id=234]
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/weapons/melee/village_special_sword/2/village_special_sword_2_data.tres" type="Resource" id=235]
 
 [resource]
 script = ExtResource( 4 )
@@ -187,7 +192,7 @@ dlc_additional_starting_weapons = {
 "character_creature": [ ExtResource( 191 ), ExtResource( 192 ), ExtResource( 193 ), ExtResource( 194 ), ExtResource( 195 ), ExtResource( 196 ), ExtResource( 197 ), ExtResource( 175 ), ExtResource( 185 ), ExtResource( 199 ), ExtResource( 200 ), ExtResource( 201 ), ExtResource( 202 ) ],
 "character_chef": [ ExtResource( 197 ), ExtResource( 167 ), ExtResource( 185 ), ExtResource( 201 ), ExtResource( 202 ), ExtResource( 203 ), ExtResource( 204 ) ],
 "character_druid": [ ExtResource( 191 ), ExtResource( 192 ), ExtResource( 193 ), ExtResource( 194 ), ExtResource( 195 ), ExtResource( 196 ), ExtResource( 197 ), ExtResource( 175 ), ExtResource( 167 ), ExtResource( 185 ) ],
-"character_dwarf": [ ExtResource( 167 ), ExtResource( 198 ), ExtResource( 199 ), ExtResource( 201 ), ExtResource( 203 ) ],
+"character_dwarf": [ ExtResource( 231 ), ExtResource( 232 ), ExtResource( 233 ), ExtResource( 234 ), ExtResource( 235 ) ],
 "character_gangster": [ ExtResource( 191 ), ExtResource( 192 ), ExtResource( 193 ), ExtResource( 194 ), ExtResource( 195 ), ExtResource( 196 ), ExtResource( 197 ), ExtResource( 198 ), ExtResource( 199 ), ExtResource( 200 ), ExtResource( 201 ), ExtResource( 202 ), ExtResource( 203 ), ExtResource( 204 ) ],
 "character_diver": [ ExtResource( 200 ), ExtResource( 201 ), ExtResource( 202 ), ExtResource( 204 ) ],
 "character_hiker": [ ExtResource( 197 ), ExtResource( 167 ), ExtResource( 198 ), ExtResource( 199 ), ExtResource( 201 ), ExtResource( 203 ), ExtResource( 204 ) ],

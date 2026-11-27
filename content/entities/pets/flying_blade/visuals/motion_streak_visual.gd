@@ -51,6 +51,10 @@ func _init() -> void:
     _line_core.gradient = _core_gradient
     add_child(_line_core)
 
+func set_opacity(value: float) -> void:
+    _line_aura.self_modulate.a = value
+    _line_core.self_modulate.a = value
+
 func configure(points: Array, trail_color: Color, secondary_color: Color, core_color: Color, trail_width: float, aura_width: float, intensity: float, quality: int = 0) -> void:
     _intensity = clamp(intensity, 0.0, 1.5)
     _quality = quality
