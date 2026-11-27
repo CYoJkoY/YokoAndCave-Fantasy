@@ -9,8 +9,8 @@ var gain_stat_ever_killed_enemies_killed_count: Array = [0, 0, 0, 0]
 var plant_enemies: Array = []
 
 # EFFECT: clock_tower_area
-var _fantasy_clock_tower_structure_spawn_counts: Dictionary = {}
-var _fantasy_clock_tower_starting_offsets: Array = [
+const PRISM_TOWER_SCENE_PATH = "res://mods-unpacked/YokoAndCave-Fantasy/content/items/prism_tower/structure/prism_tower.tscn"
+const CLOCK_TOWER_PRISM_OFFSETS = [
     Vector2(-1, -181), # ↑
     Vector2(157, -92), # ↗
     Vector2(158, 92), # ↘
@@ -18,6 +18,7 @@ var _fantasy_clock_tower_starting_offsets: Array = [
     Vector2(-157, 95), # ↙
     Vector2(-158, -90), # ↖
 ]
+var _fantasy_clock_tower_prism_counts: Dictionary = {}
 
 # ══════════════════════════════════════════ Extension ══════════════════════════════════════════ #
 func _ready() -> void:
@@ -38,7 +39,7 @@ func on_enemy_charmed(enemy: Entity) -> void:
 
 func spawn_entity_birth(request: SpawnRequest) -> void:
     if request.type == EntityType.STRUCTURE:
-        request.position = _fantasy_get_clock_tower_structure_pos(request.player_index, request.position)
+        request.position = _fantasy_get_clock_tower_structure_pos(request)
     .spawn_entity_birth(request)
 
 func _on_StructureTimer_timeout() -> void:
@@ -56,26 +57,24 @@ func _on_StructureTimer_timeout() -> void:
             _spawn_entity_from_request(request, request.position)
 
 # ══════════════════════════════════════════ Custom ══════════════════════════════════════════ #
-func _fantasy_get_clock_tower_structure_pos(player_index: int, fallback_pos: Vector2) -> Vector2:
+func _fantasy_get_clock_tower_structure_pos(request: SpawnRequest) -> Vector2:
+    var player_index: int = request.player_index
     var clock_tower_areas: Array = RunData.get_player_effect(Utils.fantasy_clock_tower_area_hash, player_index)
     if clock_tower_areas.empty():
-        return fallback_pos
+        return request.position
 
     var clock_tower_area: Array = clock_tower_areas[0]
     var base_range: int = clock_tower_area[0]
     var range_rate: float = clock_tower_area[1] / 100.0
     var radius: float = Utils.fa_get_clock_tower_area_radius(base_range, range_rate, player_index)
     var center_pos: Vector2 = ZoneService.get_map_center()
-    var angle: float = rand_range(0.0, TAU)
-    var spawn_count: int = _fantasy_clock_tower_structure_spawn_counts.get(player_index, 0)
+    if request.scene.resource_path == PRISM_TOWER_SCENE_PATH:
+        var slot: int = _fantasy_clock_tower_prism_counts.get(player_index, 0)
+        if slot < CLOCK_TOWER_PRISM_OFFSETS.size():
+            _fantasy_clock_tower_prism_counts[player_index] = slot + 1
+            return center_pos + CLOCK_TOWER_PRISM_OFFSETS[slot] * (radius / 236.0)
 
-    if spawn_count < 6:
-        var visual_scale: float = radius / 236.0
-        _fantasy_clock_tower_structure_spawn_counts[player_index] = spawn_count + 1
-        return center_pos + _fantasy_clock_tower_starting_offsets[spawn_count] * visual_scale
-
-    _fantasy_clock_tower_structure_spawn_counts[player_index] = spawn_count + 1
-    return center_pos + Vector2.RIGHT.rotated(angle) * radius
+    return center_pos + Vector2.RIGHT.rotated(rand_range(0.0, TAU)) * radius
 
 func _fantasy_gain_stat_every_killed_enemies() -> void:
     for player_index in RunData.get_player_count():

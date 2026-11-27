@@ -357,7 +357,8 @@ func _fantasy_clock_tower_area(players: Array) -> void:
             var total_range: float = Utils.fa_get_clock_tower_area_radius(base_range, range_rate, player_index)
             var clock_tower_area_node: Area2D = load("res://mods-unpacked/YokoAndCave-Fantasy/content/specials/player/clock_tower_area/clock_tower_area.tscn").instance()
             var center_pos: Vector2 = ZoneService.get_map_center()
-            _materials_container.add_child(clock_tower_area_node.init(self , player_index, center_pos, total_range, base_range, range_rate))
+            add_child(clock_tower_area_node.init(self , player_index, center_pos, total_range, base_range, range_rate))
+            move_child(clock_tower_area_node, _fire_puddles_container.get_index())
 
 # ══════════════════════════════════════════ Method ══════════════════════════════════════════ #
 func fa_time_bonus_current_health_damage(bonus: float, player_index: int, tracking_key_hash: int) -> void:
