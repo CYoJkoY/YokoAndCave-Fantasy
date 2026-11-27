@@ -6,7 +6,7 @@
 script = ExtResource( 1 )
 key = "item_fantasy_sacrificial_offering"
 text_key = "EFFECT_FANTASY_EXTRA_CURSE_ITEM"
-value = 1
+value = 2
 custom_key = "fantasy_extra_curse_item"
 storage_method = 4
 effect_sign = 5

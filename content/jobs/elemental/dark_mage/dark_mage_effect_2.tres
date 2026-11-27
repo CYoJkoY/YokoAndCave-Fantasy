@@ -6,7 +6,7 @@
 script = ExtResource( 1 )
 key = "fantasy_gain_stat_every_killed_enemies"
 text_key = "EFFECT_FANTASY_GAIN_STAT_EVERY_KILLED_ENEMIES"
-value = 100
+value = 50
 custom_key = ""
 storage_method = 0
 effect_sign = 5

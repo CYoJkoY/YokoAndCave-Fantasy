@@ -6,7 +6,7 @@
 script = ExtResource( 1 )
 key = "burning_cooldown_reduction"
 text_key = "effect_burning_cooldown_reduction"
-value = 50
+value = 25
 custom_key = ""
 storage_method = 0
 effect_sign = 3

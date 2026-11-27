@@ -6,7 +6,7 @@
 script = ExtResource( 1 )
 key = "map_size"
 text_key = ""
-value = 50
+value = 33
 custom_key = ""
 storage_method = 0
 effect_sign = 2

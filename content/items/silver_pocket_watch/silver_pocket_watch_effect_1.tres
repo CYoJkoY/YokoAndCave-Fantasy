@@ -11,5 +11,5 @@ custom_key = ""
 storage_method = 0
 effect_sign = 3
 custom_args = [  ]
-duration_secs = 5.0
+duration_secs = 7.0
 hp_threshold = 40

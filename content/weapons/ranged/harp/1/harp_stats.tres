@@ -6,7 +6,7 @@
 
 [resource]
 script = ExtResource( 1 )
-cooldown = 11
+cooldown = 13
 damage = 6
 accuracy = 1.0
 crit_chance = 0.03

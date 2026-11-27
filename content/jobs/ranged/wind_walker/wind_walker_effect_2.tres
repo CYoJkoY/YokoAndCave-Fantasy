@@ -6,7 +6,7 @@
 script = ExtResource( 1 )
 key = "stat_fantasy_crit_damage"
 text_key = ""
-value = 100
+value = 55
 custom_key = ""
 storage_method = 0
 effect_sign = 3

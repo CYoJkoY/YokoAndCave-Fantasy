@@ -6,7 +6,7 @@
 script = ExtResource( 1 )
 key = "fantasy_erosion_speed"
 text_key = "EFFECT_FANTASY_EROSION_SPEED"
-value = 15
+value = 25
 custom_key = ""
 storage_method = 0
 effect_sign = 3

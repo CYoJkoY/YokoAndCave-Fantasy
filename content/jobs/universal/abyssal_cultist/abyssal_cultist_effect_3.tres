@@ -6,7 +6,7 @@
 script = ExtResource( 1 )
 key = "fantasy_slow_cursed_enemy"
 text_key = "EFFECT_FANTASY_SLOW_CURSED_ENEMY"
-value = -30
+value = -25
 custom_key = ""
 storage_method = 0
 effect_sign = 5

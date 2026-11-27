@@ -6,7 +6,7 @@
 script = ExtResource( 1 )
 key = ""
 text_key = "EFFECT_FANTASY_WEAPON_HIT_PROC_DROP_MATERIAL"
-value = 10
+value = 7
 custom_key = "fantasy_weapon_hit_proc"
 storage_method = 0
 effect_sign = 3

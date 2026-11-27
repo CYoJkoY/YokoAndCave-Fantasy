@@ -6,7 +6,7 @@
 script = ExtResource( 1 )
 key = "item_fantasy_world_tree_seed"
 text_key = "EFFECT_FANTASY_RANDOM_RELOAD_WHEN_PICKUP_GOLD"
-value = 50
+value = 30
 custom_key = "fantasy_random_reload_when_pickup_gold"
 storage_method = 4
 effect_sign = 3

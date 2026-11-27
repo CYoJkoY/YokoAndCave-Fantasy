@@ -11,5 +11,5 @@ custom_key = "fantasy_dance"
 storage_method = 0
 effect_sign = 3
 custom_args = [  ]
-need_times = 4
+need_times = 5
 speed = 300.0

@@ -7,13 +7,13 @@
 script = ExtResource( 1 )
 key = ""
 text_key = "EFFECT_FANTASY_LIGHTNING_CHAIN_ON_DEATH_NO_CHANCE"
-value = 12
+value = 10
 custom_key = "fantasy_lightning_chain_on_death"
 storage_method = 0
 effect_sign = 3
 custom_args = [  ]
-base_chance = 1.0
-damage_scaling_stats = [ [ "stat_elemental_damage", 0.8 ] ]
+base_chance = 0.75
+damage_scaling_stats = [ [ "stat_elemental_damage", 0.75 ] ]
 base_chain_targets = 4
 targets_scaling_stats = [ [ "stat_elemental_damage", 0.02 ] ]
 chain_damage_mult = 1.0

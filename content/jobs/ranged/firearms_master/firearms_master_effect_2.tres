@@ -6,7 +6,7 @@
 script = ExtResource( 1 )
 key = "EFFECT_WEAPON_CLASS_BONUS"
 text_key = ""
-value = 150
+value = 125
 custom_key = ""
 storage_method = 0
 effect_sign = 3

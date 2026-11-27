@@ -6,7 +6,7 @@
 script = ExtResource( 1 )
 key = "extra_loot_aliens"
 text_key = "effect_extra_loot_aliens"
-value = 1
+value = 2
 custom_key = ""
 storage_method = 0
 effect_sign = 3

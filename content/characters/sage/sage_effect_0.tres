@@ -11,5 +11,5 @@ custom_key = "temp_stats_per_interval"
 storage_method = 1
 effect_sign = 3
 custom_args = [  ]
-interval = 1
+interval = 2
 reset_on_hit = false

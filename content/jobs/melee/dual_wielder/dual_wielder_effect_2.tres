@@ -6,7 +6,7 @@
 script = ExtResource( 1 )
 key = "job_fantasy_dual_wielder"
 text_key = "EFFECT_FANTASY_RELOAD_WHEN_SHOOT"
-value = 15
+value = 10
 custom_key = "fantasy_reload_when_shoot"
 storage_method = 4
 effect_sign = 3
