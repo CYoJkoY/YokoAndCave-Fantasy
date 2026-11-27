@@ -11,6 +11,16 @@ const FLATTENED_TEXTURES = [
     preload("res://mods-unpacked/YokoAndCave-Fantasy/content/maps/atmosphere/textures/grass_flattened_02.webp"),
     preload("res://mods-unpacked/YokoAndCave-Fantasy/content/maps/atmosphere/textures/grass_flattened_03.webp")
 ]
+const NIGHT_GRASS_TEXTURES = [
+    preload("res://mods-unpacked/YokoAndCave-Fantasy/content/maps/atmosphere/textures/night_grass_01.webp"),
+    preload("res://mods-unpacked/YokoAndCave-Fantasy/content/maps/atmosphere/textures/night_grass_02.webp"),
+    preload("res://mods-unpacked/YokoAndCave-Fantasy/content/maps/atmosphere/textures/night_grass_03.webp")
+]
+const NIGHT_FLATTENED_TEXTURES = [
+    preload("res://mods-unpacked/YokoAndCave-Fantasy/content/maps/atmosphere/textures/night_grass_flattened_01.webp"),
+    preload("res://mods-unpacked/YokoAndCave-Fantasy/content/maps/atmosphere/textures/night_grass_flattened_02.webp"),
+    preload("res://mods-unpacked/YokoAndCave-Fantasy/content/maps/atmosphere/textures/night_grass_flattened_03.webp")
+]
 const RAY_TEXTURES = [
     preload("res://mods-unpacked/YokoAndCave-Fantasy/content/maps/atmosphere/textures/god_ray_00.webp"),
     preload("res://mods-unpacked/YokoAndCave-Fantasy/content/maps/atmosphere/textures/god_ray_01.webp"),
@@ -74,18 +84,18 @@ func _process(delta: float) -> void:
 func _create_grass(bounds: Rect2) -> void:
     _grass_material = ShaderMaterial.new()
     _grass_material.shader = GRASS_SHADER
-    if moonlit:
-        _grass_material.set_shader_param("desaturation", 0.6)
+    var textures: Array = NIGHT_GRASS_TEXTURES if moonlit else GRASS_TEXTURES
+    var flattened_textures: Array = NIGHT_FLATTENED_TEXTURES if moonlit else FLATTENED_TEXTURES
     var spacing: float = max(80.0, sqrt(bounds.get_area() / 360.0))
     var columns: int = int(bounds.size.x / spacing)
     var rows: int = int(bounds.size.y / spacing)
     for x in range(columns):
         for y in range(rows):
             if _random.randf() > 0.55: continue
-            var index: int = _random.randi_range(0, GRASS_TEXTURES.size() - 1)
+            var index: int = _random.randi_range(0, textures.size() - 1)
             var grass = GRASS.new()
-            grass.texture = GRASS_TEXTURES[index]
-            grass.flattened_texture = FLATTENED_TEXTURES[index]
+            grass.texture = textures[index]
+            grass.flattened_texture = flattened_textures[index]
             grass.centered = false
             grass.offset = -grass.texture.get_size() * Vector2(0.5, 0.9)
             grass.material = _grass_material
@@ -96,7 +106,6 @@ func _create_grass(bounds: Rect2) -> void:
             grass.position = entities_container.to_local(to_global(grass_position))
             var size: float = _random.randf_range(0.8, 1.15)
             grass.scale = Vector2(size, size)
-            grass.modulate = Color(0.58, 0.72, 0.94, 0.9) if moonlit else Color(0.95, 1.0, 0.97, 0.9)
             grass.ground_container = get_parent()
             entities_container.add_child(grass)
 

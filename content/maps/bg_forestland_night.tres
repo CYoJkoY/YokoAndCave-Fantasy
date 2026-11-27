@@ -11,7 +11,7 @@
 script = ExtResource( 1 )
 name = "BG_FORESTLAND_NIGHT"
 icon = ExtResource( 3 )
-outline_color = Color( 0.196078, 0.254902, 0.341176, 1 )
+outline_color = Color( 0.282353, 0.282353, 0.360784, 1 )
 tiles_sprite = ExtResource( 2 )
 fruit_sprite = ExtResource( 4 )
 item_box_sprite = ExtResource( 5 )

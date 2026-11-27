@@ -34,7 +34,8 @@ func flatten() -> void:
 
 func _flatten() -> void:
     texture = flattened_texture
-    offset = -texture.get_size() * Vector2(0.5, 0.98)
+    offset = -texture.get_size() * Vector2(0.5, 0.9)
+    material = null
     _trample_area.queue_free()
     var world_transform: Transform2D = global_transform
     get_parent().remove_child(self)
