@@ -1,8 +1,11 @@
-[gd_resource type="Resource" load_steps=4 format=2]
+[gd_resource type="Resource" load_steps=5 format=2]
 
-[ext_resource path="res://items/global/item_data.gd" type="Script" id=1]
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/items/akishigure_spatula/akishigure_spatula_data.gd" type="Script" id=1]
 [ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/items/akishigure_spatula/akishigure_spatula_icon.webp" type="Texture" id=2]
 [ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/items/akishigure_spatula/akishigure_spatula_effect.tres" type="Resource" id=3]
+
+[sub_resource type="Gradient" id=1]
+colors = PoolColorArray( 1.000000, 0.768627, 0.466667, 1, 0.870588, 0.521569, 0.337255, 1 )
 
 [resource]
 script = ExtResource( 1 )
@@ -14,7 +17,7 @@ name = "ITEM_FANTASY_AKISHIGURE_SPATULA"
 tier = 2
 value = 65
 effects = [ ExtResource( 3 ) ]
-tracking_text = ""
+tracking_text = "FANTASY_NET_MATERIALS"
 is_lockable = true
 unlock_codex_descr_after_get_it = 1
 is_cursed = false
@@ -22,3 +25,4 @@ curse_factor = 0.0
 max_nb = 1
 item_appearances = [  ]
 tags = [ "economy", "consumable" ]
+name_gradient = SubResource( 1 )

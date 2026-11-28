@@ -1,8 +1,11 @@
-[gd_resource type="Resource" load_steps=4 format=2]
+[gd_resource type="Resource" load_steps=5 format=2]
 
-[ext_resource path="res://items/global/item_data.gd" type="Script" id=1]
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/items/gradient_item_data.gd" type="Script" id=1]
 [ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/entities/pets/a135/art/item_icon.webp" type="Texture" id=2]
 [ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/items/a135/a135_effect.tres" type="Resource" id=3]
+
+[sub_resource type="Gradient" id=1]
+colors = PoolColorArray( 0.800000, 0.862745, 0.909804, 1, 0.411765, 0.749020, 1.000000, 1 )
 
 [resource]
 script = ExtResource( 1 )
@@ -19,3 +22,4 @@ is_lockable = true
 unlock_codex_descr_after_get_it = 1
 max_nb = 1
 tags = [ "pet", "structure" ]
+name_gradient = SubResource( 1 )

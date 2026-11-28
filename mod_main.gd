@@ -18,6 +18,7 @@ func install_script_extensions() -> void:
     var extensions: Array = [
 
         "main.gd",
+        # EFFECTS: gain_stat_every_killed_enemies[ 1/3 ], cursed_kill_healing, xp_gain_on_elite_kill
         "sprite_destructible.gd",
         # SYSTEMS: Job[ 1/6 ]
         # STATS: Soul[ 1/3 ]
@@ -117,9 +118,7 @@ func install_script_extensions() -> void:
         "entity_spawner.gd",
         # ENEMIES: Plant Enemies[ 1/3 ]
         #          Enemies with detect ability
-        # EFFECTS: gain_stat_every_killed_enemies[ 1/3 ]
-        #          on_target_enemy_killed_buff_future_target_enemy[ 2/2 ]
-        #          cursed_kill_healing
+        # EFFECTS: on_target_enemy_killed_buff_future_target_enemy[ 2/2 ]
         # ITEMS: Sacred Capy delayed landing
 
         "ui/entity_description.gd",

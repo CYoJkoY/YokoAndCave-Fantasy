@@ -398,6 +398,7 @@ challenges = [  ]
 zones = [ ExtResource( 157 ) ]
 tracked_items = {
 "item_fantasy_a135": 0,
+"item_fantasy_akishigure_spatula": 0,
 "item_fantasy_inmo_soul_crystal": 0,
 "character_fantasy_apostle": 0,
 "character_fantasy_priest": 0,

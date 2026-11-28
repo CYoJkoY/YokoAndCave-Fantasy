@@ -349,11 +349,13 @@ func _fantasy_spatula_on_fruit(consumable_data: ConsumableData) -> void:
         var amount: int = FANTASY_AKISHIGURE_SPATULA.roll_materials(effect[1], effect[2])
         if amount > 0:
             RunData.add_gold(amount, player_index)
+            RunData.add_tracked_value(player_index, Utils.item_fantasy_akishigure_spatula_hash, amount)
             RunData.emit_signal("stat_added", Keys.stat_materials_hash, amount, -15.0, player_index)
         elif amount < 0:
             var loss: int = int(min(-amount, RunData.get_player_gold(player_index)))
             if loss > 0:
                 RunData.remove_gold(loss, player_index)
+                RunData.add_tracked_value(player_index, Utils.item_fantasy_akishigure_spatula_hash, -loss)
                 RunData.emit_signal("stat_removed", Keys.stat_materials_hash, loss, -15.0, player_index)
 
 func _fantasy_gain_xp_on_consumable(consumable_data: ConsumableData) -> void:

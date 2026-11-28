@@ -2,9 +2,6 @@ extends "res://global/entity_spawner.gd"
 
 const PROJECTILE_SHADER = preload("res://resources/shaders/hue_shift_shadermat.tres")
 
-# EFFECT: gain_stat_every_killed_enemies
-var gain_stat_ever_killed_enemies_killed_count: Array = [0, 0, 0, 0]
-
 # EFFECT: cannot_damage_tree
 var plant_enemies: Array = []
 
@@ -27,16 +24,8 @@ func _ready() -> void:
 func _on_enemy_died(enemy: Node2D, _args: Entity.DieArgs) -> void:
     ._on_enemy_died(enemy, _args)
     if !_cleaning_up:
-        _fantasy_gain_stat_every_killed_enemies()
         if plant_enemies.has(enemy): plant_enemies.erase(enemy)
-        if enemy is Boss and enemy.is_elite and !_args.cleaning_up:
-            var killer: int = _args.killed_by_player_index
-            if killer >= 0 and killer < RunData.get_player_count():
-                var bonus: int = RunData.get_player_effect(Utils.fantasy_xp_gain_on_elite_kill_hash, killer)
-                if bonus != 0:
-                    RunData.add_stat(Keys.xp_gain_hash, bonus, killer)
         _fantasy_target_enemy_killed(enemy, _args)
-        if enemy._outline_colors.has(Utils.CURSE_COLOR): _fantasy_cursed_kill_healing(_args)
 
 func on_enemy_charmed(enemy: Entity) -> void:
     .on_enemy_charmed(enemy)
@@ -82,25 +71,6 @@ func _fantasy_get_clock_tower_structure_pos(request: SpawnRequest) -> Vector2:
 
     return center_pos + Vector2.RIGHT.rotated(rand_range(0.0, TAU)) * radius
 
-func _fantasy_gain_stat_every_killed_enemies() -> void:
-    for player_index in RunData.get_player_count():
-        var effect_items: Array = RunData.get_player_effect(Utils.fantasy_gain_stat_every_killed_enemies_hash, player_index)
-        gain_stat_ever_killed_enemies_killed_count[player_index] += 1
-        for effect in effect_items:
-            var value: int = effect[0]
-            var stat: int = effect[1]
-            var stat_nb: int = effect[2]
-            var is_temp: bool = effect[3]
-
-            if gain_stat_ever_killed_enemies_killed_count[player_index] % value != 0: continue
-
-            if is_temp: TempStats.add_stat(stat, stat_nb, player_index)
-            else: RunData.add_stat(stat, stat_nb, player_index)
-
-            # Update when hit_protection first added
-            if stat == Keys.hit_protection_hash:
-                _main._players[player_index]._hit_protection += stat_nb
-
 func _fantasy_charm_enemy_with_detect_ability(enemy: Enemy) -> void:
     for attack_behavior in enemy._all_attack_behaviors:
         if !("custom_collision_mask" in attack_behavior): continue
@@ -143,17 +113,6 @@ func _fantasy_target_enemy_killed(enemy: Enemy, args: Entity.DieArgs) -> void:
             target_enemy_buffed[target_enemy_id] = [0, 0, 0, 0]
             target_enemy_buffed[target_enemy_id][future_stat] = stat_num
         else: target_enemy_buffed[target_enemy_id][future_stat] += stat_num
-
-func _fantasy_cursed_kill_healing(args: Entity.DieArgs) -> void:
-    var player_index: int = args.killed_by_player_index
-    if player_index < 0 or player_index == RunData.DUMMY_PLAYER_INDEX: return
-
-    var cursed_kill_healing_effects: Array = RunData.get_player_effect(Utils.fantasy_cursed_kill_healing_hash, player_index)
-    for cursed_kill_healing in cursed_kill_healing_effects:
-        if cursed_kill_healing[0] <= 0: continue
-
-        RunData.emit_signal("healing_effect", cursed_kill_healing[0], player_index, Keys.empty_hash)
-        RunData.ncl_add_effect_tracking_value(cursed_kill_healing[1], cursed_kill_healing[0], player_index)
 
 # ══════════════════════════════════════════ Method ══════════════════════════════════════════ #
 func fa_add_plant_enemy_on_enemy_respawned(enemy: Enemy) -> void:

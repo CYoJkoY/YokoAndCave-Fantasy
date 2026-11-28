@@ -111,7 +111,7 @@ func _apply_seismic_pulse(enemies_in_area: Dictionary) -> void:
         var damage_dealt: int = _secondary_damage.deal(unit)
 
         if damage_dealt > 0 and not unit._pending_die:
-            unit.knockback_vector = push_dir * 1.8
+            unit.knockback_vector = push_dir * 5.0
 
 
 func _apply_tremor_slow() -> void:

@@ -12,6 +12,7 @@ const FANTASY_END_WAVE_BEFORE_END_RUN_SCENE: String = "before_end_run_scene"
 var FaTimers: Array = []
 var summoned_twins: Array = []
 var cursed_enemies: Array = []
+var _fantasy_wave_kills: int = 0
 var _fantasy_time_distortion = null
 var _fantasy_tree_loot: bool = false
 var fantasy_autumn_fruit = null
@@ -67,6 +68,15 @@ func _on_enemy_died(enemy, args: Entity.DieArgs) -> void:
     _fantasy_lightning_chain_on_death(enemy)
     _fantasy_change_living_cursed_enemy(enemy, false)
     if !_cleaning_up:
+        var killer: int = args.killed_by_player_index
+        if !args.cleaning_up and args.enemy_killed_by_player and killer >= 0 and killer < _players.size():
+            _fantasy_gain_stat_every_killed_enemies()
+            if enemy._outline_colors.has(Utils.CURSE_COLOR):
+                _fantasy_cursed_kill_healing(killer)
+            if enemy is Boss and enemy.is_elite:
+                var bonus: int = RunData.get_player_effect(Utils.fantasy_xp_gain_on_elite_kill_hash, killer)
+                if bonus != 0:
+                    RunData.add_stat(Keys.xp_gain_hash, bonus, killer)
         _fantasy_projectiles_on_enemy_death(enemy)
 
 func spawn_loot(unit: Unit, entity_type: int, args: Entity.DieArgs) -> void:
@@ -224,6 +234,33 @@ func _fantasy_projectiles_on_enemy_death(enemy: Enemy) -> void:
             var projectile: Node = WeaponService.manage_special_spawn_projectile(enemy, stats, direction, false, _entity_spawner, player, spawn_args)
             if projectile.has_method("fa_set_initial_homing_target"):
                 projectile.call_deferred("fa_set_initial_homing_target", target)
+
+func _fantasy_gain_stat_every_killed_enemies() -> void:
+    _fantasy_wave_kills += 1
+    for player_index in _players.size():
+        var effect_items: Array = RunData.get_player_effect(Utils.fantasy_gain_stat_every_killed_enemies_hash, player_index)
+        for effect in effect_items:
+            var value: int = effect[0]
+            var stat: int = effect[1]
+            var stat_nb: int = effect[2]
+            var is_temp: bool = effect[3]
+
+            if _fantasy_wave_kills % value != 0: continue
+
+            if is_temp: TempStats.add_stat(stat, stat_nb, player_index)
+            else: RunData.add_stat(stat, stat_nb, player_index)
+
+            # Update when hit_protection first added
+            if stat == Keys.hit_protection_hash:
+                _players[player_index]._hit_protection += stat_nb
+
+func _fantasy_cursed_kill_healing(player_index: int) -> void:
+    var cursed_kill_healing_effects: Array = RunData.get_player_effect(Utils.fantasy_cursed_kill_healing_hash, player_index)
+    for cursed_kill_healing in cursed_kill_healing_effects:
+        if cursed_kill_healing[0] <= 0: continue
+
+        RunData.emit_signal("healing_effect", cursed_kill_healing[0], player_index, Keys.empty_hash)
+        RunData.ncl_add_effect_tracking_value(cursed_kill_healing[1], cursed_kill_healing[0], player_index)
 
 func _fantasy_lightning_chain_on_death(enemy: Enemy) -> void:
     if enemy == null:
