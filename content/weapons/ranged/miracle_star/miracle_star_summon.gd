@@ -7,9 +7,10 @@ const TARGET_RETRY: float = 0.16
 const LASER_COOLDOWN_MULTIPLIER: float = 1.8
 const MIN_LASER_INTERVAL: float = 0.25
 const HOVER_HEIGHT: float = 175.0
-const EXTRA_LASER_DAMAGE: float = 0.25
+const EXTRA_LASER_SPEED: float = 1.75
+const EXTRA_LASER_DAMAGE: float = 0.35
 const EXTRA_LASER_WIDTH: float = 0.5
-const EXTRA_LASER_COLOR: Color = Color(0.3, 1.0, 0.8)
+const EXTRA_LASER_COLORS = [Color(1.0, 0.904, 0.504), Color(0.776, 0.48, 1.0)]
 
 var _weapon: Weapon
 var _main: Node
@@ -24,7 +25,8 @@ var _charge: float = 0.0
 var _charge_duration: float = 0.32
 var _interval: float = 0.9
 var _target: Enemy
-var _last_target: Enemy
+var _last_main_target: Enemy
+var _extra_cooldowns: Array = [0.0, 0.0]
 
 onready var _visual: Node2D = $Visual
 onready var _beams: Array = [$Beam]
@@ -77,6 +79,9 @@ func _update_slot() -> void:
         global_position = _anchor
     if _age < ASCENT_DURATION:
         _cooldown = 0.18 + float(slot) * 0.13
+        var extra_interval: float = _get_laser_interval() / EXTRA_LASER_SPEED
+        for i in range(_extra_cooldowns.size()):
+            _extra_cooldowns[i] = _cooldown + extra_interval * (0.25 + 0.5 * i)
 
 
 func _physics_process(delta: float) -> void:
@@ -117,35 +122,36 @@ func _physics_process(delta: float) -> void:
         _cancel_charge()
         return
 
+    _update_main_laser(delta)
+    _update_extra_lasers(delta)
+
+
+func _update_main_laser(delta: float) -> void:
     if _charge > 0.0:
         if not _is_valid_target(_target):
             _cancel_charge()
             _cooldown = TARGET_RETRY
             return
         _charge -= delta
-        _visual.aim_at(_target._hurtbox.global_position)
-        _visual.set_charge(clamp(1.0 - _charge / _charge_duration, 0.0, 1.0))
-        if _charge <= 0.0:
-            var overrun: float = -_charge
-            _fire()
-            _cooldown -= overrun
-        return
+    else:
+        _cooldown -= delta
+        if _cooldown > 0.0:
+            return
+        _target = _choose_main_target()
+        if _target == null:
+            _cooldown = TARGET_RETRY
+            return
+        _interval = _get_laser_interval()
+        _charge_duration = min(0.32, _interval * 0.35)
+        _charge = max(0.0, _charge_duration + _cooldown)
+        _cooldown = 0.0
 
-    _cooldown -= delta
-    if _cooldown > 0.0:
-        return
-    _target = _choose_target()
-    if _target == null:
-        _cooldown = TARGET_RETRY
-        return
-    _interval = _get_laser_interval()
-    _charge_duration = min(0.32, _interval * 0.35)
-    _charge = max(0.0, _charge_duration + _cooldown)
-    _cooldown = 0.0
     _visual.aim_at(_target._hurtbox.global_position)
     _visual.set_charge(clamp(1.0 - _charge / _charge_duration, 0.0, 1.0))
     if _charge <= 0.0:
-        _fire()
+        var overrun: float = -_charge
+        _fire_main_laser()
+        _cooldown -= overrun
 
 
 func _get_laser_interval() -> float:
@@ -164,72 +170,53 @@ func _is_valid_target(target) -> bool:
         and not WeaponService.fantasy_should_ignore_tree_body(_weapon, target))
 
 
-func _choose_target() -> Enemy:
+func _choose_main_target() -> Enemy:
     var selected: Enemy = null
-    var count: int = 0
     for enemy in _main._entity_spawner.get_all_enemies(false):
-        if not _is_valid_target(enemy) or enemy == _last_target:
-            continue
-        count += 1
-        if Utils.randi_range(1, count) == 1:
+        if _is_valid_target(enemy) and (selected == null or enemy.current_stats.health > selected.current_stats.health):
             selected = enemy
-    if selected == null and _is_valid_target(_last_target):
-        selected = _last_target
     return selected
 
 
-func _choose_laser_targets() -> Array:
-    var candidates: Array = []
-    for enemy in _main._entity_spawner.get_all_enemies(false):
-        if _is_valid_target(enemy) and enemy != _last_target:
-            candidates.append(enemy)
-    # Keep all candidates for fallback, and draw from the unselected prefix.
-    var remaining_count: int = candidates.size()
-    var target_index: int = candidates.find(_target)
-    if target_index >= 0:
-        remaining_count -= 1
-        candidates[target_index] = candidates[remaining_count]
-        candidates[remaining_count] = _target
-    var targets: Array = [_target]
-    var last_target_valid: bool = _is_valid_target(_last_target)
-    for _i in range(2):
-        if remaining_count > 0:
-            var index: int = Utils.randi_range(0, remaining_count - 1)
-            var selected: Enemy = candidates[index]
-            targets.append(selected)
-            remaining_count -= 1
-            candidates[index] = candidates[remaining_count]
-            candidates[remaining_count] = selected
-        elif last_target_valid and not targets.has(_last_target):
-            targets.append(_last_target)
-        elif not candidates.empty():
-            targets.append(candidates[Utils.randi_range(0, candidates.size() - 1)])
-        else:
-            # A charging target can leave the enemy pool before firing.
-            targets.append(_last_target if last_target_valid else _target)
-    return targets
+func _choose_extra_target() -> Enemy:
+    var candidates: Array = _main._entity_spawner.get_all_enemies(false)
+    if candidates.empty():
+        return null
+    var start: int = Utils.randi_range(0, candidates.size() - 1)
+    var fallback: Enemy = null
+    for offset in range(candidates.size()):
+        var enemy = candidates[(start + offset) % candidates.size()]
+        if _is_valid_target(enemy):
+            if enemy != _target and enemy != _last_main_target:
+                return enemy
+            fallback = enemy
+    return fallback
 
 
-func _fire() -> void:
-    var targets: Array = _choose_laser_targets()
-    var attack_id: int = _weapon._shooting_behavior._get_next_attack_id()
-    _last_target = _target
+func _update_extra_lasers(delta: float) -> void:
+    for i in range(_extra_cooldowns.size()):
+        _extra_cooldowns[i] -= delta
+        if _extra_cooldowns[i] > 0.0:
+            continue
+        var target: Enemy = _choose_extra_target()
+        if target == null:
+            _extra_cooldowns[i] = TARGET_RETRY
+            continue
+        _extra_cooldowns[i] += _get_laser_interval() / EXTRA_LASER_SPEED
+        _play_beam(target._hurtbox.global_position, EXTRA_LASER_WIDTH, EXTRA_LASER_COLORS[i])
+        _hit_target(target, EXTRA_LASER_DAMAGE)
+
+
+func _fire_main_laser() -> void:
+    _last_main_target = _target
     _visual.flash()
     _cooldown = _interval - _charge_duration
-    for i in range(targets.size()):
-        var target: Enemy = targets[i]
-        var width: float = 1.0 if i == 0 else EXTRA_LASER_WIDTH
-        var tint: Color = Color.white if i == 0 else EXTRA_LASER_COLOR
-        _play_beam(target._hurtbox.global_position, width, tint)
-    for i in range(targets.size()):
-        var target: Enemy = targets[i]
-        var damage_multiplier: float = 1.0 if i == 0 else EXTRA_LASER_DAMAGE
-        if _is_valid_target(target):
-            _hit_target(target, damage_multiplier, attack_id)
+    _play_beam(_target._hurtbox.global_position, 1.0, Color.white)
+    _hit_target(_target, 1.0)
     _target = null
 
 
-func _hit_target(target: Enemy, damage_multiplier: float, attack_id: int) -> void:
+func _hit_target(target: Enemy, damage_multiplier: float) -> void:
     var target_position: Vector2 = target._hurtbox.global_position
     var current: WeaponStats = _weapon.current_stats
     _laser_hitbox.set_damage(int(round(current.damage * damage_multiplier)), Hitbox.HitboxArgs.new().set_from_weapon_stats(current))
@@ -238,7 +225,7 @@ func _hit_target(target: Enemy, damage_multiplier: float, attack_id: int) -> voi
     _laser_hitbox.effects = _weapon.effects
     _laser_hitbox.projectiles_on_hit = _weapon._hitbox.projectiles_on_hit
     _laser_hitbox.damage_tracking_key_hash = _weapon._hitbox.damage_tracking_key_hash
-    _laser_hitbox.player_attack_id = attack_id
+    _laser_hitbox.player_attack_id = _weapon._shooting_behavior._get_next_attack_id()
     _laser_hitbox.ignored_objects.clear()
     _laser_hitbox.global_position = target_position
     _laser_hitbox.set_knockback((target_position - _visual.global_position).normalized(), current.knockback, current.knockback_piercing)

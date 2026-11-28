@@ -6,14 +6,14 @@
 [resource]
 script = ExtResource( 1 )
 cooldown = 30
-damage = 25
+damage = 40
 accuracy = 1.0
 crit_chance = 0.03
 crit_damage = 2.5
 min_range = 0
 max_range = 180
 knockback = 0
-scaling_stats = [ [ "stat_curse", 1.25 ], [ "stat_fantasy_holy", 1.25 ] ]
+scaling_stats = [ [ "stat_curse", 1.0 ], [ "stat_fantasy_holy", 1.5 ] ]
 shooting_sounds = [ ExtResource( 2 ) ]
 sound_db_mod = -8
 recoil = 18
