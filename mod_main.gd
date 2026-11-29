@@ -18,6 +18,7 @@ func install_script_extensions() -> void:
     var extensions: Array = [
 
         "main.gd",
+        "consumable.gd",
         # EFFECTS: gain_stat_every_killed_enemies[ 1/3 ], cursed_kill_healing, xp_gain_on_elite_kill
         "sprite_destructible.gd",
         # SYSTEMS: Job[ 1/6 ]

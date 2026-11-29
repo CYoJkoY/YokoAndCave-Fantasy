@@ -156,9 +156,9 @@ func _fantasy_get_stat_description_text(stat_description: String, stat_hash: int
             stat_description = Text.text(key, [str(damage_bonus), str(chance_drop_soul)])
 
         Utils.stat_fantasy_soul_hash:
-            var bonus: int = 10 + RunData.get_player_effect(Utils.fantasy_soul_bonus_hash, player_index)
-            var duration: float = 2.5 + RunData.get_player_effect(Utils.fantasy_soul_duration_hash, player_index)
-            stat_description = Text.text(key, [str(bonus), str(bonus), str(duration)])
+            var bonus: int = Utils.fa_get_soul_bonus(player_index)
+            var duration: float = Utils.fa_get_soul_duration(player_index)
+            stat_description = Text.text(key, [str(bonus), str(bonus), str(duration), str(Utils.FANTASY_MAX_SOUL_STACKS)])
 
     return stat_description
 

@@ -1,6 +1,7 @@
 extends "res://entities/units/player/player.gd"
 
 const FANTASY_SOUL_CRYSTAL_SHOT = preload("res://mods-unpacked/YokoAndCave-Fantasy/content/items/inmo_soul_crystal/soul_crystal_shot.gd")
+const FANTASY_SOUL_STACK_HALO_SCENE = preload("res://mods-unpacked/YokoAndCave-Fantasy/content/consumables/soul/soul_stack_halo.tscn")
 const FANTASY_WIG_BURST = preload("res://mods-unpacked/YokoAndCave-Fantasy/content/items/lyd_wig/wig_burst.gd")
 const FANTASY_AKISHIGURE_SPATULA = preload("res://mods-unpacked/YokoAndCave-Fantasy/content/items/akishigure_spatula/akishigure_spatula_effect.gd")
 const FANTASY_WIG_PUSH_RADIUS: float = 220.0
@@ -13,7 +14,7 @@ var _fantasy_clock_tower_hat_material: ShaderMaterial = null
 var _fantasy_clock_tower_hat_in_area: bool = false
 var _fantasy_is_clock_tower_guardian_character: bool = false
 var _fantasy_active_soul_effects: Array = []
-var _fantasy_soul_effect_id: int = 0
+var _fantasy_soul_stack_halo: Node2D = null
 var _fantasy_wave_stats: Array = []
 var _fantasy_wig_burst: Node2D = null
 
@@ -28,6 +29,10 @@ func _ready() -> void:
     _fantasy_is_clock_tower_guardian_character = _fantasy_is_clock_tower_guardian()
     if RunData.get_player_effect(Utils.fantasy_heal_per_second_hash, player_index) > 0 and _one_second_timer.is_stopped():
         _one_second_timer.start()
+
+func _process(delta: float) -> void:
+    if !_fantasy_active_soul_effects.empty():
+        _fantasy_process_soul_decay(delta)
 
 func _physics_process(_delta: float) -> void:
     _fantasy_update_clock_tower_hat_color()
@@ -402,36 +407,48 @@ func _fantasy_lose_hp_per_second_stop_threshold() -> bool:
 
 # ══════════════════════════════════════════ Method ══════════════════════════════════════════ #
 func fa_on_soul_effect(damage_to_add: int, speed_to_add: int) -> void:
-    if _fantasy_active_soul_effects.size() >= 10:
-        _fantasy_remove_soul_effect(_fantasy_active_soul_effects[0])
-    _fantasy_soul_effect_id += 1
+    if _fantasy_active_soul_effects.size() >= Utils.FANTASY_MAX_SOUL_STACKS:
+        _fantasy_remove_oldest_soul_effect()
+    var soul_duration: float = Utils.fa_get_soul_duration(player_index)
     var soul_effect: Dictionary = {
-        "id": _fantasy_soul_effect_id,
         "damage": damage_to_add,
         "speed": speed_to_add,
+        "duration": soul_duration,
+        "remaining": soul_duration,
     }
     _fantasy_active_soul_effects.append(soul_effect)
-    var soul_duration: float = 2.5 + RunData.get_player_effect(Utils.fantasy_soul_duration_hash, player_index)
-    var timer: SceneTreeTimer = get_tree().create_timer(soul_duration, false)
-    var _e: int = timer.connect("timeout", self , "fa_on_soul_effect_timer_timeout", [soul_effect])
-    # SoulEffect has already added this pickup; enforce the stack cap before firing.
+    if _fantasy_soul_stack_halo == null:
+        _fantasy_soul_stack_halo = FANTASY_SOUL_STACK_HALO_SCENE.instance()
+        add_child(_fantasy_soul_stack_halo)
+    _fantasy_sync_soul_stack_halo(true)
     _fantasy_fire_soul_crystal()
 
-func fa_on_soul_effect_timer_timeout(soul_effect: Dictionary) -> void:
-    if !_fantasy_active_soul_effects.has(soul_effect): return
+func _fantasy_process_soul_decay(delta: float) -> void:
+    var previous_count: int = _fantasy_active_soul_effects.size()
+    while !_fantasy_active_soul_effects.empty():
+        var head: Dictionary = _fantasy_active_soul_effects[0]
+        if head.remaining > delta:
+            head.remaining -= delta
+            break
+        delta -= head.remaining
+        _fantasy_remove_oldest_soul_effect()
+    if previous_count != _fantasy_active_soul_effects.size():
+        _fantasy_sync_soul_stack_halo(false)
 
-    _fantasy_remove_soul_effect(soul_effect)
-
-func _fantasy_remove_soul_effect(soul_effect: Dictionary) -> void:
-    var damage_to_remove: int = soul_effect.damage
-    var speed_to_remove: int = soul_effect.speed
-    _fantasy_active_soul_effects.erase(soul_effect)
-    TempStats.remove_stat(Keys.stat_percent_damage_hash, damage_to_remove, player_index)
-    TempStats.remove_stat(Keys.stat_attack_speed_hash, speed_to_remove, player_index)
+func _fantasy_remove_oldest_soul_effect() -> void:
+    var head: Dictionary = _fantasy_active_soul_effects.pop_front()
+    TempStats.remove_stat(Keys.stat_percent_damage_hash, head.damage, player_index)
+    TempStats.remove_stat(Keys.stat_attack_speed_hash, head.speed, player_index)
 
 func _fantasy_clear_soul_effects() -> void:
-    for soul_effect in _fantasy_active_soul_effects.duplicate():
-        _fantasy_remove_soul_effect(soul_effect)
+    if _fantasy_active_soul_effects.empty(): return
+    while !_fantasy_active_soul_effects.empty():
+        _fantasy_remove_oldest_soul_effect()
+    _fantasy_sync_soul_stack_halo(false)
+
+func _fantasy_sync_soul_stack_halo(picked_up: bool) -> void:
+    var stacks: Array = [] if dead or cleaning_up else _fantasy_active_soul_effects
+    _fantasy_soul_stack_halo.sync_stacks(stacks, Utils.FANTASY_MAX_SOUL_STACKS, picked_up)
 
 func _fantasy_fire_soul_crystal() -> void:
     if dead or cleaning_up: return

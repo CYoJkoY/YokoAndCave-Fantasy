@@ -9,7 +9,7 @@ func apply(player_index: int) -> void:
 
     if Utils.get_scene_node()._cleaning_up: return
 
-    var bonus: int = 10 + RunData.get_player_effect(Utils.fantasy_soul_bonus_hash, player_index)
+    var bonus: int = Utils.fa_get_soul_bonus(player_index)
 
     TempStats.add_stat(Keys.stat_percent_damage_hash, bonus, player_index)
     TempStats.add_stat(Keys.stat_attack_speed_hash, bonus, player_index)

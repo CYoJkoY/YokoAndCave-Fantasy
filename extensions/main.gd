@@ -8,10 +8,12 @@ const FANTASY_TIME_DISTORTION = preload("res://mods-unpacked/YokoAndCave-Fantasy
 
 const FANTASY_END_WAVE_BEFORE_REWARDS: String = "before_wave_rewards"
 const FANTASY_END_WAVE_BEFORE_END_RUN_SCENE: String = "before_end_run_scene"
+const FANTASY_MAX_FIELD_SOULS: int = 10
 
 var FaTimers: Array = []
 var summoned_twins: Array = []
 var cursed_enemies: Array = []
+var _fantasy_field_soul_count: int = 0
 var _fantasy_wave_kills: int = 0
 var _fantasy_time_distortion = null
 var _fantasy_tree_loot: bool = false
@@ -85,7 +87,7 @@ func spawn_loot(unit: Unit, entity_type: int, args: Entity.DieArgs) -> void:
 
     var soul: ConsumableData = ProgressData.ncl_get_content("YokoAndCave-Fantasy").roll_soul_drop()
     if soul != null:
-        spawn_consumable(soul, unit.global_position, unit.global_position)
+        fa_spawn_soul_consumable(soul, unit.global_position, unit.global_position)
 
 func on_gold_picked_up(gold: Node, player_index: int) -> void:
     .on_gold_picked_up(gold, player_index)
@@ -99,6 +101,49 @@ func clean_up_room() -> void:
     _fantasy_clear_living_cursed_enemy()
 
 # ══════════════════════════════════════════ Custom ══════════════════════════════════════════ #
+func fa_field_souls_at_limit() -> bool:
+    return _fantasy_field_soul_count >= FANTASY_MAX_FIELD_SOULS
+
+func fa_register_field_soul(soul: Consumable) -> void:
+    var _error = soul.connect("tree_exiting", self, "_fantasy_on_field_soul_exiting", [], CONNECT_ONESHOT)
+    _fantasy_field_soul_count += 1
+
+func _fantasy_on_field_soul_exiting() -> void:
+    _fantasy_field_soul_count -= 1
+
+func fa_find_overflow_soul_target(pos: Vector2, consumable_data: ConsumableData) -> Player:
+    var best_player: Player = null
+    var best_dist_sq: float = INF
+    for player in _players:
+        if player.dead or !RunData.can_pick_up_consumable(consumable_data, player.player_index): continue
+        var dist_sq: float = pos.distance_squared_to(player.global_position)
+        if dist_sq < best_dist_sq:
+            best_dist_sq = dist_sq
+            best_player = player
+    return best_player
+
+func fa_spawn_soul_consumable(consumable_data: ConsumableData, pos: Vector2, push_back_destination: Vector2) -> void:
+    if _cleaning_up: return
+
+    var consumable: Consumable = get_node_from_pool(_consumable_pool_id, _consumables_container)
+    if consumable == null:
+        consumable = consumable_scene.instance()
+        _consumables_container.call_deferred("add_child", consumable)
+        var _error = consumable.connect("picked_up", self, "on_consumable_picked_up")
+        yield(consumable, "ready")
+
+    if _cleaning_up:
+        consumable.reset()
+        add_node_to_pool(consumable, _consumable_pool_id)
+        return
+
+    consumable.already_picked_up = false
+    consumable.consumable_data = consumable_data
+    consumable.set_texture(consumable_data.icon)
+
+    consumable.drop(pos, 0, push_back_destination)
+    _consumables.push_back(consumable)
+
 func spawn_gold(value: float, pos: Vector2, spread: int) -> void:
     var tree_batch: bool = _fantasy_tree_loot
     if tree_batch: _fantasy_tree_loot = false

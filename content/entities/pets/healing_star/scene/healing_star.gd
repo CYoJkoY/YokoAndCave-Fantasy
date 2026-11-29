@@ -307,7 +307,7 @@ func _get_consumable_type(target) -> String:
         return ""
     var consumable_hash: int = target.consumable_data.my_id_hash
     if consumable_hash == Utils.consumable_fantasy_soul_hash:
-        return "soul"
+        return "" if target.fa_is_overflow_soul() else "soul"
     elif consumable_hash == Keys.consumable_item_box_hash \
         or consumable_hash == Keys.consumable_legendary_item_box_hash \
         or target.consumable_data.to_be_processed_at_end_of_wave:

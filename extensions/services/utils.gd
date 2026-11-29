@@ -199,6 +199,10 @@ func fa_get_clock_tower_enemy_speed_percent(player_index: int) -> int:
 # Consumables
 var consumable_fantasy_soul_hash: int = Keys.generate_hash("consumable_fantasy_soul")
 
+const FANTASY_MAX_SOUL_STACKS: int = 5
+const FANTASY_BASE_SOUL_BONUS: int = 6
+const FANTASY_BASE_SOUL_DURATION: float = 3.0
+
 # Enemies
 var fantasy_great_demon_lord_hash: int = Keys.generate_hash("fantasy_great_demon_lord")
 var fantasy_tree_spirit_hash: int = Keys.generate_hash("fantasy_tree_spirit")
@@ -297,24 +301,19 @@ func fa_get_synthesis_pity_bonus_chance(pity_id: String, pity_chance_step: float
     return fail_count * pity_chance_step
 
 # ══════════════════════════════════════════ Soul ══════════════════════════════════════════ #
+func fa_get_soul_bonus(player_index: int) -> int:
+    return FANTASY_BASE_SOUL_BONUS + RunData.get_player_effect(fantasy_soul_bonus_hash, player_index)
+
+func fa_get_soul_duration(player_index: int) -> float:
+    return FANTASY_BASE_SOUL_DURATION + RunData.get_player_effect(fantasy_soul_duration_hash, player_index)
+
 func fa_spawn_soul(num: int, pos: Vector2, spread: int) -> void:
     var main: Main = get_scene_node()
     var consumable_to_spawn: ConsumableData = ProgressData.ncl_get_content("YokoAndCave-Fantasy").soul_data
     for _i in range(num):
-        var consumable: Consumable = main.get_node_from_pool(main._consumable_pool_id, main._consumables_container)
-        if consumable == null:
-            consumable = main.consumable_scene.instance()
-            main._consumables_container.call_deferred("add_child", consumable)
-            var _error = consumable.connect("picked_up", main, "on_consumable_picked_up")
-            yield(consumable, "ready")
-
-        consumable.already_picked_up = false
-        consumable.consumable_data = consumable_to_spawn
-        consumable.set_texture(consumable_to_spawn.icon)
         var dist = rand_range(50, 100 + spread)
         var push_back_destination = ZoneService.get_rand_pos_in_area(pos, dist, 0)
-        consumable.drop(pos, 0, push_back_destination)
-        main._consumables.push_back(consumable)
+        main.fa_spawn_soul_consumable(consumable_to_spawn, pos, push_back_destination)
 
 # ══════════════════════════════════════════ Blessing Ritual ══════════════════════════════════════════ #
 func fa_is_item_blessed(item_data: ItemParentData) -> bool:

@@ -1,0 +1,47 @@
+[gd_scene load_steps=6 format=2]
+
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/consumables/soul/soul_stack_halo.gd" type="Script" id=1]
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/consumables/soul/soul_ring_pip.gdshader" type="Shader" id=2]
+[ext_resource path="res://resources/fonts/raw/Anybody-Medium.ttf" type="DynamicFontData" id=3]
+
+[sub_resource type="ShaderMaterial" id=1]
+resource_local_to_scene = true
+shader = ExtResource( 2 )
+shader_param/progress = 1.0
+shader_param/is_draining = 1.0
+shader_param/is_max = 0.0
+shader_param/pop_amount = 0.0
+shader_param/has_number = 0.0
+
+[sub_resource type="DynamicFont" id=2]
+size = 15
+outline_size = 2
+outline_color = Color( 0.04, 0.07, 0.16, 0.96 )
+use_filter = true
+font_data = ExtResource( 3 )
+
+[node name="SoulStackHalo" type="Node2D"]
+z_index = 5
+script = ExtResource( 1 )
+
+[node name="RingRoot" type="Node2D" parent="."]
+
+[node name="RingQuad" type="ColorRect" parent="RingRoot"]
+material = SubResource( 1 )
+margin_left = -19.0
+margin_top = -19.0
+margin_right = 19.0
+margin_bottom = 19.0
+mouse_filter = 2
+
+[node name="CountLabel" type="Label" parent="RingRoot"]
+visible = false
+margin_left = -18.0
+margin_top = -11.0
+margin_right = 18.0
+margin_bottom = 11.0
+mouse_filter = 2
+custom_colors/font_color = Color( 0.9, 0.98, 1, 1 )
+custom_fonts/font = SubResource( 2 )
+align = 1
+valign = 1
