@@ -22,6 +22,8 @@ static func _fantasy_on_shop_ready(shop: BaseShop) -> void:
 
     for player_index in RunData.get_player_count():
         _fantasy_attach_bless_button(shop, get_gear_container_func, update_stats_func, shop._popup_manager, player_index)
+
+    for player_index in RunData.get_player_count():
         _fantasy_attach_job_button(shop, get_gear_container_func, player_index)
 
 static func _fantasy_attach_job_button(
