@@ -3,6 +3,7 @@ extends Reference
 const BLESS_BUTTON_SCENE = preload("res://mods-unpacked/YokoAndCave-Fantasy/extensions/ui/bless/bless_button.tscn")
 const BLESS_BORDER_SCENE = preload("res://mods-unpacked/YokoAndCave-Fantasy/extensions/ui/bless/bless_border.tscn")
 const GOLDFISH_SOUND = preload("res://ui/sounds/goldfish.wav")
+const BUTTON_SHOW_JOB = preload("res://mods-unpacked/YokoAndCave-Fantasy/extensions/jobs/button_show_job_scene.tscn")
 const FANTASY_UNIQUE = preload("res://mods-unpacked/YokoAndCave-Fantasy/extensions/services/unique_weapon_service.gd")
 
 # ══════════════════════════════════════════ Shop Entry ══════════════════════════════════════════ #
@@ -21,6 +22,46 @@ static func _fantasy_on_shop_ready(shop: BaseShop) -> void:
 
     for player_index in RunData.get_player_count():
         _fantasy_attach_bless_button(shop, get_gear_container_func, update_stats_func, shop._popup_manager, player_index)
+        _fantasy_attach_job_button(shop, get_gear_container_func, player_index)
+
+static func _fantasy_attach_job_button(
+    shop: BaseShop,
+    get_gear_container: FuncRef,
+    player_index: int
+) -> void:
+    var job_button: MyMenuButton = BUTTON_SHOW_JOB.instance()
+    job_button.menu_player_index = player_index
+    var gear_container: PlayerGearContainer = get_gear_container.call_func(player_index)
+    job_button.attach_to_inventory(gear_container.items_container, shop.get_node("Content"), shop)
+
+# ══════════════════════════════════════════ BaseShop Hooks ══════════════════════════════════════════ #
+static func _fantasy_on_shop_filled(shop: BaseShop, player_index: int, just_entered_shop: bool) -> void:
+    var get_gear_container_func: FuncRef = funcref(shop, "_get_gear_container")
+    _fantasy_guaranteed_set_weapons_in_shop(shop._shop_items, player_index)
+    _fantasy_curse_all_on_reroll(shop._shop_items, get_gear_container_func, player_index, just_entered_shop)
+
+static func _fantasy_on_shop_reroll_price_set(shop: BaseShop, player_index: int) -> void:
+    _fantasy_rebuild_reroll_effect_icons(funcref(shop, "_get_reroll_button"), player_index)
+
+static func _fantasy_should_gain_item_on_reroll(shop: BaseShop, player_index: int) -> bool:
+    if RunData.get_player_locked_shop_items(player_index).size() >= ItemService.NB_SHOP_ITEMS:
+        return false
+    return RunData.get_player_gold(player_index) >= shop._reroll_price[player_index]
+
+static func _fantasy_try_show_item_popup(
+    shop: BaseShop,
+    element: InventoryElement,
+    player_index: int,
+    popup_focused: bool
+) -> bool:
+    if popup_focused:
+        return false
+    if not (element.item is ItemData):
+        return false
+    if shop._focused_shop_item[player_index] != null:
+        shop._focused_shop_item[player_index]._can_be_selected(false)
+    _fantasy_show_item_popup(shop, element, player_index)
+    return true
 
 # ══════════════════════════════════════════ Synthesis ══════════════════════════════════════════ #
 static func _fantasy_shop_enter_synthesis(update_stats: FuncRef, get_gear_container: FuncRef) -> void:
