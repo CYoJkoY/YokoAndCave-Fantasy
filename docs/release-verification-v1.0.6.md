@@ -37,7 +37,7 @@ SUMMARY case=0 missing=0
 exit=0
 ```
 
-CI 侧同一判定：run `46926006893` 的 `Validate import source paths` 步骤为 success。
+CI 侧同一判定：任意一次 `v1.0.6` 的 tag push 运行中，`Validate import source paths` 步骤均为 success（见下文 (d)）。
 
 ## (b) Godot 3.7-dev1 headless 资源导入 + 脚本解析
 
@@ -85,7 +85,7 @@ Parse Error: The function signature doesn't match the parent. Parent signature i
 Parse Error: Script isn't fully loaded (cyclic preload?): res://ui/menus/shop/shop.gd
 ```
 
-A/B 实测：仅移除该模组即全部归零，放回即复现；在 `fc164ce3` 与 `f6cc8c14` 上表现完全一致，说明与本仓库改动无关。
+A/B 实测：仅移除该模组即全部归零，放回即复现；在改动前的 `fc164ce3` 与本次修复后的任一提交上表现完全一致，说明与本仓库改动无关。
 
 ## (c) 残留引用与覆写存在性
 
@@ -104,19 +104,34 @@ Select-String -Path mod_main.gd -Pattern 'base_shop' | Measure-Object          #
 
 ## (d) 合并与发布
 
-```
-gh run view 46926006893  -> status=completed conclusion=success
-  Validate tag            -> success
-  Validate manifest       -> success
-  Validate import source paths -> success
-  Import resources with Godot  -> success
-  Build ModLoader package      -> success
-  Verify release package       -> success
-  Create GitHub Release        -> success
+这几项会随每次 `v1.0.6` 重发而变化，因此不写死运行号与提交号，给出可复跑的判定：
 
-gh release list -> Fantasy-1.0.6.zip   Latest   v1.0.6
-assets          -> Fantasy-1.0.6.zip (77455415 bytes) + Fantasy-1.0.6.zip.sha256
-tag v1.0.6      -> f6cc8c14（与 Yoko 分支 HEAD 一致）
+```powershell
+# 1) 标签与分支 HEAD 一致
+git rev-list -n 1 v1.0.6          # 应等于：
+git rev-parse Yoko
+
+# 2) 该 tag push 触发的发布运行为 success
+gh run list --repo CYoJkoY/YokoAndCave-Fantasy --workflow release.yml --event push --limit 1 \
+  --json databaseId,headBranch,conclusion --jq '.[] | "\(.databaseId) \(.headBranch) \(.conclusion)"'
+
+# 3) 运行内关键步骤
+gh run view <id> --repo CYoJkoY/YokoAndCave-Fantasy --json jobs \
+  --jq '.jobs[].steps[] | .name + " -> " + .conclusion'
+
+# 4) 发布产物
+gh release list --repo CYoJkoY/YokoAndCave-Fantasy --limit 1
+gh release view v1.0.6 --repo CYoJkoY/YokoAndCave-Fantasy --json assets --jq '.assets[].name'
 ```
+
+预期结果：
+
+- 标签 `v1.0.6` 与 `Yoko` 分支 HEAD 指向同一提交。
+- 该 tag push 的 Build Mod Release 运行 `conclusion = success`，全部步骤 success，其中包含：
+  `Validate tag`、`Validate manifest`、`Validate import source paths`、`Import resources with Godot`、
+  `Build ModLoader package`、`Verify release package`、`Create GitHub Release`。
+- `gh release list` 首行为 `Fantasy-1.0.6.zip  Latest  v1.0.6`，资产为 `Fantasy-1.0.6.zip` 与 `Fantasy-1.0.6.zip.sha256`。
+
+> 说明：每次重指 `v1.0.6` 并重发时，上述产物会重新生成，故本文只固定判定方法与预期结论，不固定一次性运行号。
 
 四类证据之外的审计结论见 `docs/shop-extension-audit.md`。
