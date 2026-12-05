@@ -1,4 +1,5 @@
 [gd_resource type="Resource" load_steps=9 format=2]
+
 [ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/items/gradient_item_data.gd" type="Script" id=1]
 [ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/items/mochizuki_candy/mochizuki_candy_icon.webp" type="Texture" id=2]
 [ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/items/mochizuki_candy/mochizuki_candy_effect_0.tres" type="Resource" id=3]
@@ -6,8 +7,9 @@
 [ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/items/mochizuki_candy/mochizuki_candy_effect_2.tres" type="Resource" id=5]
 [ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/items/mochizuki_candy/mochizuki_candy_effect_3.tres" type="Resource" id=6]
 [ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/items/mochizuki_candy/mochizuki_candy_effect_4.tres" type="Resource" id=7]
+
 [sub_resource type="Gradient" id=1]
-colors = PoolColorArray( 1.000000, 0.525490, 0.811765, 1, 0.439216, 0.909804, 0.949020, 1 )
+colors = PoolColorArray( 1, 0.52549, 0.811765, 1, 0.439216, 0.909804, 0.94902, 1 )
 
 [resource]
 script = ExtResource( 1 )
@@ -24,7 +26,11 @@ is_lockable = true
 unlock_codex_descr_after_get_it = 1
 is_cursed = false
 curse_factor = 0.0
+is_meca = false
+is_mutant = false
+required_dlc_stat = ""
 max_nb = 10
 item_appearances = [  ]
 tags = [ "stat_percent_damage", "stat_attack_speed", "stat_harvesting" ]
+minimum_difficulty = 0
 name_gradient = SubResource( 1 )

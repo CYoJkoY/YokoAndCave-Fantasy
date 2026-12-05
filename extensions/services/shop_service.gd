@@ -236,7 +236,7 @@ static func _fantasy_build_synthesis_result(result_id: int, player_index: int, i
             assert(dlc_data != null)
         power += dlc_data.get_meca_power(weapon)
         parts += ItemService.get_meca_parts(weapon)
-        rank = max(rank, weapon.meca_rank)
+        rank = max(rank, weapon.meca_rank) as int
         modular_effects.append_array(ItemService._get_modular_effects(weapon))
     if dlc_data == null:
         return ItemService.apply_item_effect_modifications(weapon_data, player_index)

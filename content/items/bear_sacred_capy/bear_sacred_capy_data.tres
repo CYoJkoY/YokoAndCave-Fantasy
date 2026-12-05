@@ -1,4 +1,5 @@
 [gd_resource type="Resource" load_steps=5 format=2]
+
 [ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/items/gradient_item_data.gd" type="Script" id=1]
 [ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/items/bear_sacred_capy/bear_sacred_capy_icon.webp" type="Texture" id=2]
 [ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/items/bear_sacred_capy/bear_sacred_capy_effect_0.tres" type="Resource" id=3]
@@ -16,9 +17,16 @@ name = "ITEM_FANTASY_BEAR_SACRED_CAPY"
 tier = 2
 value = 85
 effects = [ ExtResource( 3 ) ]
+tracking_text = ""
 is_lockable = true
 unlock_codex_descr_after_get_it = 1
+is_cursed = false
+curse_factor = 0.0
+is_meca = false
+is_mutant = false
+required_dlc_stat = ""
 max_nb = 1
 item_appearances = [  ]
 tags = [ "stat_fantasy_holy", "stat_hp_regeneration", "structure" ]
+minimum_difficulty = 0
 name_gradient = SubResource( 1 )

@@ -1,7 +1,9 @@
 [gd_resource type="Resource" load_steps=5 format=2]
+
 [ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/items/gradient_item_data.gd" type="Script" id=1]
 [ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/items/lyd_wig_spent/lyd_wig_spent_icon.webp" type="Texture" id=2]
 [ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/items/lyd_wig_spent/lyd_wig_spent_effect_0.tres" type="Resource" id=3]
+
 [sub_resource type="Gradient" id=1]
 colors = PoolColorArray( 0.654902, 0.639216, 0.709804, 1, 0.776471, 0.564706, 0.913725, 1 )
 
@@ -20,7 +22,11 @@ is_lockable = true
 unlock_codex_descr_after_get_it = 1
 is_cursed = false
 curse_factor = 0.0
+is_meca = false
+is_mutant = false
+required_dlc_stat = ""
 max_nb = 1
 item_appearances = [  ]
 tags = [  ]
+minimum_difficulty = 0
 name_gradient = SubResource( 1 )

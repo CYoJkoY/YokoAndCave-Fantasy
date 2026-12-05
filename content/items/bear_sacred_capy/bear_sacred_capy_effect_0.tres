@@ -4,34 +4,93 @@
 [ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/items/bear_sacred_capy/structure/capy_statue.tscn" type="PackedScene" id=2]
 [ext_resource path="res://weapons/weapon_stats/ranged_weapon_stats.gd" type="Script" id=3]
 
-[sub_resource type="Resource" id=1]
-script = ExtResource( 3 )
-damage = 100
-crit_chance = 0.0
-crit_damage = 2.0
-max_range = 520
-knockback = 12
-scaling_stats = [ [ "stat_fantasy_holy", 5.0 ] ]
-shooting_sounds = [  ]
-
 [sub_resource type="Resource" id=2]
 script = ExtResource( 3 )
-damage = 6
 cooldown = 300
+damage = 6
+accuracy = 1.0
+crit_chance = 0.03
+crit_damage = 1.5
+min_range = 0
 max_range = 340
+knockback = 0
+knockback_piercing = 0.0
+can_have_positive_knockback = true
+can_have_negative_knockback = false
+effect_scale = 1.0
 scaling_stats = [ [ "stat_fantasy_holy", 0.3 ] ]
+lifesteal = 0.0
 shooting_sounds = [  ]
+sound_db_mod = -5
+is_healing = false
+recoil = 25
+recoil_duration = 0.1
+additional_cooldown_every_x_shots = -1
+additional_cooldown_multiplier = -1.0
+speed_percent_modifier = 0
+can_shoot_without_target = false
+nb_projectiles = 1
+projectile_spread = 0.0
+piercing = 0
+piercing_dmg_reduction = 0.5
+bounce = 0
+bounce_dmg_reduction = 0.5
+can_bounce = true
+projectile_speed = 3000
+increase_projectile_speed_with_range = false
+
+[sub_resource type="Resource" id=1]
+script = ExtResource( 3 )
+cooldown = 60
+damage = 100
+accuracy = 1.0
+crit_chance = 0.0
+crit_damage = 2.0
+min_range = 0
+max_range = 520
+knockback = 12
+knockback_piercing = 0.0
+can_have_positive_knockback = true
+can_have_negative_knockback = false
+effect_scale = 1.0
+scaling_stats = [ [ "stat_fantasy_holy", 5.0 ] ]
+lifesteal = 0.0
+shooting_sounds = [  ]
+sound_db_mod = -5
+is_healing = false
+recoil = 25
+recoil_duration = 0.1
+additional_cooldown_every_x_shots = -1
+additional_cooldown_multiplier = -1.0
+speed_percent_modifier = 0
+can_shoot_without_target = false
+nb_projectiles = 1
+projectile_spread = 0.0
+piercing = 0
+piercing_dmg_reduction = 0.5
+bounce = 0
+bounce_dmg_reduction = 0.5
+can_bounce = true
+projectile_speed = 3000
+increase_projectile_speed_with_range = false
 
 [resource]
 script = ExtResource( 1 )
+key = ""
 text_key = "EFFECT_FANTASY_CAPY_LANDING"
 value = 1
+custom_key = ""
+storage_method = 0
 effect_sign = 0
 custom_args = [  ]
+spawn_cooldown = -1
 scene = ExtResource( 2 )
 stats = SubResource( 1 )
 effects = [  ]
-can_be_grouped = false
+spawn_in_center = -1
 spawn_around_player = 115
+can_be_grouped = false
+is_pet = false
+tracking_key = ""
 healing_stats = SubResource( 2 )
 blessing_amount = 1
