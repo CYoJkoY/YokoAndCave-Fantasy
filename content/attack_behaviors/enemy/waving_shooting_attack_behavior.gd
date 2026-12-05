@@ -1,5 +1,7 @@
 extends ShootingAttackBehavior
 
+const FANTASY_SHOOTING_CONTEXT = preload("res://mods-unpacked/YokoAndCave-Fantasy/extensions/services/shooting_context_service.gd")
+
 export(PackedScene) var prediction_line_scene = preload("res://mods-unpacked/YokoAndCave-Fantasy/content/specials/enemy/prediction_line/prediction_line.tscn")
 var prediction_line_pool_id: int = Keys.empty_hash
 export(float) var prediction_line_time = 3.0
@@ -41,7 +43,7 @@ func physics_process(delta: float) -> void:
 
 func shoot() -> void:
     _shoot_token += 1
-    if !fa_has_live_shooting_context(main): return
+    if !FANTASY_SHOOTING_CONTEXT.has_live_context(self, main): return
 
     var target_pos = _parent.current_target.global_position
     var base_randomization = rand_range(-base_direction_randomization, base_direction_randomization)
@@ -69,7 +71,7 @@ func _fantasy_distribute_shots(target_pos: Vector2, base_randomization: float, b
     var bullets_this_frame = 0
 
     for i in range(number_projectiles):
-        if token != _shoot_token or !fa_has_live_shooting_context(main): return
+        if token != _shoot_token or !FANTASY_SHOOTING_CONTEXT.has_live_context(self, main): return
 
         var pos: Vector2 = get_projectile_spawn_pos(target_pos, i, base_pos)
         var base_rot = (target_pos - _parent.global_position).angle() + base_randomization
@@ -115,7 +117,7 @@ func _fantasy_distribute_shots(target_pos: Vector2, base_randomization: float, b
             yield(tree.create_timer(0.0, false), "timeout")
         bullets_this_frame = 0
 
-    if token == _shoot_token and fa_has_live_shooting_context(main): _shots_taken += 1
+    if token == _shoot_token and FANTASY_SHOOTING_CONTEXT.has_live_context(self, main): _shots_taken += 1
 
 func _fantasy_spawn_prediction_line(pos: Vector2, velocity: Vector2) -> void:
     var prediction_line: Node = main.get_node_from_pool(prediction_line_pool_id, main._effects)
