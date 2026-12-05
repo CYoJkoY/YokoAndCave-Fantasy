@@ -1,5 +1,7 @@
 extends ShootingAttackBehavior
 
+const FANTASY_SHOOTING_CONTEXT = preload("res://mods-unpacked/YokoAndCave-Fantasy/extensions/services/shooting_context_service.gd")
+
 export(int) var bullets_per_frame = 2
 
 var _shoot_token: int = 0
@@ -11,7 +13,7 @@ func reset() -> void:
 
 func shoot() -> void:
     _shoot_token += 1
-    if !fa_has_live_shooting_context(Utils.get_scene_node()): return
+    if !FANTASY_SHOOTING_CONTEXT.has_live_context(self, Utils.get_scene_node()): return
 
     var target_pos = _parent.current_target.global_position
     var base_randomization = rand_range(-base_direction_randomization, base_direction_randomization)
@@ -35,12 +37,12 @@ func shoot() -> void:
     _fantasy_distribute_shots(target_pos, base_randomization, base_pos, rand_rot, _shoot_token)
 
 func spawn_projectile(rot: float, pos: Vector2, spd: int) -> Node:
-    if !fa_has_live_shooting_context(Utils.get_scene_node()): return null
+    if !FANTASY_SHOOTING_CONTEXT.has_live_context(self, Utils.get_scene_node()): return null
 
     return .spawn_projectile(rot, pos, spd)
 
 func _can_continue_shooting(token: int) -> bool:
-    return token == _shoot_token and fa_has_live_shooting_context(Utils.get_scene_node())
+    return token == _shoot_token and FANTASY_SHOOTING_CONTEXT.has_live_context(self, Utils.get_scene_node())
 
 func _fantasy_distribute_shots(target_pos: Vector2, base_randomization: float, base_pos: float, rand_rot: float, token: int) -> void:
     var speed: int = projectile_speed

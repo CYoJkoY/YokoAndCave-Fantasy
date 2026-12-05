@@ -1,5 +1,7 @@
 extends ShootingAttackBehavior
 
+const FANTASY_SHOOTING_CONTEXT = preload("res://mods-unpacked/YokoAndCave-Fantasy/extensions/services/shooting_context_service.gd")
+
 export(int) var projectiles_per_time = 6
 export(float, 0.0, 6.28, 0.01) var angle_min = 0.0
 export(float, 0.0, 6.28, 0.01) var angle_range = 0.42
@@ -61,7 +63,7 @@ func fa_update_active_projectiles(delta: float) -> void:
         p.velocity.y = p.velocity.y / (1.0 + air_resistance * delta)
 
 func shoot() -> void:
-    if !fa_has_live_shooting_context(main): return
+    if !FANTASY_SHOOTING_CONTEXT.has_live_context(self, main): return
 
     var speed: float = 0
 
@@ -81,7 +83,7 @@ func shoot() -> void:
     _shots_taken += 1
 
 func spawn_projectile(rot: float, pos: Vector2, spd: int) -> Node:
-    if !fa_has_live_shooting_context(main): return null
+    if !FANTASY_SHOOTING_CONTEXT.has_live_context(self, main): return null
 
     var projectile: EnemyProjectile = main.get_node_from_pool(projectile_pool_id, main._enemy_projectiles)
     if !is_instance_valid(projectile):
