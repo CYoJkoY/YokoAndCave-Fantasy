@@ -31,7 +31,6 @@
 
 [resource]
 script = ExtResource( 1 )
-required_item_set = "YokoAndCave-Fantasy"
 my_id = "character_fantasy_cardinal"
 unlocked_by_default = true
 can_be_looted = true
@@ -45,12 +44,19 @@ is_lockable = true
 unlock_codex_descr_after_get_it = 1
 is_cursed = false
 curse_factor = 0.0
+is_meca = false
+is_mutant = false
+required_dlc_stat = "stat_curse"
 max_nb = -1
 item_appearances = [ ExtResource( 17 ) ]
 tags = [  ]
+minimum_difficulty = 0
 wanted_tags = [ "stat_percent_damage", "stat_curse", "stat_range" ]
 banned_item_groups = [ "melee_damage" ]
 banned_items = [  ]
 banned_upgrades = [  ]
+banned_meca_stats = [  ]
+banned_consumables = [  ]
 starting_weapons = [ ExtResource( 20 ), ExtResource( 21 ), ExtResource( 22 ), ExtResource( 23 ), ExtResource( 24 ), ExtResource( 25 ), ExtResource( 26 ), ExtResource( 27 ), ExtResource( 28 ), ExtResource( 29 ), ExtResource( 30 ), ExtResource( 31 ), ExtResource( 32 ), ExtResource( 33 ), ExtResource( 34 ), ExtResource( 35 ), ExtResource( 36 ), ExtResource( 37 ), ExtResource( 38 ) ]
 starting_items = [  ]
+required_item_set = "YokoAndCave-Fantasy"

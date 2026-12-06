@@ -22,7 +22,6 @@
 
 [resource]
 script = ExtResource( 1 )
-required_item_set = "YokoAndCave-Fantasy"
 my_id = "character_fantasy_paladin"
 unlocked_by_default = true
 can_be_looted = true
@@ -36,11 +35,19 @@ is_lockable = true
 unlock_codex_descr_after_get_it = 1
 is_cursed = false
 curse_factor = 0.0
+is_meca = false
+is_mutant = false
+required_dlc_stat = "stat_curse"
 max_nb = -1
 item_appearances = [ ExtResource( 3 ) ]
 tags = [  ]
+minimum_difficulty = 0
 wanted_tags = [ "stat_armor", "stat_fantasy_holy" ]
 banned_item_groups = [  ]
 banned_items = [  ]
+banned_upgrades = [  ]
+banned_meca_stats = [  ]
+banned_consumables = [  ]
 starting_weapons = [ ExtResource( 20 ), ExtResource( 21 ), ExtResource( 22 ), ExtResource( 23 ), ExtResource( 24 ), ExtResource( 25 ), ExtResource( 26 ), ExtResource( 27 ), ExtResource( 28 ), ExtResource( 29 ) ]
 starting_items = [  ]
+required_item_set = "YokoAndCave-Fantasy"
