@@ -3,6 +3,7 @@ extends "res://entities/units/player/player.gd"
 const FANTASY_SOUL_CRYSTAL_SHOT = preload("res://mods-unpacked/YokoAndCave-Fantasy/content/items/inmo_soul_crystal/soul_crystal_shot.gd")
 const FANTASY_WIG_BURST = preload("res://mods-unpacked/YokoAndCave-Fantasy/content/items/lyd_wig/wig_burst.gd")
 const FANTASY_AKISHIGURE_SPATULA = preload("res://mods-unpacked/YokoAndCave-Fantasy/content/items/akishigure_spatula/akishigure_spatula_effect.gd")
+const FANTASY_SOUL_INDICATOR = preload("res://mods-unpacked/YokoAndCave-Fantasy/extensions/ui/soul_indicator/soul_indicator.gd")
 const FANTASY_WIG_PUSH_RADIUS: float = 220.0
 const FANTASY_WIG_PUSH_FORCE: float = 35.0
 
@@ -14,6 +15,7 @@ var _fantasy_clock_tower_hat_in_area: bool = false
 var _fantasy_is_clock_tower_guardian_character: bool = false
 var _fantasy_active_soul_effects: Array = []
 var _fantasy_soul_effect_id: int = 0
+var _fantasy_soul_indicator: Node2D = null
 var _fantasy_wave_stats: Array = []
 var _fantasy_wig_burst: Node2D = null
 
@@ -31,6 +33,7 @@ func _ready() -> void:
 
 func _physics_process(_delta: float) -> void:
     _fantasy_update_clock_tower_hat_color()
+    _fantasy_update_soul_indicator()
 
 func get_damage_value(dmg_value: int, _from_player_index: int, armor_applied := true, dodgeable := true, _is_crit := false, _hitbox: Hitbox = null, _is_burning := false) -> Unit.GetDamageValueResult:
     var result: Unit.GetDamageValueResult =.get_damage_value(dmg_value, _from_player_index, armor_applied, dodgeable, _is_crit, _hitbox, _is_burning)
@@ -100,6 +103,19 @@ func on_room_cleanup() -> void:
     .on_room_cleanup()
 
 # ══════════════════════════════════════════ Custom ══════════════════════════════════════════ #
+func _fantasy_update_soul_indicator() -> void:
+    if not is_instance_valid(_fantasy_soul_indicator): return
+    if _fantasy_active_soul_effects.empty():
+        _fantasy_soul_indicator.hide()
+        return
+
+    var next_effect: Dictionary = _fantasy_active_soul_effects[0]
+    for soul_effect in _fantasy_active_soul_effects:
+        if soul_effect.timer.time_left < next_effect.timer.time_left:
+            next_effect = soul_effect
+    var remaining: float = next_effect.timer.time_left / next_effect.duration
+    _fantasy_soul_indicator.fa_update(_fantasy_active_soul_effects.size(), remaining)
+
 func _fantasy_try_wig(result: Unit.GetDamageValueResult) -> void:
     if result.value <= 0 or dead or cleaning_up: return
     var lethal: bool = result.value >= current_stats.health
@@ -403,15 +419,21 @@ func fa_on_soul_effect(damage_to_add: int, speed_to_add: int) -> void:
     if _fantasy_active_soul_effects.size() >= 10:
         _fantasy_remove_soul_effect(_fantasy_active_soul_effects[0])
     _fantasy_soul_effect_id += 1
+    var soul_duration: float = max(0.001, 2.5 + RunData.get_player_effect(Utils.fantasy_soul_duration_hash, player_index))
+    var timer: SceneTreeTimer = get_tree().create_timer(soul_duration, false)
     var soul_effect: Dictionary = {
         "id": _fantasy_soul_effect_id,
         "damage": damage_to_add,
         "speed": speed_to_add,
+        "timer": timer,
+        "duration": soul_duration,
     }
     _fantasy_active_soul_effects.append(soul_effect)
-    var soul_duration: float = 2.5 + RunData.get_player_effect(Utils.fantasy_soul_duration_hash, player_index)
-    var timer: SceneTreeTimer = get_tree().create_timer(soul_duration, false)
     var _e: int = timer.connect("timeout", self , "fa_on_soul_effect_timer_timeout", [soul_effect])
+    if not is_instance_valid(_fantasy_soul_indicator):
+        _fantasy_soul_indicator = FANTASY_SOUL_INDICATOR.new()
+        add_child(_fantasy_soul_indicator)
+    _fantasy_update_soul_indicator()
     # SoulEffect has already added this pickup; enforce the stack cap before firing.
     _fantasy_fire_soul_crystal()
 
@@ -423,9 +445,13 @@ func fa_on_soul_effect_timer_timeout(soul_effect: Dictionary) -> void:
 func _fantasy_remove_soul_effect(soul_effect: Dictionary) -> void:
     var damage_to_remove: int = soul_effect.damage
     var speed_to_remove: int = soul_effect.speed
+    var timer: SceneTreeTimer = soul_effect.timer
+    if timer.is_connected("timeout", self, "fa_on_soul_effect_timer_timeout"):
+        timer.disconnect("timeout", self, "fa_on_soul_effect_timer_timeout")
     _fantasy_active_soul_effects.erase(soul_effect)
     TempStats.remove_stat(Keys.stat_percent_damage_hash, damage_to_remove, player_index)
     TempStats.remove_stat(Keys.stat_attack_speed_hash, speed_to_remove, player_index)
+    _fantasy_update_soul_indicator()
 
 func _fantasy_clear_soul_effects() -> void:
     for soul_effect in _fantasy_active_soul_effects.duplicate():
