@@ -20,21 +20,19 @@ const CLOCK_TOWER_PRISM_OFFSETS = [
 ]
 var _fantasy_clock_tower_prism_counts: Dictionary = {}
 
-# ══════════════════════════════════════════ Extension ══════════════════════════════════════════ #
+# ══════════════════════════════════════════ Extensions ══════════════════════════════════════════ #
 func _ready() -> void:
     var _err: int = connect("enemy_respawned", self , "fa_add_plant_enemy_on_enemy_respawned")
+
+func _on_boss_died(boss: Node2D, _args: Entity.DieArgs) -> void:
+    ._on_boss_died(boss, _args)
+    _fantasy_xp_gain_on_elite_kill(_args)
 
 func _on_enemy_died(enemy: Node2D, _args: Entity.DieArgs) -> void:
     ._on_enemy_died(enemy, _args)
     if !_cleaning_up:
         _fantasy_gain_stat_every_killed_enemies()
         if plant_enemies.has(enemy): plant_enemies.erase(enemy)
-        if enemy is Boss and enemy.is_elite and !_args.cleaning_up:
-            var killer: int = _args.killed_by_player_index
-            if killer >= 0 and killer < RunData.get_player_count():
-                var bonus: int = RunData.get_player_effect(Utils.fantasy_xp_gain_on_elite_kill_hash, killer)
-                if bonus != 0:
-                    RunData.add_stat(Keys.xp_gain_hash, bonus, killer)
         _fantasy_target_enemy_killed(enemy, _args)
         if enemy._outline_colors.has(Utils.CURSE_COLOR): _fantasy_cursed_kill_healing(_args)
 
@@ -63,6 +61,16 @@ func _on_StructureTimer_timeout() -> void:
             _spawn_entity_from_request(request, request.position)
 
 # ══════════════════════════════════════════ Custom ══════════════════════════════════════════ #
+func _fantasy_xp_gain_on_elite_kill(args: Entity.DieArgs) -> void:
+    if _cleaning_up or args.cleaning_up or !args.enemy_killed_by_player: return
+
+    var player_index: int = args.killed_by_player_index
+    if player_index < 0 or player_index >= RunData.get_player_count(): return
+
+    var bonus: int = RunData.get_player_effect(Utils.fantasy_xp_gain_on_elite_kill_hash, player_index)
+    if bonus != 0:
+        RunData.add_stat(Keys.xp_gain_hash, bonus, player_index)
+
 func _fantasy_get_clock_tower_structure_pos(request: SpawnRequest) -> Vector2:
     var player_index: int = request.player_index
     var clock_tower_areas: Array = RunData.get_player_effect(Utils.fantasy_clock_tower_area_hash, player_index)
@@ -135,7 +143,7 @@ func _fantasy_target_enemy_killed(enemy: Enemy, args: Entity.DieArgs) -> void:
         var if_trigger: bool = trigger_enemy_killed % trigger_need_num == 0
 
         if !if_trigger: continue
-        
+
         RunData.ncl_add_effect_tracking_value(tracking_key, stat_num, player_index)
 
         var target_enemy_buffed: Dictionary = effects[Utils.fantasy_buff_future_target_enemy_hash]
@@ -155,7 +163,7 @@ func _fantasy_cursed_kill_healing(args: Entity.DieArgs) -> void:
         RunData.emit_signal("healing_effect", cursed_kill_healing[0], player_index, Keys.empty_hash)
         RunData.ncl_add_effect_tracking_value(cursed_kill_healing[1], cursed_kill_healing[0], player_index)
 
-# ══════════════════════════════════════════ Method ══════════════════════════════════════════ #
+# ══════════════════════════════════════════ Signals ══════════════════════════════════════════ #
 func fa_add_plant_enemy_on_enemy_respawned(enemy: Enemy) -> void:
     if !Utils.plant_enemies_ids.has(enemy.enemy_id_hash): return
 
