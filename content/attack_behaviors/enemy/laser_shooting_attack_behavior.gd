@@ -1,5 +1,7 @@
 extends ShootingAttackBehavior
 
+const FANTASY_SHOOTING_CONTEXT = preload("res://mods-unpacked/YokoAndCave-Fantasy/extensions/services/shooting_context_service.gd")
+
 onready var main: Main = Utils.get_scene_node()
 export(bool) var use_map_diagonal_range = false
 
@@ -9,7 +11,7 @@ func _ready() -> void:
 		max_range = int(ceil(ZoneService.get_current_zone_rect().size.length()))
 
 func spawn_projectile(rot: float, pos: Vector2, spd: int) -> Node:
-	if !fa_has_live_shooting_context(main): return null
+	if !FANTASY_SHOOTING_CONTEXT.has_live_context(self, main): return null
 
 	var projectile: Node = main.get_node_from_pool(projectile_pool_id, main._enemy_projectiles)
 	

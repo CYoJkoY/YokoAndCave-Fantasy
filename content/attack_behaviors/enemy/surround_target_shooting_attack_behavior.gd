@@ -1,5 +1,7 @@
 extends ShootingAttackBehavior
 
+const FANTASY_SHOOTING_CONTEXT = preload("res://mods-unpacked/YokoAndCave-Fantasy/extensions/services/shooting_context_service.gd")
+
 enum TargetClass {SELF, PLAYER, RANDOM}
 
 export(TargetClass) var target_class = TargetClass.PLAYER
@@ -29,7 +31,7 @@ func reset() -> void:
 
 func shoot() -> void:
     _shoot_token += 1
-    if !fa_has_live_shooting_context(main): return
+    if !FANTASY_SHOOTING_CONTEXT.has_live_context(self, main): return
 
     var target_pos: Vector2
     match target_class:
@@ -54,7 +56,7 @@ func shoot() -> void:
     _fantasy_distribute_shots(target_pos, base_rot, _shoot_token)
 
 func spawn_projectile(rot: float, pos: Vector2, spd: int) -> Node:
-    if !fa_has_live_shooting_context(main): return null
+    if !FANTASY_SHOOTING_CONTEXT.has_live_context(self, main): return null
 
     var projectile = main.get_node_from_pool(projectile_pool_id, main._enemy_projectiles)
     if !is_instance_valid(projectile):
@@ -85,7 +87,7 @@ func spawn_projectile(rot: float, pos: Vector2, spd: int) -> Node:
 
 # ══════════════════════════════════════════ Custom ══════════════════════════════════════════ #
 func _can_continue_shooting(token: int) -> bool:
-    return token == _shoot_token and fa_has_live_shooting_context(main)
+    return token == _shoot_token and FANTASY_SHOOTING_CONTEXT.has_live_context(self, main)
 
 func _fantasy_distribute_shots(target_pos: Vector2, base_rot: float, token: int) -> void:
     var bullets_this_frame: int = 0
