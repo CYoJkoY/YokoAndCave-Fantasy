@@ -8,6 +8,7 @@
 
 [resource]
 script = ExtResource( 1 )
+required_dlc_stat = "curse"
 my_id = "item_fantasy_demon_hunter_blade"
 unlocked_by_default = true
 can_be_looted = true

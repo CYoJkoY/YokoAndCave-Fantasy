@@ -42,7 +42,7 @@ func _fantasy_prioritize_howling_pet() -> void:
     var target: Node2D = null
     var nearest_distance: float = INF
     for pet in _entity_spawner_ref.targetable_pets:
-        if pet.dead or not pet.has_meta("fantasy_priority_target"):
+        if pet.dead or not pet.has_meta("fantasy_priority_target") or not can_target_pet(pet):
             continue
         var distance: float = global_position.distance_squared_to(pet.global_position)
         if distance < nearest_distance:

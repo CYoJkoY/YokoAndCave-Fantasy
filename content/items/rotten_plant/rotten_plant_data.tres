@@ -9,6 +9,7 @@
 
 [resource]
 script = ExtResource( 1 )
+required_dlc_stat = "curse"
 my_id = "item_fantasy_rotten_plant"
 unlocked_by_default = true
 can_be_looted = true

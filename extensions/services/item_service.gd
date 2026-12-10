@@ -128,6 +128,7 @@ func _fantasy_rebuild_jobs_by_stage() -> void:
     if !ProgressData.has_item_set("YokoAndCave-Fantasy"): return
     for job in jobs:
         if job.required_item_set != "" and !ProgressData.has_item_set(job.required_item_set): continue
+        if get_disabled_required_dlc_stat(job) != "": continue
         var job_stage: int = job.stage
         jobs_by_stage[job_stage].append(job)
 
