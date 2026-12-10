@@ -108,7 +108,7 @@ func on_weapon_hit_something(thing_hit: Node, damage_dealt: int, hitbox: Hitbox)
     var main = Utils.get_scene_node()
     if not is_instance_valid(main) or main._cleaning_up or _parent.dead or _parent.cleaning_up:
         return
-    var target: Enemy = _get_random_holy_target(main._entity_spawner.get_all_enemies(false))
+    var target: Unit = _get_random_holy_target(main._entity_spawner.get_all_enemies(false) + main._entity_spawner.neutrals)
     if target == null:
         return
     var strike = HOLY_STRIKE.instance()
@@ -116,13 +116,13 @@ func on_weapon_hit_something(thing_hit: Node, damage_dealt: int, hitbox: Hitbox)
     strike.start(self, target, main, _holy_effect)
 
 
-func _get_random_holy_target(enemies: Array) -> Enemy:
+func _get_random_holy_target(enemies: Array) -> Unit:
     if enemies.empty():
         return null
     var candidate = enemies[Utils.randi_range(0, enemies.size() - 1)]
     if is_valid_holy_target(candidate):
         return candidate
-    var target: Enemy = null
+    var target: Unit = null
     var count: int = 0
     for enemy in enemies:
         if not is_valid_holy_target(enemy):
@@ -134,5 +134,5 @@ func _get_random_holy_target(enemies: Array) -> Enemy:
 
 
 func is_valid_holy_target(target) -> bool:
-    return is_instance_valid(target) and target is Enemy and not target.dead and not target._pending_die \
+    return is_instance_valid(target) and (target is Enemy or target is Neutral) and not target.dead and not target._pending_die \
         and not target.is_queued_for_deletion() and not WeaponService.fantasy_should_ignore_tree_body(self, target)

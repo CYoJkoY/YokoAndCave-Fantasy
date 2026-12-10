@@ -155,7 +155,7 @@ func end_strike() -> void:
 
 
 func is_valid_star_target(target) -> bool:
-    return is_instance_valid(target) and target is Enemy and not target.dead and not target._pending_die \
+    return is_instance_valid(target) and (target is Enemy or target is Neutral) and not target.dead and not target._pending_die \
         and not target.is_queued_for_deletion() and not WeaponService.fantasy_should_ignore_tree_body(self, target)
 
 
@@ -187,7 +187,7 @@ func release_star_chain() -> void:
     var seen: int = 0
     var radius: float = _star_effect.get_radius(player_index)
     var center: Vector2 = global_position
-    for enemy in target_index.candidates(main, center, radius):
+    for enemy in target_index.candidates(main, center, radius) + main._entity_spawner.neutrals:
         if not is_valid_star_target(enemy) or center.distance_squared_to(enemy.global_position) > radius * radius:
             continue
         seen += 1

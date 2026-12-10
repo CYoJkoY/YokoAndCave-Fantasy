@@ -78,7 +78,7 @@ func _physics_process(delta: float) -> void:
 func _hit_cross_area() -> void:
     var radius: float = _weapon._star_effect.CROSS_RADIUS
     var target_index = TARGET_INDEX.for_scene(_main)
-    for enemy in target_index.candidates(_main, global_position, radius):
+    for enemy in target_index.candidates(_main, global_position, radius) + _main._entity_spawner.neutrals:
         if not _weapon.is_valid_star_target(enemy):
             continue
         if global_position.distance_squared_to(enemy._hurtbox.global_position) <= radius * radius:

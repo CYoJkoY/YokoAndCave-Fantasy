@@ -837,6 +837,7 @@ margin_left = 5.0
 margin_top = 5.0
 margin_right = 485.0
 margin_bottom = 1075.0
+mouse_filter = 2
 
 [node name="CrossButton" type="Button" parent="Others"]
 unique_name_in_owner = true

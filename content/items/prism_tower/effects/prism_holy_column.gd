@@ -1,6 +1,7 @@
 extends Node2D
 
 const ShapeUtils = preload("res://mods-unpacked/YokoAndCave-Fantasy/content/items/prism_tower/effects/prism_effect_shape_utils.gd")
+const PRISM_TOWER_DAMAGE = preload("res://mods-unpacked/YokoAndCave-Fantasy/content/items/prism_tower/prism_tower_damage.gd")
 const WARNING_TIME = 0.144
 const DESCENT_TIME = 0.048
 const STRIKE_TIME = 0.24
@@ -50,8 +51,8 @@ onready var _timer: Timer = $Timer
 
 var _damage: int = 1
 var _radius: float = 56.0
-var _player_index: int = -1
 var _tracking_key_hash: int = Keys.empty_hash
+var _damage_source: Node = null
 var _elapsed: float = 0.0
 var _has_struck: bool = false
 var _locked_target: Node = null
@@ -115,16 +116,16 @@ func start_column(
     target_pos: Vector2,
     damage: int,
     radius: float,
-    player_index: int,
     tracking_key_hash: int,
+    damage_source: Node,
     locked_target: Node = null,
     track_target: bool = false
 ) -> void:
     global_position = target_pos
     _damage = int(max(1, damage))
     _radius = radius
-    _player_index = player_index
     _tracking_key_hash = tracking_key_hash
+    _damage_source = damage_source
     _locked_target = locked_target
     _has_locked_target = track_target and _is_valid_enemy(locked_target)
     _build_seal(radius)
@@ -289,10 +290,6 @@ func _damage_enemies() -> void:
     if main == null or main._entity_spawner == null:
         return
 
-    var args: TakeDamageArgs = Utils.ncl_create_custom_damage_args(_player_index, Color("#fff2a8"))
-    args.from = self
-    args.base_effect_scale = AREA_DAMAGE_EFFECT_SCALE
-
     var enemies: Array = main._entity_spawner.get_all_enemies(false)
     for enemy in enemies:
         if !is_instance_valid(enemy) or !(enemy is Enemy) or enemy.dead:
@@ -300,18 +297,24 @@ func _damage_enemies() -> void:
         if enemy.global_position.distance_to(global_position) > _radius:
             continue
 
-        var damage_taken: Array = enemy.take_damage(_damage, args)
-        if _player_index >= 0 and _tracking_key_hash != Keys.empty_hash:
-            RunData.add_tracked_value(_player_index, _tracking_key_hash, damage_taken[1])
+        PRISM_TOWER_DAMAGE.apply(
+            enemy,
+            _damage_source,
+            _damage,
+            Color("#fff2a8"),
+            AREA_DAMAGE_EFFECT_SCALE,
+            _tracking_key_hash
+        )
 
 func _damage_locked_target() -> void:
-    var args: TakeDamageArgs = Utils.ncl_create_custom_damage_args(_player_index, Color("#fff2a8"))
-    args.from = self
-    args.base_effect_scale = LOCKED_TARGET_DAMAGE_EFFECT_SCALE
-
-    var damage_taken: Array = _locked_target.take_damage(_damage, args)
-    if _player_index >= 0 and _tracking_key_hash != Keys.empty_hash:
-        RunData.add_tracked_value(_player_index, _tracking_key_hash, damage_taken[1])
+    PRISM_TOWER_DAMAGE.apply(
+        _locked_target,
+        _damage_source,
+        _damage,
+        Color("#fff2a8"),
+        LOCKED_TARGET_DAMAGE_EFFECT_SCALE,
+        _tracking_key_hash
+    )
 
 func _is_valid_enemy(node: Node) -> bool:
     return is_instance_valid(node) and node is Enemy and !node.dead

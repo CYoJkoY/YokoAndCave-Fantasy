@@ -24,8 +24,8 @@ var _cooldown: float = 0.2
 var _charge: float = 0.0
 var _charge_duration: float = 0.32
 var _interval: float = 0.9
-var _target: Enemy
-var _last_main_target: Enemy
+var _target: Unit
+var _last_main_target: Unit
 var _extra_cooldowns: Array = [0.0, 0.0]
 
 onready var _visual: Node2D = $Visual
@@ -165,25 +165,25 @@ func _get_laser_interval() -> float:
 
 
 func _is_valid_target(target) -> bool:
-    return (is_instance_valid(target) and target is Enemy and not target.dead and not target._pending_die
+    return (is_instance_valid(target) and (target is Enemy or target is Neutral) and not target.dead and not target._pending_die
         and not target.is_queued_for_deletion() and not target._hurtbox.is_disabled()
         and not WeaponService.fantasy_should_ignore_tree_body(_weapon, target))
 
 
-func _choose_main_target() -> Enemy:
-    var selected: Enemy = null
-    for enemy in _main._entity_spawner.get_all_enemies(false):
+func _choose_main_target() -> Unit:
+    var selected: Unit = null
+    for enemy in (_main._entity_spawner.get_all_enemies(false) + _main._entity_spawner.neutrals):
         if _is_valid_target(enemy) and (selected == null or enemy.current_stats.health > selected.current_stats.health):
             selected = enemy
     return selected
 
 
-func _choose_extra_target() -> Enemy:
-    var candidates: Array = _main._entity_spawner.get_all_enemies(false)
+func _choose_extra_target() -> Unit:
+    var candidates: Array = (_main._entity_spawner.get_all_enemies(false) + _main._entity_spawner.neutrals)
     if candidates.empty():
         return null
     var start: int = Utils.randi_range(0, candidates.size() - 1)
-    var fallback: Enemy = null
+    var fallback: Unit = null
     for offset in range(candidates.size()):
         var enemy = candidates[(start + offset) % candidates.size()]
         if _is_valid_target(enemy):
@@ -198,7 +198,7 @@ func _update_extra_lasers(delta: float) -> void:
         _extra_cooldowns[i] -= delta
         if _extra_cooldowns[i] > 0.0:
             continue
-        var target: Enemy = _choose_extra_target()
+        var target: Unit = _choose_extra_target()
         if target == null:
             _extra_cooldowns[i] = TARGET_RETRY
             continue
@@ -216,7 +216,7 @@ func _fire_main_laser() -> void:
     _target = null
 
 
-func _hit_target(target: Enemy, damage_multiplier: float) -> void:
+func _hit_target(target: Unit, damage_multiplier: float) -> void:
     var target_position: Vector2 = target._hurtbox.global_position
     var current: WeaponStats = _weapon.current_stats
     _laser_hitbox.set_damage(int(round(current.damage * damage_multiplier)), Hitbox.HitboxArgs.new().set_from_weapon_stats(current))

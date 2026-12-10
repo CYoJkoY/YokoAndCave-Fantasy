@@ -33,7 +33,6 @@ func _fantasy_create_job_inventories() -> void:
         inventory.reserve_column_count = inventory_characters.reserve_column_count
         inventory.auto_resize_by_raws = true
         inventory.display_locked_icon = false
-        inventory.set_neighbour_bottom = true
         inventory.get_node("ScrollSizeContainer/ScrollContainer/Elements").element_size = inventory_characters._elements.element_size
         container.add_child(inventory)
         container.move_child(inventory, inventory_characters.get_index() + stage + 1)

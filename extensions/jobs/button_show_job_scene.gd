@@ -29,6 +29,7 @@ func _update_minimum_width() -> void:
 func attach_to_inventory(inventory: InventoryContainer, content: Node, menu_parent: Node) -> void:
     current_scene = content
     global_scene = menu_parent
+    focus_mode = Control.FOCUS_ALL
     var header: HBoxContainer = inventory.get_node("HBoxContainer")
     var sort_button: OptionButton = header.get_node("Sort_Inventory_button")
     var before_sort_index: int = sort_button.get_index()

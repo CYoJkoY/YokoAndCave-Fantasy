@@ -4,7 +4,7 @@ const VISUAL_UTILS = preload("res://mods-unpacked/YokoAndCave-Fantasy/content/ut
 const VISUAL: PackedScene = preload("res://mods-unpacked/YokoAndCave-Fantasy/content/weapons/melee/silver_cross/vfx/silver_cross_holy_light.tscn")
 const STRIKE_DELAY: float = 0.05
 
-var _target: Enemy
+var _target: Unit
 var _main: Node
 var _visual: Node2D
 var _elapsed: float = 0.0
@@ -14,7 +14,7 @@ func _ready() -> void:
     set_physics_process(false)
 
 
-func start(weapon: Weapon, target: Enemy, main: Node, holy_effect: Resource) -> void:
+func start(weapon: Weapon, target: Unit, main: Node, holy_effect: Resource) -> void:
     from = weapon
     _target = target
     _main = main

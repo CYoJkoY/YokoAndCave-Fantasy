@@ -35,7 +35,7 @@ func _advance_chain() -> void:
                 return
 
 
-func _hit_chain_target(target: Enemy, _previous: Vector2) -> void:
+func _hit_chain_target(target: Unit, _previous: Vector2) -> void:
     _hitbox.global_position = target._hurtbox.global_position
     target.hurt_area_entered_deferred(_hitbox)
 

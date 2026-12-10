@@ -332,6 +332,8 @@ func fa_is_negative_effect(effect: Effect) -> bool:
 
     if effect.key_hash == Keys.torture_hash and effect.value > 0:
         return true
+    if effect.key_hash == Keys.lock_current_weapons_hash:
+        return true
     if effect is StatCapEffect and effect.set_cap_to_current_stat in ["stat_max_hp", "stat_speed"]:
         return true
 

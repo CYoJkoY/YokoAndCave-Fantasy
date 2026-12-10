@@ -72,6 +72,6 @@ func _draw() -> void:
     _draw_chain(_points)
 
 
-func _hit_chain_target(target: Enemy, previous: Vector2) -> void:
+func _hit_chain_target(target: Unit, previous: Vector2) -> void:
     _hitbox.set_knockback(previous.direction_to(target._hurtbox.global_position), _stats.knockback, _stats.knockback_piercing)
     ._hit_chain_target(target, previous)

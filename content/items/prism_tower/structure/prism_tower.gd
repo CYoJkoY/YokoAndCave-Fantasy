@@ -1,6 +1,7 @@
 extends "res://entities/structures/turret/turret.gd"
 
 const FANTASY_CHAIN_TARGET_SERVICE = preload("res://mods-unpacked/YokoAndCave-Fantasy/extensions/services/chain_target_service.gd")
+const PRISM_TOWER_DAMAGE = preload("res://mods-unpacked/YokoAndCave-Fantasy/content/items/prism_tower/prism_tower_damage.gd")
 
 const BEAM_SCENE_PATH = "res://mods-unpacked/YokoAndCave-Fantasy/content/items/prism_tower/effects/prism_beam.tscn"
 const HOLY_COLUMN_SCENE_PATH = "res://mods-unpacked/YokoAndCave-Fantasy/content/items/prism_tower/effects/prism_holy_column.tscn"
@@ -115,17 +116,8 @@ func shoot() -> void:
 func _get_prism_damage() -> int:
     return int(max(1, stats.damage))
 
-func _apply_prism_damage(target: Unit, damage: int, color: Color, effect_scale: float) -> int:
-    if target.dead:
-        return 0
-
-    var args: TakeDamageArgs = Utils.ncl_create_custom_damage_args(player_index, color)
-    args.from = self
-    args.base_effect_scale = effect_scale
-    var damage_taken: Array = target.take_damage(int(max(1, damage)), args)
-    if player_index >= 0 and _damage_tracking_key_hash != Keys.empty_hash:
-        RunData.add_tracked_value(player_index, _damage_tracking_key_hash, damage_taken[1])
-    return int(damage_taken[1])
+func _apply_prism_damage(target: Unit, damage: int, color: Color, effect_scale: float) -> void:
+    PRISM_TOWER_DAMAGE.apply(target, self, damage, color, effect_scale, _damage_tracking_key_hash)
 
 func _scatter_from(primary_target: Node, base_damage: int) -> void:
     var target_count: int = FANTASY_CHAIN_TARGET_SERVICE.get_scaled_target_count(
@@ -253,7 +245,7 @@ func _spawn_holy_column(pos: Vector2, damage: int, radius: float, primary_target
     if column == null:
         return
 
-    column.start_column(pos, damage, radius, player_index, _damage_tracking_key_hash, primary_target, true)
+    column.start_column(pos, damage, radius, _damage_tracking_key_hash, self, primary_target, true)
 
 func _spawn_resonance_focus(tower_positions: Array, focus_pos: Vector2) -> void:
     var focus: Node = _get_or_create_effect(_resonance_focus_pool_id, RESONANCE_FOCUS_SCENE_PATH)

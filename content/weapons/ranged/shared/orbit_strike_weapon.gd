@@ -138,6 +138,7 @@ func _collect_targets(main: Node) -> Array:
                 in_range.append(enemy)
     for neutral in main._entity_spawner.neutrals:
         if is_valid_strike_target(neutral):
+            candidates.append(neutral)
             if center.distance_squared_to(neutral.global_position) <= max_range_sq:
                 in_range.append(neutral)
     if in_range.empty():
