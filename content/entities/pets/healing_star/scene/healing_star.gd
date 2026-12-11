@@ -215,7 +215,7 @@ func _physics_process(delta: float) -> void:
 
     _scan_timer -= delta
     if _scan_timer <= 0.0:
-        _scan_timer = rand_range(0.08, 0.16)
+        _scan_timer = rand_range(0.25, 0.35)
         if not _movement_behavior.is_seeking():
             _scan_for_consumables()
 

@@ -5,6 +5,7 @@ const COOLDOWN_VAR_NAMES: Array = [
     "_current_ultime_cooldown", "_landmines_cooldown",
     "_left_cooldown", "_right_cooldown",
 ]
+const EMPTY_ENEMY_RETRY_TICKS: float = 12.0
 
 export(int) var max_num: int = 8
 export(String) var damage_tracking_id
@@ -17,6 +18,7 @@ var _current_weapon_stats: RangedWeaponStats = RangedWeaponStats.new()
 
 var _cooldown: float = 0.0
 var _is_shooting: bool = false
+var _enemy_search_ticks: float = 0.0
 
 # ══════════════════════════════════════════ Extension ══════════════════════════════════════════ #
 func init(zone_min_pos: Vector2, zone_max_pos: Vector2, p_players_ref: Array = [], entity_spawner_ref = null) -> void:
@@ -30,6 +32,7 @@ func update_data(effect: PetEffect) -> void:
     reload_data()
 
     _cooldown = _current_weapon_stats.cooldown
+    _enemy_search_ticks = 0.0
 
 func should_data_be_reload() -> bool:
     return true
@@ -49,11 +52,14 @@ func get_stats() -> Array:
 func _physics_process(delta) -> void:
     if dead: return
 
-    _cooldown -= Utils.physics_one(delta)
+    var ticks: float = Utils.physics_one(delta)
+    _cooldown -= ticks
+    _enemy_search_ticks = max(0.0, _enemy_search_ticks - ticks)
 
-    if _cooldown > 0 or _is_shooting: return
+    if _cooldown > 0 or _is_shooting or _enemy_search_ticks > 0.0: return
 
     if !fa_has_valid_enemy():
+        _enemy_search_ticks = EMPTY_ENEMY_RETRY_TICKS
         return
 
     _is_shooting = true
