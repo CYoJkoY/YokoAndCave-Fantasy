@@ -1,38 +1,33 @@
 extends Node2D
 
-const ShapeUtils = preload("res://mods-unpacked/YokoAndCave-Fantasy/content/items/prism_tower/effects/prism_effect_shape_utils.gd")
+const LIGHT_SPEED: float = 6909.09
+const BEAM_TEXTURE_WIDTH: float = 256.0
 
-var PRISM_COLORS: Array = [
-    Color("#ff4b4b"),
-    Color("#ffd447"),
-    Color("#44f0c8"),
-    Color("#55a7ff"),
-    Color("#b96cff")
-]
-
-onready var _aura_line: Line2D = $AuraLine
-onready var _main_line: Line2D = $MainLine
-onready var _core_line: Line2D = $CoreLine
-onready var _ray_a: Line2D = $RayA
-onready var _ray_b: Line2D = $RayB
-onready var _ray_c: Line2D = $RayC
-onready var _ray_d: Line2D = $RayD
-onready var _hit_flash: Node2D = $HitFlash
-onready var _flash_outer: Line2D = $HitFlash/OuterRing
-onready var _flash_inner: Line2D = $HitFlash/InnerPrism
-onready var _flash_burst_a: Line2D = $HitFlash/BurstA
-onready var _flash_burst_b: Line2D = $HitFlash/BurstB
-onready var _flash_burst_c: Line2D = $HitFlash/BurstC
-onready var _flash_burst_d: Line2D = $HitFlash/BurstD
+onready var _afterglow: Sprite = $Afterglow
+onready var _shaft: Sprite = $Shaft
+onready var _muzzle: Sprite = $Muzzle
+onready var _impact: Node2D = $Impact
+onready var _impact_glow: Sprite = $Impact/Glow
+onready var _impact_flare: Sprite = $Impact/Flare
+onready var _sparks: CPUParticles2D = $Impact/Sparks
 onready var _timer: Timer = $Timer
 
-var _duration: float = 0.18
-var _ray_lines: Array = []
-var _flash_bursts: Array = []
+var _duration: float = 0.26
+var _delay: float = 0.0
+var _elapsed: float = 0.0
+var _arrival_time: float = 0.032
+var _with_flash: bool = true
+var _impact_triggered: bool = false
+var _line_color: Color = Color(1.0, 0.94, 0.68, 1.0)
+var _glow_color: Color = Color(0.65, 0.85, 1.0, 0.45)
+var _base_scale_y: float = 0.55
+var _impact_scale: float = 1.0
+var _flare_base_rot: float = 0.0
+var _impact_callback_owner: Node = null
+var _impact_callback_method: String = ""
+var _impact_callback_args: Array = []
 
 func _ready() -> void:
-    _ray_lines = [_ray_a, _ray_b, _ray_c, _ray_d]
-    _flash_bursts = [_flash_burst_a, _flash_burst_b, _flash_burst_c, _flash_burst_d]
     reset()
 
 func reset() -> void:
@@ -40,17 +35,25 @@ func reset() -> void:
     set_process(false)
     set_as_toplevel(true)
     position = Vector2.ZERO
-    modulate.a = 1.0
-    ShapeUtils.set_line_points(_aura_line, Vector2.ZERO, Vector2.ZERO)
-    ShapeUtils.set_line_points(_main_line, Vector2.ZERO, Vector2.ZERO)
-    ShapeUtils.set_line_points(_core_line, Vector2.ZERO, Vector2.ZERO)
-    for ray in _ray_lines:
-        ShapeUtils.set_line_points(ray, Vector2.ZERO, Vector2.ZERO)
-        ray.visible = false
-    _hit_flash.position = Vector2.ZERO
-    _hit_flash.scale = Vector2.ONE
-    _hit_flash.rotation = 0.0
-    _hit_flash.visible = false
+    rotation = 0.0
+    scale = Vector2.ONE
+    modulate = Color.white
+    _elapsed = 0.0
+    _delay = 0.0
+    _impact_triggered = false
+    _impact_callback_owner = null
+    _impact_callback_method = ""
+    _impact_callback_args = []
+    _shaft.visible = false
+    _afterglow.visible = false
+    _muzzle.visible = false
+    _impact.visible = false
+    _sparks.emitting = false
+
+func set_impact_callback(owner_node: Node, method_name: String, args: Array = []) -> void:
+    _impact_callback_owner = owner_node
+    _impact_callback_method = method_name
+    _impact_callback_args = args
 
 func show_beam(
     from_pos: Vector2,
@@ -59,74 +62,154 @@ func show_beam(
     line_color: Color,
     glow_color: Color,
     duration: float,
-    with_flash: bool
+    with_flash: bool,
+    prism_mix: float = 1.0,
+    delay: float = 0.0
 ) -> void:
-    _duration = duration
-    var direction: Vector2 = (to_pos - from_pos).normalized()
-    var perpendicular: Vector2 = Vector2(-direction.y, direction.x)
-    var length: float = from_pos.distance_to(to_pos)
-    var ray_width: float = max(1.0, width * 0.26)
+    _duration = max(0.14, duration)
+    _delay = max(0.0, delay)
+    _elapsed = 0.0
+    _with_flash = with_flash
+    _impact_triggered = false
+    _impact_callback_owner = null
+    _impact_callback_method = ""
+    _impact_callback_args = []
+    _line_color = line_color
+    _glow_color = glow_color
+    modulate.a = 1.0
 
-    ShapeUtils.set_line_points(_aura_line, from_pos, to_pos)
-    _aura_line.width = width * 4.8
-    _aura_line.default_color = glow_color
-    ShapeUtils.set_line_points(_main_line, from_pos, to_pos)
-    _main_line.width = width
-    _main_line.default_color = line_color
-    ShapeUtils.set_line_points(_core_line, from_pos, to_pos)
-    _core_line.width = max(1.0, width * 0.26)
+    var delta_vec: Vector2 = to_pos - from_pos
+    var length: float = max(8.0, delta_vec.length())
+    global_position = from_pos
+    rotation = delta_vec.angle()
 
-    for i in range(_ray_lines.size()):
-        var offset: float = (-1.5 + float(i)) * width * 0.42
-        var start_bias: float = length * (0.10 + float(i % 2) * 0.08)
-        var end_bias: float = length * (0.08 + float((i + 1) % 2) * 0.06)
-        var ray_from: Vector2 = from_pos + direction * start_bias + perpendicular * offset
-        var ray_to: Vector2 = to_pos - direction * end_bias - perpendicular * offset * 0.45
-        var ray: Line2D = _ray_lines[i]
-        ShapeUtils.set_line_points(ray, ray_from, ray_to)
-        ray.width = ray_width
-        ray.default_color = PRISM_COLORS[i % PRISM_COLORS.size()]
-        ray.visible = true
+    _arrival_time = clamp(length / LIGHT_SPEED, 0.0198, 0.0572)
+    _base_scale_y = clamp(width / 13.0, 0.24, 1.85)
+    _impact_scale = clamp(width / 8.0, 0.45, 2.2)
+    _flare_base_rot = rand_range(0.0, TAU)
 
-    _hit_flash.position = to_pos
-    _hit_flash.visible = with_flash
-    if with_flash:
-        _hit_flash.rotation = rand_range(0.0, TAU)
-        _build_hit_flash(max(10.0, width * 2.1))
+    var scale_x: float = length / BEAM_TEXTURE_WIDTH
+    _shaft.position = Vector2(length * 0.5, 0.0)
+    _shaft.scale = Vector2(scale_x, _base_scale_y)
+    _afterglow.position = Vector2(length * 0.5, 0.0)
+    _afterglow.scale = Vector2(scale_x, _base_scale_y * 1.50)
 
-    _timer.wait_time = duration
+    _muzzle.position = Vector2.ZERO
+    _muzzle.rotation = rand_range(-0.4, 0.4)
+    _muzzle.scale = Vector2(0.46, 0.34) * _impact_scale
+
+    _impact.position = Vector2(length, 0.0)
+    _impact.rotation = -rotation
+    _impact_glow.scale = Vector2.ONE * (0.48 * _impact_scale)
+    _impact_flare.scale = Vector2.ONE * (0.52 * _impact_scale)
+    _impact_flare.rotation = _flare_base_rot
+    _sparks.scale_amount = 0.28 * min(1.5, _impact_scale)
+    _sparks.color = Color(line_color.r, line_color.g, line_color.b, 0.95)
+    _sparks.emitting = false
+
+    var mat: ShaderMaterial = _shaft.material
+    mat.set_shader_param("beam_length", length)
+    mat.set_shader_param("travel_time", _arrival_time)
+    mat.set_shader_param("prism_mix", prism_mix)
+    mat.set_shader_param("beam_tint", line_color)
+    mat.set_shader_param("phase", 0.0)
+    mat.set_shader_param("fade", 0.0)
+
+    _shaft.visible = _delay <= 0.0
+    _afterglow.visible = _delay <= 0.0
+    _muzzle.visible = _delay <= 0.0
+    _impact.visible = false
+
+    _timer.wait_time = _delay + _duration + 0.06
     _timer.start()
     show()
     set_process(true)
+    if _delay <= 0.0:
+        _update_visuals(0.0)
 
-func _process(_delta: float) -> void:
-    var progress: float = 1.0
-    if _timer.time_left > 0.0:
-        progress = 1.0 - (_timer.time_left / _duration)
-        modulate.a = pow(1.0 - progress, 0.72)
-    else:
-        modulate.a = 0.0
+func _process(delta: float) -> void:
+    _elapsed += delta
+    if _elapsed < _delay:
+        return
+    var local_time: float = _elapsed - _delay
+    if local_time >= _duration:
+        _trigger_impact()
+        _shaft.visible = false
+        _afterglow.visible = false
+        _muzzle.visible = false
+        _impact_glow.modulate.a = 0.0
+        _impact_flare.modulate.a = 0.0
+        return
+    _update_visuals(local_time)
 
-    _aura_line.width = max(1.0, _aura_line.width * (0.96 + 0.03 * (1.0 - progress)))
-    if _hit_flash.visible:
-        _hit_flash.scale = Vector2.ONE * (0.72 + progress * 0.95)
-        _hit_flash.modulate.a = max(0.0, 1.0 - progress)
+func _update_visuals(t: float) -> void:
+    var proj_opacity: float = ProgressData.settings.projectile_opacity
+    var exp_opacity: float = ProgressData.settings.explosion_opacity
+    var progress: float = clamp(t / _duration, 0.0, 1.0)
 
-func _build_hit_flash(radius: float) -> void:
-    ShapeUtils.set_circle_points(_flash_outer, radius, 18)
-    _flash_outer.width = max(1.5, radius * 0.12)
-    ShapeUtils.set_polygon_points(_flash_inner, radius * 0.76, 3)
-    _flash_inner.width = max(1.4, radius * 0.10)
+    var rise: float = smoothstep(0.0, 0.022, t)
+    var fade: float = pow(1.0 - smoothstep(0.05, _duration, t), 1.25)
+    var env: float = rise * fade
 
-    for i in range(_flash_bursts.size()):
-        var angle: float = TAU * float(i) / float(_flash_bursts.size()) + rand_range(-0.16, 0.16)
-        var start: Vector2 = Vector2(cos(angle), sin(angle)) * radius * 0.55
-        var end: Vector2 = Vector2(cos(angle), sin(angle)) * radius * rand_range(1.15, 1.65)
-        var burst: Line2D = _flash_bursts[i]
-        ShapeUtils.set_line_points(burst, start, end)
-        burst.width = max(1.0, radius * 0.08)
-        burst.default_color = PRISM_COLORS[i % PRISM_COLORS.size()]
+    _shaft.visible = true
+    _afterglow.visible = true
+    _muzzle.visible = true
+
+    var mat: ShaderMaterial = _shaft.material
+    mat.set_shader_param("phase", t)
+    mat.set_shader_param("fade", env)
+    _shaft.scale.y = _base_scale_y * (0.78 + 0.34 * env)
+    _shaft.modulate = Color(1.0, 1.0, 1.0, proj_opacity)
+
+    var afterglow_alpha: float = smoothstep(_arrival_time * 0.5, _arrival_time + 0.04, t) * pow(1.0 - progress, 1.65)
+    _afterglow.modulate = Color(_glow_color.r, _glow_color.g, _glow_color.b, afterglow_alpha * 0.34 * proj_opacity)
+
+    var muzzle_env: float = smoothstep(0.0, 0.014, t) * pow(1.0 - progress, 2.2)
+    _muzzle.modulate = Color(
+        lerp(_line_color.r, 1.0, 0.55),
+        lerp(_line_color.g, 1.0, 0.55),
+        lerp(_line_color.b, 1.0, 0.55),
+        muzzle_env * 0.92 * exp_opacity
+    )
+    _muzzle.scale = Vector2(0.46, 0.34) * _impact_scale * (0.85 + (1.0 - muzzle_env) * 0.35)
+
+    if t >= _arrival_time:
+        _trigger_impact()
+
+        if _with_flash:
+            _impact.visible = true
+            var impact_t: float = t - _arrival_time
+            var impact_dur: float = max(0.08, _duration - _arrival_time)
+            var imp_prog: float = clamp(impact_t / impact_dur, 0.0, 1.0)
+            var imp_env: float = smoothstep(0.0, 0.015, impact_t) * pow(1.0 - imp_prog, 1.6)
+
+            _impact_glow.modulate = Color(_line_color.r, _line_color.g, _line_color.b, imp_env * 0.58 * exp_opacity)
+            _impact_glow.scale = Vector2.ONE * (0.44 + imp_prog * 0.42) * _impact_scale
+            _impact_flare.modulate = Color(
+                lerp(_line_color.r, 1.0, 0.65),
+                lerp(_line_color.g, 1.0, 0.65),
+                lerp(_line_color.b, 1.0, 0.65),
+                imp_env * 0.95 * exp_opacity
+            )
+            _impact_flare.scale = Vector2.ONE * (0.42 + imp_prog * 0.36) * _impact_scale
+            _impact_flare.rotation = _flare_base_rot + impact_t * 2.2
+            _sparks.modulate.a = exp_opacity
+
+func _trigger_impact() -> void:
+    if _impact_triggered:
+        return
+    _impact_triggered = true
+    if _with_flash:
+        _sparks.restart()
+        _sparks.emitting = true
+    if _impact_callback_method != "" and is_instance_valid(_impact_callback_owner) and _impact_callback_owner.has_method(_impact_callback_method):
+        _impact_callback_owner.callv(_impact_callback_method, _impact_callback_args)
+    _impact_callback_owner = null
+    _impact_callback_method = ""
+    _impact_callback_args = []
 
 func _on_Timer_timeout() -> void:
-    Utils.get_scene_node().add_node_to_pool(self, get_meta("pool_id"))
+    var main = Utils.get_scene_node()
+    if is_instance_valid(main):
+        main.add_node_to_pool(self, get_meta("pool_id"))
     reset()

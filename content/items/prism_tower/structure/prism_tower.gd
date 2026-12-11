@@ -4,89 +4,99 @@ const FANTASY_CHAIN_TARGET_SERVICE = preload("res://mods-unpacked/YokoAndCave-Fa
 const PRISM_TOWER_DAMAGE = preload("res://mods-unpacked/YokoAndCave-Fantasy/content/items/prism_tower/prism_tower_damage.gd")
 
 const BEAM_SCENE_PATH = "res://mods-unpacked/YokoAndCave-Fantasy/content/items/prism_tower/effects/prism_beam.tscn"
-const HOLY_COLUMN_SCENE_PATH = "res://mods-unpacked/YokoAndCave-Fantasy/content/items/prism_tower/effects/prism_holy_column.tscn"
 const RESONANCE_FOCUS_SCENE_PATH = "res://mods-unpacked/YokoAndCave-Fantasy/content/items/prism_tower/effects/prism_resonance_focus.tscn"
 const RESONANCE_BURST_SCENE_PATH = "res://mods-unpacked/YokoAndCave-Fantasy/content/items/prism_tower/effects/prism_resonance_burst.tscn"
-var MAIN_BEAM_COLOR: Color = Color("#fff0a6")
-var MAIN_GLOW_COLOR: Color = Color(0.65, 0.35, 1.0, 0.32)
+
+var MAIN_BEAM_COLOR: Color = Color("#fff2b8")
+var MAIN_GLOW_COLOR: Color = Color(0.58, 0.88, 1.0, 0.48)
 var SCATTER_COLORS: Array = [
-    Color("#ff4949"),
-    Color("#42f06e"),
-    Color("#52a9ff"),
-    Color("#ffd85a"),
-    Color("#42f0c6"),
-    Color("#b66cff"),
-    Color("#ff5ad8")
+    Color("#ff5470"),
+    Color("#ffda58"),
+    Color("#45f2c4"),
+    Color("#54b4ff"),
+    Color("#ba6eff"),
+    Color("#ff66de"),
+    Color("#6af26e")
 ]
 const SCATTER_DAMAGE_MULTS = [0.55, 0.45, 0.35, 0.30, 0.25, 0.22, 0.20]
 const SCATTER_BASE_TARGETS = 3
 const SCATTER_MAX_TARGETS = 7
-const SCATTER_RANGE_RATE = 0.5
-const SCATTER_RANGE_FLAT_BONUS = 100.0
-const RESONANCE_REFRACTION_RANGE_BONUS = 120.0
+const SCATTER_RANGE_RATE = 0.75
+const SCATTER_RANGE_FLAT_BONUS = 180.0
+const SCATTER_VISUAL_DELAY = 0.03872
+const MAIN_BEAM_DURATION = 0.3146
+const SCATTER_BEAM_DURATION = 0.2662
+
 const MAIN_DAMAGE_EFFECT_SCALE = 0.40
 const SCATTER_DAMAGE_EFFECT_SCALE = 0.24
-const RESONANCE_REFRACTION_EFFECT_SCALE = 0.30
+const RESONANCE_NOVA_EFFECT_SCALE = 0.42
+
 const RESONANCE_MIN_TOWERS = 3
 const RESONANCE_CHARGE_REQUIRED = 6
-const RESONANCE_REFRACTION_TARGETS = 2
-const RESONANCE_BASE_MULT = 1.50
-const RESONANCE_EXTRA_MULT = 0.35
+const RESONANCE_BASE_MULT = 2.20
+const RESONANCE_EXTRA_MULT = 0.50
+const RESONANCE_RADIUS = 125.0
 const RESONANCE_EXTRA_RADIUS_MULT = 0.20
-const RESONANCE_RADIUS = 70.0
 const RESONANCE_CHARGE_META = "fantasy_prism_tower_resonance_charge"
-const RESONANCE_FOCUS_DURATION = 0.30
-const RESONANCE_JUDGEMENT_DELAY = 0.34
-const AURA_WAVE_PERIOD = 2.15
-const VISUAL_FLOAT_PERIOD = 3.30
-const VISUAL_FLOAT_AMPLITUDE = 15.0
-const ATTACK_WAVE_BOOST_DURATION = 0.18
-const AURA_WAVE_OFFSETS = [0.0, 0.33, 0.66]
+const RESONANCE_RELAY_DURATION = 0.3542
+const RESONANCE_SUPER_BEAM_DURATION = 0.4554
 
-var AURA_WAVE_COLORS: Array = [
-    Color(1.0, 0.28, 0.32, 1.0),
-    Color(1.0, 0.86, 0.30, 1.0),
-    Color(0.28, 1.0, 0.76, 1.0),
-    Color(0.34, 0.70, 1.0, 1.0),
-    Color(0.78, 0.38, 1.0, 1.0)
-]
-
-var RESONANCE_REFRACTION_DAMAGE_MULTS: Array = [0.70, 0.55]
-var RESONANCE_REFRACTION_COLORS: Array = [
-    Color("#ffd85a"),
-    Color("#58e6ff"),
-    Color("#b66cff")
-]
+const VISUAL_FLOAT_PERIOD = 2.75
+const VISUAL_FLOAT_AMPLITUDE = 5.5
+const SHOOT_ANTICIPATION_DURATION = 0.121
+const RECOIL_KICK_DURATION = 0.2662
+const ATTACK_PULSE_DURATION = 0.3872
+const RESONANCE_PULSE_DURATION = 0.5313
 
 var _beam_pool_id: int = Keys.empty_hash
-var _holy_column_pool_id: int = Keys.empty_hash
 var _resonance_focus_pool_id: int = Keys.empty_hash
 var _resonance_burst_pool_id: int = Keys.empty_hash
-onready var _prism_aura: Node2D = $Animation/PrismAura
-onready var _aura_wave_a: Sprite = $Animation/PrismAura/WaveA
-onready var _aura_wave_b: Sprite = $Animation/PrismAura/WaveB
-onready var _aura_wave_c: Sprite = $Animation/PrismAura/WaveC
 
-var _aura_time: float = 0.0
-var _attack_wave_boost_left: float = 0.0
-var _aura_waves: Array = []
-var _base_sprite_offset: Vector2 = Vector2.ZERO
-var _base_aura_position: Vector2 = Vector2.ZERO
-var _base_muzzle_position: Vector2 = Vector2.ZERO
+onready var _crystal_shimmer: Sprite = $Animation/Sprite/CrystalShimmer
+onready var _muzzle_flare: Sprite = $Animation/Muzzle/MuzzleFlare
+onready var _shadow: Sprite = $Animation/Shadow
+
+var _visual_time: float = 0.0
+var _phase_offset: float = 0.0
+var _anticipation_time: float = SHOOT_ANTICIPATION_DURATION
+var _recoil_time: float = RECOIL_KICK_DURATION
+var _recoil_dir: Vector2 = Vector2.ZERO
+var _recoil_distance: float = 0.0
+var _attack_pulse_left: float = 0.0
+var _resonance_pulse_left: float = 0.0
+var _lead_charge_left: float = 0.0
+var _lead_charge_duration: float = RESONANCE_RELAY_DURATION
+var _resonance_ratio_smooth: float = 0.0
+var _tower_count_refresh_left: float = 0.0
+var _cached_prism_tower_count: int = 0
+var _base_sprite_position: Vector2 = Vector2.ZERO
+var _base_muzzle_position: Vector2 = Vector2(0, -21)
+var _base_shadow_scale: Vector2 = Vector2(0.58, 0.52)
 var _scatter_targets_scaling_stats: Array = [["stat_fantasy_holy", 0.1]]
 
 func _ready() -> void:
     _scatter_targets_scaling_stats = Utils.convert_to_hash_array(_scatter_targets_scaling_stats)
     _beam_pool_id = Keys.generate_hash(BEAM_SCENE_PATH)
-    _holy_column_pool_id = Keys.generate_hash(HOLY_COLUMN_SCENE_PATH)
     _resonance_focus_pool_id = Keys.generate_hash(RESONANCE_FOCUS_SCENE_PATH)
     _resonance_burst_pool_id = Keys.generate_hash(RESONANCE_BURST_SCENE_PATH)
-    _aura_waves = [_aura_wave_a, _aura_wave_b, _aura_wave_c]
+    _phase_offset = rand_range(0.0, TAU)
     _setup_prism_body_visuals()
     _reset_prism_body_visuals()
 
 func _physics_process(delta: float) -> void:
     _update_prism_body_visuals(delta)
+
+func die(args: Entity.DieArgs = Utils.default_die_args) -> void:
+    _muzzle_flare.visible = false
+    _shadow.visible = false
+    .die(args)
+
+func respawn() -> void:
+    .respawn()
+    _reset_prism_body_visuals()
+
+func _start_shoot_anticipation() -> void:
+    _anticipation_time = 0.0
 
 func shoot() -> void:
     _nb_shots_taken += 1
@@ -102,16 +112,28 @@ func shoot() -> void:
         return
 
     SoundManager2D.play(Utils.get_rand_element(stats.shooting_sounds), global_position, stats.sound_db_mod, 0.2)
-    _start_attack_wave_boost()
+    var primary_pos: Vector2 = target.global_position
+    var shot_dir: Vector2 = (primary_pos - _muzzle.global_position).normalized()
+    _trigger_attack_pulse(shot_dir, 4.8)
+
     var damage: int = _get_prism_damage()
     _apply_prism_damage(target, damage, MAIN_BEAM_COLOR, MAIN_DAMAGE_EFFECT_SCALE)
-    _spawn_beam(_muzzle.global_position, target.global_position, 8.0, MAIN_BEAM_COLOR, MAIN_GLOW_COLOR, 0.18, true)
-    _scatter_from(target, damage)
-    _try_charge_resonance(target, damage)
+    _spawn_beam(_muzzle.global_position, primary_pos, 8.8, MAIN_BEAM_COLOR, MAIN_GLOW_COLOR, MAIN_BEAM_DURATION, true, 1.0, 0.0)
+    _scatter_from(target, primary_pos, damage)
+    _try_charge_resonance(target, primary_pos, damage)
 
     if reset_shooting_speed_on_shoot:
         set_shooting_speed()
         reset_shooting_speed_on_shoot = false
+
+func trigger_resonance_pulse() -> void:
+    _resonance_pulse_left = RESONANCE_PULSE_DURATION
+    _attack_pulse_left = max(_attack_pulse_left, ATTACK_PULSE_DURATION * 0.85)
+
+func trigger_resonance_lead_charge(duration: float) -> void:
+    _lead_charge_duration = max(0.14, duration)
+    _lead_charge_left = _lead_charge_duration
+    _resonance_pulse_left = max(_resonance_pulse_left, RESONANCE_PULSE_DURATION)
 
 func _get_prism_damage() -> int:
     return int(max(1, stats.damage))
@@ -119,7 +141,7 @@ func _get_prism_damage() -> int:
 func _apply_prism_damage(target: Unit, damage: int, color: Color, effect_scale: float) -> void:
     PRISM_TOWER_DAMAGE.apply(target, self, damage, color, effect_scale, _damage_tracking_key_hash)
 
-func _scatter_from(primary_target: Node, base_damage: int) -> void:
+func _scatter_from(primary_target: Node, origin_pos: Vector2, base_damage: int) -> void:
     var target_count: int = FANTASY_CHAIN_TARGET_SERVICE.get_scaled_target_count(
         SCATTER_BASE_TARGETS,
         _scatter_targets_scaling_stats,
@@ -127,16 +149,27 @@ func _scatter_from(primary_target: Node, base_damage: int) -> void:
         SCATTER_MAX_TARGETS
     )
     target_count = int(min(target_count, SCATTER_DAMAGE_MULTS.size()))
-    var targets: Array = _get_nearby_targets(primary_target.global_position, [primary_target], _get_scatter_radius(), target_count)
+    var targets: Array = _get_nearby_targets(origin_pos, [primary_target], _get_scatter_radius(), target_count)
     for i in range(targets.size()):
         var enemy: Node = targets[i]
         var color: Color = SCATTER_COLORS[i % SCATTER_COLORS.size()]
         var damage: int = int(max(1, int(round(base_damage * SCATTER_DAMAGE_MULTS[i]))))
         _apply_prism_damage(enemy, damage, color, SCATTER_DAMAGE_EFFECT_SCALE)
-        _spawn_beam(primary_target.global_position, enemy.global_position, 3.6, color, Color(color.r, color.g, color.b, 0.22), 0.16, false)
+        _spawn_beam(
+            origin_pos,
+            enemy.global_position,
+            4.6,
+            color,
+            Color(color.r, color.g, color.b, 0.38),
+            SCATTER_BEAM_DURATION,
+            true,
+            0.34,
+            SCATTER_VISUAL_DELAY
+        )
 
-func _try_charge_resonance(primary_target: Node, base_damage: int) -> void:
-    var tower_count: int = _get_prism_tower_count()
+func _try_charge_resonance(primary_target: Node, primary_pos: Vector2, base_damage: int) -> void:
+    var towers: Array = _get_player_prism_towers()
+    var tower_count: int = towers.size()
     if tower_count < RESONANCE_MIN_TOWERS:
         return
 
@@ -146,46 +179,124 @@ func _try_charge_resonance(primary_target: Node, base_damage: int) -> void:
         return
 
     _set_resonance_charge(0)
-    _spawn_resonance(primary_target, base_damage, tower_count)
+    _start_resonance_relay(primary_target, primary_pos, base_damage, towers)
 
-func _spawn_resonance(primary_target: Node, base_damage: int, tower_count: int) -> void:
-    var judgement_target: Node = _get_resonance_primary_target(primary_target)
-    if judgement_target == null:
-        return
-
+func _start_resonance_relay(primary_target: Node, primary_pos: Vector2, base_damage: int, towers: Array) -> void:
+    var tower_count: int = towers.size()
     var extra_count: int = int(max(0, tower_count - RESONANCE_MIN_TOWERS))
     var damage_mult: float = RESONANCE_BASE_MULT + float(extra_count) * RESONANCE_EXTRA_MULT
     var radius: float = RESONANCE_RADIUS * (1.0 + float(extra_count) * RESONANCE_EXTRA_RADIUS_MULT)
     var damage: int = int(max(1, int(round(base_damage * damage_mult))))
-    var focus_pos: Vector2 = judgement_target.global_position + Vector2(0, -260)
 
-    _spawn_resonance_focus(_get_prism_tower_positions(), focus_pos)
-    _spawn_holy_column(judgement_target.global_position, damage, radius, judgement_target)
-    call_deferred("_spawn_resonance_refractions", judgement_target, damage, judgement_target.global_position)
+    var support_towers: Array = []
+    for tower in towers:
+        if tower != self:
+            tower.trigger_resonance_pulse()
+            support_towers.push_back(tower)
 
-func _spawn_resonance_refractions(primary_target: Node, base_damage: int, origin_pos: Vector2) -> void:
-    yield(get_tree().create_timer(RESONANCE_JUDGEMENT_DELAY), "timeout")
-    if is_instance_valid(primary_target):
-        origin_pos = primary_target.global_position
+    trigger_resonance_lead_charge(RESONANCE_RELAY_DURATION)
 
-    _spawn_resonance_burst(origin_pos)
-    var targets: Array = _get_nearby_targets(origin_pos, [primary_target], _get_scatter_radius() + RESONANCE_REFRACTION_RANGE_BONUS, RESONANCE_REFRACTION_TARGETS)
-    for i in range(targets.size()):
-        var enemy: Node = targets[i]
-        if _is_valid_enemy(enemy):
-            var color: Color = RESONANCE_REFRACTION_COLORS[i % RESONANCE_REFRACTION_COLORS.size()]
-            var damage: int = int(max(1, int(round(base_damage * RESONANCE_REFRACTION_DAMAGE_MULTS[i]))))
-            _apply_prism_damage(enemy, damage, color, RESONANCE_REFRACTION_EFFECT_SCALE)
-            _spawn_beam(origin_pos, enemy.global_position, 4.8, color, Color(color.r, color.g, color.b, 0.24), 0.18, true)
+    var focus: Node = _get_or_create_effect(_resonance_focus_pool_id, RESONANCE_FOCUS_SCENE_PATH)
+    if focus == null:
+        _fire_resonance_super_beam(primary_target, primary_pos, damage, radius, extra_count)
+        return
 
-func _get_resonance_primary_target(primary_target: Node) -> Node:
+    focus.start_relay(
+        support_towers,
+        self,
+        RESONANCE_RELAY_DURATION,
+        self,
+        "_fire_resonance_super_beam",
+        [primary_target, primary_pos, damage, radius, extra_count]
+    )
+
+func _fire_resonance_super_beam(
+    primary_target: Node,
+    fallback_pos: Vector2,
+    damage: int,
+    radius: float,
+    extra_count: int
+) -> void:
+    if dead:
+        return
+
+    var actual_target: Node = _get_resonance_primary_target(primary_target, fallback_pos, radius)
+    var impact_pos: Vector2 = fallback_pos
+    if is_instance_valid(actual_target):
+        impact_pos = actual_target.global_position
+    else:
+        return
+
+    SoundManager2D.play(Utils.get_rand_element(stats.shooting_sounds), global_position, stats.sound_db_mod + 2, 0.12)
+    var shot_dir: Vector2 = (impact_pos - _muzzle.global_position).normalized()
+    _trigger_attack_pulse(shot_dir, 8.0)
+    _resonance_pulse_left = RESONANCE_PULSE_DURATION
+
+    var beam: Node = _spawn_beam(
+        _muzzle.global_position,
+        impact_pos,
+        17.5,
+        Color("#fff7cc"),
+        Color(0.68, 0.88, 1.0, 0.62),
+        RESONANCE_SUPER_BEAM_DURATION,
+        true,
+        1.0,
+        0.0
+    )
+    if beam != null:
+        beam.set_impact_callback(self, "_on_resonance_super_beam_impact", [impact_pos, actual_target, damage, radius])
+    else:
+        _on_resonance_super_beam_impact(impact_pos, actual_target, damage, radius)
+
+func _on_resonance_super_beam_impact(
+    impact_pos: Vector2,
+    primary_target: Node,
+    damage: int,
+    radius: float
+) -> void:
+    if dead:
+        return
+
+    if _is_valid_enemy(primary_target):
+        impact_pos = primary_target.global_position
+
+    _spawn_resonance_burst(impact_pos, radius)
+    _apply_resonance_nova_damage(impact_pos, primary_target, damage, radius)
+
+func _apply_resonance_nova_damage(center: Vector2, primary_target: Node, damage: int, radius: float) -> void:
+    var hit_ids: Dictionary = {}
+    if _is_valid_enemy(primary_target):
+        hit_ids[primary_target.get_instance_id()] = true
+        _apply_prism_damage(primary_target, damage, Color("#fff2a8"), RESONANCE_NOVA_EFFECT_SCALE)
+
+    var main: Main = Utils.get_scene_node()
+    if main == null or main._entity_spawner == null:
+        return
+
+    var enemies: Array = main._entity_spawner.get_all_enemies(false)
+    for enemy in enemies:
+        if !_is_valid_enemy(enemy):
+            continue
+        var enemy_id: int = enemy.get_instance_id()
+        if hit_ids.has(enemy_id):
+            continue
+        if enemy.global_position.distance_to(center) > radius:
+            continue
+        hit_ids[enemy_id] = true
+        _apply_prism_damage(enemy, damage, Color("#fff2a8"), RESONANCE_NOVA_EFFECT_SCALE)
+
+func _get_resonance_primary_target(primary_target: Node, fallback_pos: Vector2, radius: float) -> Node:
     if _is_valid_enemy(primary_target):
         return primary_target
 
-    var targets: Array = _get_nearby_targets(primary_target.global_position, [], _get_scatter_radius() + RESONANCE_REFRACTION_RANGE_BONUS, 1)
-    if targets.empty():
-        return null
-    return targets[0]
+    var targets: Array = _get_nearby_targets(fallback_pos, [], radius, 1)
+    if !targets.empty():
+        return targets[0]
+
+    var near_self: Array = _get_nearby_targets(global_position, [], stats.max_range + 120.0, 1)
+    if !near_self.empty():
+        return near_self[0]
+    return null
 
 func _get_scatter_radius() -> float:
     return max(1.0, stats.max_range * SCATTER_RANGE_RATE + SCATTER_RANGE_FLAT_BONUS)
@@ -196,6 +307,17 @@ func _get_nearby_targets(center: Vector2, excluded: Array, radius: float, max_co
 
 func _is_valid_enemy(node: Node) -> bool:
     return is_instance_valid(node) and node is Enemy and !node.dead
+
+func _get_player_prism_towers() -> Array:
+    var result: Array = []
+    var main: Main = Utils.get_scene_node()
+    if main == null or main._entity_spawner == null:
+        return result
+
+    for structure in main._entity_spawner.structures:
+        if _is_player_prism_tower(structure):
+            result.push_back(structure)
+    return result
 
 func _get_prism_tower_count() -> int:
     var main: Main = Utils.get_scene_node()
@@ -208,20 +330,6 @@ func _get_prism_tower_count() -> int:
             count += 1
     return count
 
-func _get_prism_tower_positions() -> Array:
-    var result: Array = []
-    var main: Main = Utils.get_scene_node()
-    if main == null or main._entity_spawner == null:
-        return result
-
-    for structure in main._entity_spawner.structures:
-        if _is_player_prism_tower(structure):
-            result.push_back(structure._muzzle.global_position)
-            if result.size() >= 6:
-                break
-
-    return result
-
 func _is_player_prism_tower(structure) -> bool:
     return is_instance_valid(structure) and !structure.dead and structure.player_index == player_index and structure.has_method("_is_prism_tower")
 
@@ -232,34 +340,23 @@ func _spawn_beam(
     line_color: Color,
     glow_color: Color,
     duration: float,
-    with_flash: bool
-) -> void:
+    with_flash: bool,
+    prism_mix: float = 1.0,
+    delay: float = 0.0
+) -> Node:
     var beam: Node = _get_or_create_effect(_beam_pool_id, BEAM_SCENE_PATH)
     if beam == null:
-        return
+        return null
 
-    beam.show_beam(from_pos, to_pos, width, line_color, glow_color, duration, with_flash)
+    beam.show_beam(from_pos, to_pos, width, line_color, glow_color, duration, with_flash, prism_mix, delay)
+    return beam
 
-func _spawn_holy_column(pos: Vector2, damage: int, radius: float, primary_target: Node) -> void:
-    var column: Node = _get_or_create_effect(_holy_column_pool_id, HOLY_COLUMN_SCENE_PATH)
-    if column == null:
-        return
-
-    column.start_column(pos, damage, radius, _damage_tracking_key_hash, self, primary_target, true)
-
-func _spawn_resonance_focus(tower_positions: Array, focus_pos: Vector2) -> void:
-    var focus: Node = _get_or_create_effect(_resonance_focus_pool_id, RESONANCE_FOCUS_SCENE_PATH)
-    if focus == null:
-        return
-
-    focus.start_focus(tower_positions, focus_pos, RESONANCE_FOCUS_DURATION)
-
-func _spawn_resonance_burst(pos: Vector2) -> void:
+func _spawn_resonance_burst(pos: Vector2, radius: float = 95.0) -> void:
     var burst: Node = _get_or_create_effect(_resonance_burst_pool_id, RESONANCE_BURST_SCENE_PATH)
     if burst == null:
         return
 
-    burst.start_burst(pos, 34.0)
+    burst.start_burst(pos, radius)
 
 func _get_or_create_effect(pool_id: int, scene_path: String) -> Node:
     var main: Main = Utils.get_scene_node()
@@ -297,46 +394,99 @@ func _set_resonance_charge(charge: int) -> void:
     charges[player_index] = charge
     main.set_meta(RESONANCE_CHARGE_META, charges)
 
-func _reset_prism_body_visuals() -> void:
-    for wave in _aura_waves:
-        wave.modulate.a = 0.0
-        wave.scale = Vector2.ONE * 0.35
-    sprite.offset = _base_sprite_offset
-    _prism_aura.position = _base_aura_position
-    _muzzle.position = _base_muzzle_position
-
 func _setup_prism_body_visuals() -> void:
-    _base_sprite_offset = sprite.offset
-    _base_aura_position = _prism_aura.position
+    _base_sprite_position = sprite.position
     _base_muzzle_position = _muzzle.position
+    _base_shadow_scale = _shadow.scale
 
-func _start_attack_wave_boost() -> void:
-    _attack_wave_boost_left = ATTACK_WAVE_BOOST_DURATION
+func _reset_prism_body_visuals() -> void:
+    _anticipation_time = SHOOT_ANTICIPATION_DURATION
+    _recoil_time = RECOIL_KICK_DURATION
+    _recoil_dir = Vector2.ZERO
+    _recoil_distance = 0.0
+    _attack_pulse_left = 0.0
+    _resonance_pulse_left = 0.0
+    _lead_charge_left = 0.0
+    _resonance_ratio_smooth = 0.0
+    _tower_count_refresh_left = 0.0
+    _cached_prism_tower_count = 0
+    sprite.position = _base_sprite_position
+    sprite.scale = Vector2.ONE
+    sprite.rotation = 0.0
+    _muzzle.position = _base_muzzle_position
+    _shadow.scale = _base_shadow_scale
+    _muzzle_flare.modulate.a = 0.0
+    _shadow.visible = true
+
+func _trigger_attack_pulse(shot_dir: Vector2, kick_distance: float = 4.8) -> void:
+    _anticipation_time = SHOOT_ANTICIPATION_DURATION
+    _recoil_time = 0.0
+    _recoil_dir = -shot_dir if shot_dir.length_squared() > 0.001 else Vector2(0, -1)
+    _recoil_distance = kick_distance
+    _attack_pulse_left = ATTACK_PULSE_DURATION
 
 func _update_prism_body_visuals(delta: float) -> void:
-    _aura_time += delta
-    _attack_wave_boost_left = max(0.0, _attack_wave_boost_left - delta)
-    _update_visual_float()
-    _update_aura_waves()
+    if dead:
+        return
 
-func _update_visual_float() -> void:
-    var wave: float = sin(_aura_time * TAU / VISUAL_FLOAT_PERIOD)
-    var visual_offset: Vector2 = Vector2(0, wave * VISUAL_FLOAT_AMPLITUDE)
-    sprite.offset = _base_sprite_offset + visual_offset
-    _prism_aura.position = _base_aura_position + visual_offset
-    _muzzle.position = _base_muzzle_position + visual_offset
+    _visual_time += delta
+    _anticipation_time = min(SHOOT_ANTICIPATION_DURATION, _anticipation_time + delta)
+    _recoil_time = min(RECOIL_KICK_DURATION, _recoil_time + delta)
+    _attack_pulse_left = max(0.0, _attack_pulse_left - delta)
+    _resonance_pulse_left = max(0.0, _resonance_pulse_left - delta)
+    _lead_charge_left = max(0.0, _lead_charge_left - delta)
 
-func _update_aura_waves() -> void:
-    var boost: float = 0.0
-    if _attack_wave_boost_left > 0.0:
-        boost = _attack_wave_boost_left / ATTACK_WAVE_BOOST_DURATION
-    for i in range(_aura_waves.size()):
-        var wave: Sprite = _aura_waves[i]
-        var progress: float = fmod((_aura_time / AURA_WAVE_PERIOD) + AURA_WAVE_OFFSETS[i], 1.0)
-        var alpha_curve: float = sin(progress * PI)
-        var color_index: int = int(floor(fmod(_aura_time * 1.8 + float(i) * 1.6, float(AURA_WAVE_COLORS.size()))))
-        var color: Color = AURA_WAVE_COLORS[color_index]
-        color.a = min(0.42, alpha_curve * (0.12 + boost * 0.12))
-        wave.modulate = color
-        wave.scale = Vector2.ONE * (0.34 + boost * 0.08 + progress * (1.14 + boost * 0.18))
-        wave.rotation = progress * 0.12 + float(i) * 0.27
+    var attack_pulse: float = _attack_pulse_left / ATTACK_PULSE_DURATION
+    var resonance_pulse: float = _resonance_pulse_left / RESONANCE_PULSE_DURATION
+    var anticipation_charge: float = 0.0
+    if _anticipation_time < SHOOT_ANTICIPATION_DURATION:
+        anticipation_charge = sin((_anticipation_time / SHOOT_ANTICIPATION_DURATION) * PI * 0.5)
+    var lead_charge: float = 0.0
+    if _lead_charge_left > 0.0:
+        lead_charge = sin((1.0 - _lead_charge_left / _lead_charge_duration) * PI * 0.5)
+
+    _tower_count_refresh_left -= delta
+    if _tower_count_refresh_left <= 0.0:
+        _cached_prism_tower_count = _get_prism_tower_count()
+        _tower_count_refresh_left = 1.0
+
+    var has_resonance: float = 1.0 if _cached_prism_tower_count >= RESONANCE_MIN_TOWERS else 0.0
+    var target_ratio: float = 0.0
+    if has_resonance > 0.5:
+        target_ratio = clamp(float(_get_resonance_charge()) / float(RESONANCE_CHARGE_REQUIRED), 0.0, 1.0)
+        target_ratio = max(target_ratio, max(resonance_pulse, lead_charge))
+
+    var blend: float = 1.0 - exp(-delta * 10.0)
+    _resonance_ratio_smooth = lerp(_resonance_ratio_smooth, target_ratio, blend)
+
+    var float_phase: float = (_visual_time * TAU / VISUAL_FLOAT_PERIOD) + _phase_offset
+    var bob: float = sin(float_phase)
+    var offset: Vector2 = Vector2(0.0, bob * VISUAL_FLOAT_AMPLITUDE)
+
+    sprite.position = _base_sprite_position + offset
+    sprite.scale = Vector2.ONE
+    sprite.rotation = 0.0
+    _muzzle.position = _base_muzzle_position + offset
+
+    var exp_opacity: float = ProgressData.settings.explosion_opacity
+    var proj_opacity: float = ProgressData.settings.projectile_opacity
+
+    var shimmer_mat: ShaderMaterial = _crystal_shimmer.material
+    shimmer_mat.set_shader_param("phase", _visual_time + _phase_offset)
+    shimmer_mat.set_shader_param("energy", anticipation_charge * 0.55 + attack_pulse * 1.25 + resonance_pulse * 0.95 + lead_charge * 1.35)
+    shimmer_mat.set_shader_param("cast_phase", lerp(1.35, -0.25, attack_pulse))
+    shimmer_mat.set_shader_param("resonance", _resonance_ratio_smooth)
+    _crystal_shimmer.modulate.a = proj_opacity
+
+    var flare_strength: float = max(anticipation_charge * 0.52, max(pow(attack_pulse, 1.5), max(pow(resonance_pulse, 1.4), lead_charge * 0.90)))
+    _muzzle_flare.visible = flare_strength > 0.02
+    if _muzzle_flare.visible:
+        _muzzle_flare.modulate = Color(
+            1.0,
+            lerp(0.95, 0.99, max(resonance_pulse, lead_charge)),
+            lerp(0.86, 0.98, max(attack_pulse, anticipation_charge)),
+            clamp(flare_strength * 0.94 * exp_opacity, 0.0, 1.0)
+        )
+        var charge_tighten: float = 0.36 + (1.0 - anticipation_charge) * 0.22 if anticipation_charge > attack_pulse else 0.48 + (1.0 - flare_strength) * 0.36
+        _muzzle_flare.scale = Vector2.ONE * (charge_tighten + (resonance_pulse + lead_charge) * 0.28)
+        _muzzle_flare.rotation = _visual_time * 1.85

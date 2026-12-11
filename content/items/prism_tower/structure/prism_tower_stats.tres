@@ -6,19 +6,19 @@
 
 [resource]
 script = ExtResource( 1 )
-cooldown = 70
-damage = 10
+cooldown = 140
+damage = 20
 accuracy = 1.0
 crit_chance = 0.0
 crit_damage = 2.0
 min_range = 0
-max_range = 470
+max_range = 600
 knockback = 0
 knockback_piercing = 0.0
 can_have_positive_knockback = true
 can_have_negative_knockback = false
 effect_scale = 1.0
-scaling_stats = [ [ "stat_engineering", 0.8 ], [ "stat_fantasy_holy", 0.3 ] ]
+scaling_stats = [ [ "stat_engineering", 1.5 ], [ "stat_fantasy_holy", 1.2 ] ]
 lifesteal = 0.0
 shooting_sounds = [ ExtResource( 2 ), ExtResource( 3 ) ]
 sound_db_mod = -10
