@@ -55,7 +55,16 @@ func _on_OneSecondTimer_timeout() -> void:
     if healing > 0 and not dead and not cleaning_up and current_stats.health < max_stats.health:
         var _healed: int = on_healing_effect(healing)
 
+func hurt_area_entered_deferred(hitbox: Area2D) -> void:
+    if !is_instance_valid(hitbox):
+        return
+    if Utils.fa_is_plant_enemy(hitbox.from) and Utils.fa_has_tree_immunity(player_index):
+        return
+    .hurt_area_entered_deferred(hitbox)
+
 func take_damage(value: int, args: TakeDamageArgs) -> Array:
+    if Utils.fa_is_plant_enemy(args.from) and Utils.fa_has_tree_immunity(player_index):
+        return [0, 0, false]
     var take_damage_array: Array =.take_damage(value, args)
     _fantasy_damage_reflect(take_damage_array[0], args)
     _fantasy_loss_material_on_hit(take_damage_array[1])
@@ -303,7 +312,7 @@ func _fantasy_dmg_when_pickup_consumable(consumable_data: ConsumableData) -> voi
 
         if consumable_data.my_id_hash != consumable_id: continue
 
-        var enemies: Array = Utils.get_scene_node()._entity_spawner.get_all_enemies(false)
+        var enemies: Array = Utils.fa_collect_enemy_targets(player_index, Utils.get_scene_node()._entity_spawner.get_all_enemies(false))
 
         if enemies.empty(): return
 
@@ -317,17 +326,12 @@ func _fantasy_dmg_when_pickup_consumable(consumable_data: ConsumableData) -> voi
         var total_damage: int = Utils.ncl_get_dmg_with_scaling_stats(base_damage, scaling_stats, player_index)
         var damage_args: TakeDamageArgs = Utils.ncl_create_custom_damage_args(player_index, damage_color)
 
-        var processed_count = 0
-        for i in range(min(max_num, enemies.size())):
-            var enemy: Enemy = enemies[i]
-
-            if !is_instance_valid(enemy) or enemy.dead: continue
-
+        for enemy in enemies:
+            if max_num <= 0: break
+            if !Utils.fa_can_target_enemy(player_index, enemy): continue
             var take_damage_array: Array = enemy.take_damage(total_damage, damage_args)
             RunData.add_tracked_value(player_index, tracked_key, take_damage_array[1])
-            processed_count += 1
-
-            if processed_count >= max_num: break
+            max_num -= 1
 
 func _fantasy_lose_hp_per_second_min_hp() -> bool:
     var lose_hp_per_second_min_hp: int = RunData.get_player_effect(Utils.fantasy_lose_hp_per_second_min_hp_hash, player_index)

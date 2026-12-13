@@ -12,6 +12,12 @@ func init_base_stats(from_stats: WeaponStats, player_index: int, args: WeaponSer
         base_stats.accuracy += Utils.fa_get_curse_accuracy_loss(curse_per_accuracy_loss, player_index) / 100.0
     return base_stats
 
+func get_fire_puddle_burning_data(effects: Array, player_index: int) -> BurningData:
+    var data: BurningData = .get_fire_puddle_burning_data(effects, player_index)
+    if !is_instance_valid(data.from) and player_index >= 0 and player_index != RunData.DUMMY_PLAYER_INDEX:
+        data.from = Utils.get_scene_node()._players[player_index]
+    return data
+
 func init_structure_stats(from_stats: RangedWeaponStats, player_index: int, args: WeaponServiceInitStatsArgs = _init_stats_args_service) -> RangedWeaponStats:
     var structure_stats: RangedWeaponStats =.init_structure_stats(from_stats, player_index, args)
     structure_stats.scaling_stats = _fantasy_apply_structure_scaling_stat_effects(structure_stats.scaling_stats, player_index)
@@ -158,12 +164,12 @@ func fantasy_cannot_attack_while_stationary(weapon: Node) -> bool:
     return current_movement == Vector2.ZERO
 
 func fantasy_cannot_damage_tree(weapon: Node) -> void:
-    if !RunData.get_player_effect_bool(Utils.fantasy_cannot_damage_tree_hash, weapon._parent.player_index): return
+    if !Utils.fa_has_tree_immunity(weapon._parent.player_index): return
 
     weapon._range.collision_mask &= ~Utils.NEUTRAL_BIT
 
 func fantasy_should_ignore_tree_body(weapon: Node, body: Node) -> bool:
-    return RunData.get_player_effect_bool(Utils.fantasy_cannot_damage_tree_hash, weapon._parent.player_index) and (body is Neutral or Utils.plant_enemies_ids.has(body.get("enemy_id_hash")))
+    return Utils.fa_should_ignore_tree(weapon._parent.player_index, body)
 
 func fantasy_on_shoot(weapon: Node) -> void:
     _fantasy_reload_when_shoot(weapon)

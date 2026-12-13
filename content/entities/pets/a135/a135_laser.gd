@@ -47,11 +47,12 @@ func _physics_process(delta: float) -> void:
 
 
 func _damage_along_beam() -> void:
+    var owner_index: int = _get_player_index()
     var direction: Vector2 = Vector2.RIGHT.rotated(global_rotation)
     _beam_shape.extents = Vector2(_beam_length * 0.5, HIT_HALF_WIDTH)
     var beam_transform := Transform2D(global_rotation, global_position + direction * _beam_length * 0.5)
     for enemy in Utils.get_scene_node()._entity_spawner.get_all_enemies(false):
-        if !is_instance_valid(enemy) or enemy.dead or enemy._pending_die:
+        if !Utils.fa_can_target_enemy(owner_index, enemy):
             continue
         if enemy._hurtbox.is_disabled():
             continue

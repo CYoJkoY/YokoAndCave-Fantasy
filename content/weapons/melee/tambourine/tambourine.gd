@@ -67,7 +67,7 @@ func _trigger_shockwave(effect: Resource, impact_position: Vector2) -> void:
     var selection_radius_squared: float = float(effect.value2) * effect.value2
     var target_index = TARGET_INDEX.for_scene(main)
     for enemy in target_index.candidates(main, impact_position, abs(float(effect.value2))):
-        if not is_instance_valid(enemy) or enemy.dead:
+        if not Utils.fa_can_target_enemy(player_index, enemy):
             continue
         var offset: Vector2 = enemy.global_position - impact_position
         if offset.length_squared() <= selection_radius_squared:

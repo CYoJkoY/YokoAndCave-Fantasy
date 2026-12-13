@@ -41,7 +41,6 @@ func link(
     damage_scaling_stats: Array
 ) -> int:
     var true_damage: int = 0
-    if enemies.size() < 2: return true_damage
 
     width = _width
     jaggedness = _jaggedness
@@ -160,5 +159,5 @@ func _fantasy_subdivide_lightning(
 
 # ══════════════════════════════════════════ Method ══════════════════════════════════════════ #
 func fa_on_DurationTimerTimeout() -> void:
-    Utils.get_scene_node().add_node_to_pool(get_meta("pool_id"))
     reset()
+    Utils.get_scene_node().add_node_to_pool(self, get_meta("pool_id"))

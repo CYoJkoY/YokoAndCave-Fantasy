@@ -52,7 +52,7 @@ func install_script_extensions() -> void:
         # WEAPONS: Kou B Hand fixed self-loss
         # STATS: Holy[ 2/2 ]
         # EFFECTS: on_target_enemy_killed_buff_future_target_enemy[ 1/2 ]
-        #          cannot_damage_tree[ 1/5 ]
+        #          cannot_damage_tree (plant targeting, hits and burning)
 
         "player_run_data.gd",
         # SYSTEMS: Job[ 3/6 ]
@@ -60,6 +60,7 @@ func install_script_extensions() -> void:
 
         "services/utils.gd",
         # HASHES
+        # EFFECTS: cannot_damage_tree (ownership and target checks)
 
         "floating_text_manager.gd",
         # VISUALS: hitbox damage colors
@@ -80,6 +81,7 @@ func install_script_extensions() -> void:
         # SYSTEMS: Blessing Ritual[ 2/2 ]
 
         "player.gd",
+        # EFFECTS: cannot_damage_tree (incoming plant damage)
         # STATS: Soul[ 2/3 ]
         # CONSUMABLES: Attract Soul
         # EFFECTS: damage_clamp,
@@ -98,6 +100,11 @@ func install_script_extensions() -> void:
         # STATS: Crit Damage, %Pet Attack Speed
         # EFFECTS: crit_overflow
         #          structure_scaling_stats
+        #          cannot_damage_tree (fire puddle ownership)
+
+        "player_projectile.gd",
+        "burning_particles.gd",
+        # EFFECTS: cannot_damage_tree (bounce and burn spread)
 
         "weapon_data.gd",
         # EFFECTS: per-weapon cumulative growth ownership
@@ -122,7 +129,7 @@ func install_script_extensions() -> void:
         # EFFECTS: gain_stat_every_killed_enemies[ 2/3 ]
         #          reload_when_shoot[ 1/2 ]
         #          change_weapon_every_killed_enemies[ 1/2]
-        #          cannot_damage_tree[ 2/5 ]
+        #          cannot_damage_tree (melee targeting)
         #          reload_when_critically_hit[ 1/2 ]
         #          lightning_chain_on_hit[ 1/2 ]
         #          weapon_hit_proc[ 1/2 ]
@@ -131,7 +138,7 @@ func install_script_extensions() -> void:
         # EFFECTS: gain_stat_every_killed_enemies[ 3/3 ]
         #          reload_when_shoot[ 2/2 ]
         #          change_weapon_every_killed_enemies[ 2/2]
-        #          cannot_damage_tree[ 3/5 ]
+        #          cannot_damage_tree (ranged targeting)
         #          reload_when_critically_hit[ 2/2 ]
         #          lightning_chain_on_hit[ 2/2 ]
         #          weapon_hit_proc[ 2/2 ]
@@ -145,6 +152,7 @@ func install_script_extensions() -> void:
         #          limited_item_bonuses
 
         "turret.gd",
+        # EFFECTS: cannot_damage_tree (turret targeting)
         # EFFECTS: turret_can_pursue_target[ 1/3 ]
 
         "garden.gd",
@@ -181,13 +189,14 @@ func install_script_extensions() -> void:
         # EFFECTS: crit_overflow_stat
 
         "neutral.gd",
-        # EFFECTS: cannot_damage_tree[ 4/5 ]
+        # EFFECTS: cannot_damage_tree (tree hits and burning)
 
         "lootworm_target_behavior.gd",
         # ENEMIES: Plant Enemies[ 2/3 ]
-        # EFFECTS: cannot_damage_tree[ 5/5 ]
+        # EFFECTS: cannot_damage_tree (lootworm targeting)
 
         "lootworm.gd",
+        # EFFECTS: cannot_damage_tree (tree detection)
         # ENEMIES: Plant Enemies[ 3/3 ]
 
     ]

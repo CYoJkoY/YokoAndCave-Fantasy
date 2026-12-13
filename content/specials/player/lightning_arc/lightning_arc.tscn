@@ -26,3 +26,5 @@ material = SubResource( 2 )
 
 [node name="Timer" type="Timer" parent="."]
 one_shot = true
+
+[connection signal="timeout" from="Timer" to="." method="fa_on_DurationTimerTimeout"]

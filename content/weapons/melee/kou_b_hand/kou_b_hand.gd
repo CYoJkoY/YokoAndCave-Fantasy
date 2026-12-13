@@ -103,7 +103,7 @@ func _find_slam_target(main: Node, source: Node, origin: Vector2) -> Node:
     var nearest: Node = null
     var nearest_distance: float = TARGET_RANGE * TARGET_RANGE
     for enemy in index.candidates(main, origin, TARGET_RANGE):
-        if not is_instance_valid(enemy) or enemy == source or not (enemy is Enemy) or enemy.dead or enemy._pending_die or enemy.fa_has_forced_motion():
+        if enemy == source or not Utils.fa_can_target_enemy(player_index, enemy) or enemy.fa_has_forced_motion():
             continue
         var distance_squared: float = origin.distance_squared_to(enemy._hurtbox.global_position)
         if distance_squared < nearest_distance:

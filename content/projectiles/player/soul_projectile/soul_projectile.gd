@@ -63,7 +63,7 @@ func shoot() -> void:
 
 
 func fa_set_initial_homing_target(target) -> void:
-    _homing_target = target if is_instance_valid(target) and not target.dead else null
+    _homing_target = target if Utils.fa_can_target_enemy(player_index, target) else null
 
 
 func _physics_process(delta: float) -> void:

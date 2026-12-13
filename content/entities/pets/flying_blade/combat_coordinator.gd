@@ -557,8 +557,4 @@ func _try_shutdown_when_empty() -> void:
         shutdown()
 
 func _is_target_valid(target: Node) -> bool:
-    if !is_instance_valid(target):
-        return false
-    if not (target is Node2D):
-        return false
-    return !target.dead
+    return Utils.fa_can_target_enemy(player_index, target)

@@ -120,6 +120,7 @@ func _on_AnimationPlayer_animation_finished(anim_name: String) -> void:
         _animation_player.play("idle")
 
 func _on_TargetTriggerZone_body_entered(body):
+    if Utils.fa_should_ignore_tree(player_index, body): return
     if !_targets_in_range.has(body):
         _targets_in_range.push_back(body)
     _target_refresh_left = 0.0

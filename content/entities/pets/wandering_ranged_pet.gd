@@ -132,6 +132,7 @@ func _spawn_projectile(position: Vector2) -> void:
         WeaponService.spawn_projectile(position, _current_weapon_stats, proj_rotation, self , args)
 
 func _on_TargetTriggerZone_body_entered(body):
+    if Utils.fa_should_ignore_tree(player_index, body): return
     if !_targets_in_range.has(body):
         _targets_in_range.push_back(body)
     _target_refresh_left = 0.0

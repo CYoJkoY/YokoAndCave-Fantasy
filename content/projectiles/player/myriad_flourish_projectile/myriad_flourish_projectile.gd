@@ -154,6 +154,7 @@ func _on_Hitbox_hit_something(thing_hit: Node, damage_dealt: int) -> void:
 
     var nearby_targets = FANTASY_CHAIN_TARGET_SERVICE.collect_nearby_enemies(
         main,
+        player_index,
         global_position,
         [thing_hit],
         360.0,

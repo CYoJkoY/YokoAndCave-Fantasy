@@ -58,9 +58,7 @@ func _process_micro_homing(
 
 
 func _is_valid_homing_target(max_range: float, release_fov_deg: float) -> bool:
-	if not is_instance_valid(_homing_target):
-		return false
-	if "dead" in _homing_target and _homing_target.dead:
+	if not Utils.fa_can_target_enemy(player_index, _homing_target):
 		return false
 
 	var to_target: Vector2 = _homing_target.global_position - global_position
@@ -84,7 +82,7 @@ func _find_best_homing_target(max_range: float, acquire_fov_deg: float) -> Node:
 	var best_target: Node = null
 	var min_distance_squared: float = max_range * max_range
 	for enemy in target_index.candidates(main, global_position, max_range):
-		if not is_instance_valid(enemy) or not (enemy is Enemy) or enemy.dead:
+		if not Utils.fa_can_target_enemy(player_index, enemy):
 			continue
 		var to_enemy: Vector2 = enemy.global_position - global_position
 		var distance_squared: float = to_enemy.length_squared()

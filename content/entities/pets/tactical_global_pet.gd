@@ -131,7 +131,7 @@ func fa_get_highest_health_enemies(enemies: Array) -> Array:
     if target_limit == 0: return targets
 
     for enemy in enemies:
-        if !is_instance_valid(enemy) or !(enemy is Enemy) or enemy.dead or enemy._pending_die: continue
+        if !Utils.fa_can_target_enemy(player_index, enemy): continue
 
         var insert_index: int = targets.size()
         for i in range(targets.size()):
@@ -149,6 +149,6 @@ func fa_get_highest_health_enemies(enemies: Array) -> Array:
 
 func fa_has_valid_enemy() -> bool:
     for enemy in entity_spawner.get_all_enemies(false):
-        if is_instance_valid(enemy) and enemy is Enemy and !enemy.dead and !enemy._pending_die:
+        if Utils.fa_can_target_enemy(player_index, enemy):
             return true
     return false

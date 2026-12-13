@@ -48,7 +48,7 @@ func fire(player: Player, base_damage: int, scaling_stats: Array) -> void:
         RunData.add_tracked_value(player.player_index, Utils.item_fantasy_inmo_soul_crystal_hash, result[1])
 
 func _is_target(enemy) -> bool:
-    return (is_instance_valid(enemy) and not enemy.dead and not enemy._pending_die
+    return (Utils.fa_can_target_enemy(_player.player_index, enemy)
         and not enemy.is_queued_for_deletion() and not enemy._hurtbox.is_disabled())
 
 func _process(_delta: float) -> void:

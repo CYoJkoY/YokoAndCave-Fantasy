@@ -166,7 +166,7 @@ func _apply_trail_damage() -> void:
     var track_damage: bool = weapon_pos >= 0 and weapon_pos < RunData.get_player_weapons(_player_index).size()
 
     for enemy in enemies:
-        if not is_instance_valid(enemy) or enemy.dead or enemy._pending_die:
+        if not Utils.fa_can_target_enemy(_player_index, enemy):
             continue
         var collision: CollisionShape2D = enemy._hurtbox._collision
         if collision.disabled:

@@ -5,6 +5,14 @@ const TURRET_BASE_SPEED = 225
 func _physics_process(delta: float) -> void:
     _fantasy_pursue_target(delta)
 
+func _on_Range_body_entered(body: Node) -> void:
+    if !Utils.fa_should_ignore_tree(player_index, body):
+        ._on_Range_body_entered(body)
+
+func _on_Range_body_exited(body: Node) -> void:
+    if body.is_connected("died", self, "on_target_died"):
+        ._on_Range_body_exited(body)
+
 # ══════════════════════════════════════════ Custom ══════════════════════════════════════════ #
 func _fantasy_pursue_target(delta: float) -> void:
     if !get_meta("can_pursue", true) or \

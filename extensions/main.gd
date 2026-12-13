@@ -270,7 +270,11 @@ func _fantasy_projectiles_on_enemy_death(enemy: Enemy) -> void:
         var effect_items: Array = RunData.get_player_effect(Utils.fantasy_projectile_on_enemy_death_hash, player.player_index)
         for effect in effect_items:
             if !Utils.get_chance_success(effect.value / 100.0): continue
-            var target: Enemy = Utils.fa_get_highest_health_enemy(_entity_spawner.get_all_enemies(false), enemy) if effect.target_highest_health else _entity_spawner.get_rand_enemy(enemy)
+            var target: Enemy
+            if effect.target_highest_health:
+                target = Utils.fa_get_highest_health_enemy(player.player_index, _entity_spawner.get_all_enemies(false), enemy)
+            else:
+                target = Utils.fa_get_random_enemy(player.player_index, _entity_spawner.enemies, [enemy])
             if target == null: continue
             var stats: RangedWeaponStats = WeaponService.init_ranged_stats(effect.weapon_stats, player.player_index, true)
             var direction: float = (target.global_position - enemy.global_position).angle()

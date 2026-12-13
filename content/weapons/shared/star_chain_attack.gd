@@ -41,8 +41,7 @@ func _hit_chain_target(target: Unit, _previous: Vector2) -> void:
 
 
 func _valid_target(target: Node) -> bool:
-    return is_instance_valid(target) and target is Enemy and not target.dead and not target._pending_die \
-        and not WeaponService.fantasy_should_ignore_tree_body(_weapon, target)
+    return Utils.fa_can_target_enemy(_weapon.player_index, target)
 
 
 func _get_chain_lifetime() -> float:

@@ -1,16 +1,18 @@
 extends "res://entities/units/neutral/neutral.gd"
 
 # ══════════════════════════════════════════ Extension ══════════════════════════════════════════ #
-func _on_Hurtbox_area_entered(hitbox: Area2D) -> void:
-    _fantasy_cannot_damage_tree(hitbox)
-    ._on_Hurtbox_area_entered(hitbox)
+func hurt_area_entered_deferred(hitbox: Area2D) -> void:
+    if !is_instance_valid(hitbox):
+        return
 
-# ══════════════════════════════════════════ Custom ══════════════════════════════════════════ #
-func _fantasy_cannot_damage_tree(hitbox: Area2D) -> void:
-    if !is_instance_valid(hitbox) or \
-    !is_instance_valid(hitbox.from) or \
-    hitbox.from.player_index == -1 or \
-    hitbox.from.player_index == RunData.DUMMY_PLAYER_INDEX: return
+    if !Utils.fa_is_tree_immune_source(hitbox.from):
+        .hurt_area_entered_deferred(hitbox)
 
-    var player_index: int = hitbox.from.player_index
-    if RunData.get_player_effect_bool(Utils.fantasy_cannot_damage_tree_hash, player_index): hitbox.ignored_objects.append(self )
+func apply_burning(burning_data: BurningData, source: Node = null) -> void:
+    if !Utils.fa_is_tree_immune_source(source if is_instance_valid(source) else burning_data.from):
+        .apply_burning(burning_data, source)
+
+func take_damage(value: int, args: TakeDamageArgs) -> Array:
+    if Utils.fa_has_tree_immunity(args.from_player_index):
+        return [0, 0, false]
+    return .take_damage(value, args)

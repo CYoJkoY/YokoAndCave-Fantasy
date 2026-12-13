@@ -3,12 +3,16 @@ extends "res://entities/units/target_behavior/lootworm_target_behavior.gd"
 # ══════════════════════════════════════════ Extension ══════════════════════════════════════════ #
 func init(parent: Node) -> Node:
     .init(parent)
-    var _error: int = _entity_spawner.connect("enemy_spawned", self , "fa_on_plant_enemy_spawned")
+    if !_entity_spawner.is_connected("enemy_respawned", self, "_fantasy_on_plant_enemy_available"):
+        var _error: int = _entity_spawner.connect("enemy_respawned", self, "_fantasy_on_plant_enemy_available")
+        _error = _entity_spawner.connect("enemy_charmed", self, "_fantasy_on_enemy_charmed")
     return self
 
 func update_target():
+    if Utils.fa_has_tree_immunity(_parent.player_index):
+        fa_update_target_gold()
+        return
     if _fantasy_update_target_plant_enemy(): return
-    if _fantasy_update_cannot_damage_tree(): return
     .update_target()
 
 func on_gold_spawned():
@@ -16,50 +20,35 @@ func on_gold_spawned():
     .on_gold_spawned()
 
 func on_neutral_spawned(entity: Entity):
+    if Utils.fa_has_tree_immunity(_parent.player_index): return
     if fa_cleanup_previous_plant_enemy_target(): return
     .on_neutral_spawned(entity)
 
 # ══════════════════════════════════════════ Custom ══════════════════════════════════════════ #    
 func _fantasy_update_target_plant_enemy() -> bool:
-    if RunData.get_player_effect_bool(Utils.fantasy_cannot_damage_tree_hash, _parent.player_index): return false
-
-    var enemy_list: Array = _entity_spawner.plant_enemies
-    var alive_enemies: Array = []
-
     _fantasy_clear_current_target()
-
-    for enemy in enemy_list:
-        if !enemy.dead:
-            alive_enemies.append(enemy)
-
+    var alive_enemies: Array = Utils.fa_collect_enemy_targets(_parent.player_index, _entity_spawner.plant_enemies)
     if alive_enemies.empty(): return false
     _parent.current_target = _get_nearest_target(alive_enemies, _get_targets_of_other_lootworms())
-
-    if _parent.current_target != null and !_parent.current_target.is_connected("died", self , "fa_on_dead_plant_enemy"):
-        var _error = _parent.current_target.connect("died", self , "fa_on_dead_plant_enemy")
-        emit_signal("target_found", self )
-        return true
-    return false
-
-func _fantasy_update_cannot_damage_tree() -> bool:
-    if !RunData.get_player_effect_bool(Utils.fantasy_cannot_damage_tree_hash, _parent.player_index): return false
-
-    fa_update_target_gold()
+    if _parent.current_target == null: return false
+    var _error = _parent.current_target.connect("died", self, "fa_on_dead_plant_enemy")
+    emit_signal("target_found", self)
     return true
 
 # ══════════════════════════════════════════ Method ══════════════════════════════════════════ #
 func fa_cleanup_previous_plant_enemy_target() -> bool:
-    if !(_parent.current_target is Enemy) or !Utils.plant_enemies_ids.has(_parent.current_target.enemy_id_hash): return false
+    if !Utils.fa_is_plant_enemy(_parent.current_target): return false
     
     _fantasy_clear_current_target()
     return true
 
-func fa_on_plant_enemy_spawned(enemy: Enemy) -> void:
-    if !Utils.plant_enemies_ids.has(enemy.enemy_id_hash): return
+func _fantasy_on_plant_enemy_available(enemy: Enemy) -> void:
+    if Utils.fa_is_plant_enemy(enemy) and Utils.fa_can_target_enemy(_parent.player_index, enemy):
+        _fantasy_clear_current_target()
 
-    if _parent.current_target == null: return
-
-    _fantasy_clear_current_target()
+func _fantasy_on_enemy_charmed(enemy: Enemy) -> void:
+    if _parent.current_target == enemy:
+        _fantasy_clear_current_target()
 
 func fa_on_dead_plant_enemy(_entity: Entity, _die_args: Entity.DieArgs) -> void:
     _fantasy_clear_current_target()

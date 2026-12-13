@@ -637,8 +637,7 @@ func _has_target() -> bool:
 
 
 func _can_target(enemy: Node2D) -> bool:
-    return is_instance_valid(enemy) and enemy is Enemy and not enemy.dead and not enemy._pending_die \
-        and not enemy._prevent_targeting and not enemy._is_charmed and not enemy._hurtbox.is_disabled()
+    return Utils.fa_can_target_enemy(player_index, enemy) and not enemy._prevent_targeting and not enemy._hurtbox.is_disabled()
 
 
 func _target_position(enemy: Node2D) -> Vector2:

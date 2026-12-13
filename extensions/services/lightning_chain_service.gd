@@ -88,31 +88,31 @@ static func spawn_lightning_chain(
 	damage_scaling_stats: Array,
 	arc_scene_path: String
 ) -> int:
-	if main == null or !is_instance_valid(first_target):
+	if main == null or !is_instance_valid(first_target) or chain_targets <= 0:
 		return 0
 
-	var arc_pool_id: int = Keys.generate_hash(arc_scene_path)
-	var arc: Node = main.get_node_from_pool(arc_pool_id, main._effects)
-
-	if !is_instance_valid(arc):
-		arc = load(arc_scene_path).instance()
-		main.add_effect(arc)
-		arc.set_meta("pool_id", arc_pool_id)
-
 	var chain_enemies: Array = [first_target]
-	var all_enemies: Array = main._entity_spawner.get_all_enemies(false)
-	var available: Array = all_enemies.duplicate()
-	available.erase(first_target)
+	var available: Array = Utils.fa_collect_enemy_targets(player_index, main._entity_spawner.get_all_enemies(false), first_target)
 
 	var current_pos: Vector2 = first_target.global_position
 	for _i in range(chain_targets):
 		var next_target = Utils.get_nearest_no_max_no_dist(available, current_pos)
-		if next_target == null or !is_instance_valid(next_target) or next_target.dead:
+		if next_target == null:
 			break
 
 		chain_enemies.append(next_target)
 		current_pos = next_target.global_position
 		available.erase(next_target)
+
+	if chain_enemies.size() < 2:
+		return 0
+
+	var arc_pool_id: int = Keys.generate_hash(arc_scene_path)
+	var arc: Node = main.get_node_from_pool(arc_pool_id, main._effects)
+	if !is_instance_valid(arc):
+		arc = load(arc_scene_path).instance()
+		main.add_effect(arc)
+		arc.set_meta("pool_id", arc_pool_id)
 
 	return arc.link(
 		chain_enemies,

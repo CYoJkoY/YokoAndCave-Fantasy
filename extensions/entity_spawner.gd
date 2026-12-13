@@ -116,6 +116,6 @@ func _fantasy_target_enemy_killed(enemy: Enemy, args: Entity.DieArgs) -> void:
 
 # ══════════════════════════════════════════ Method ══════════════════════════════════════════ #
 func fa_add_plant_enemy_on_enemy_respawned(enemy: Enemy) -> void:
-    if !Utils.plant_enemies_ids.has(enemy.enemy_id_hash): return
+    if !Utils.fa_is_plant_enemy(enemy) or enemy._is_charmed: return
 
     plant_enemies.append(enemy)

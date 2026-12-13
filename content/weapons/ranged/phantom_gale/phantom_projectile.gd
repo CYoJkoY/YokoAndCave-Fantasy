@@ -146,8 +146,7 @@ func _start_flight() -> void:
 
 
 func _target_is_valid() -> bool:
-    return is_instance_valid(_target) and _target is Enemy and not _target.dead \
-        and not _target._pending_die and not _target.is_queued_for_deletion() \
+    return Utils.fa_can_target_enemy(player_index, _target) and not _target.is_queued_for_deletion() \
         and global_position.distance_squared_to(_target.global_position) <= float(_max_range * _max_range)
 
 
@@ -158,9 +157,7 @@ func _find_target() -> Node:
         if cell[0] > best_distance:
             break
         for enemy in cell[1]:
-            if not is_instance_valid(enemy) or enemy.dead or enemy._pending_die:
-                continue
-            if WeaponService.fantasy_should_ignore_tree_body(_hitbox.from, enemy):
+            if not Utils.fa_can_target_enemy(player_index, enemy):
                 continue
             var distance: float = global_position.distance_squared_to(enemy.global_position)
             if distance <= best_distance:

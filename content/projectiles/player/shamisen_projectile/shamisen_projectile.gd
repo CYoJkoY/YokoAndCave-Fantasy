@@ -71,7 +71,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _advance_chain(delta: float) -> void:
-    if not is_instance_valid(_target) or _target.dead or _hitbox.ignored_objects.has(_target):
+    if not Utils.fa_can_target_enemy(player_index, _target) or _hitbox.ignored_objects.has(_target):
         _visual.finish_link(global_position)
         if not _start_next_leg(null):
             return
@@ -120,7 +120,7 @@ func _find_next_target() -> Node:
         if cell[0] > best_distance:
             break
         for enemy in cell[1]:
-            if not is_instance_valid(enemy) or enemy.dead or _hitbox.ignored_objects.has(enemy):
+            if not Utils.fa_can_target_enemy(player_index, enemy) or _hitbox.ignored_objects.has(enemy):
                 continue
             var distance: float = global_position.distance_squared_to(enemy.global_position)
             if distance < best_distance:

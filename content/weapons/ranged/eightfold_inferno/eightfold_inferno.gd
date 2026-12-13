@@ -146,7 +146,7 @@ func get_trail_targets(main: Node) -> Array:
         _target_frame = frame
         _trail_targets.clear()
         for enemy in main._entity_spawner.get_all_enemies(false):
-            if not is_instance_valid(enemy) or enemy.dead or enemy._pending_die:
+            if not Utils.fa_can_target_enemy(player_index, enemy):
                 continue
             var collision: CollisionShape2D = enemy._hurtbox._collision
             if collision.disabled:

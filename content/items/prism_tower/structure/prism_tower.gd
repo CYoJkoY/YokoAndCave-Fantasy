@@ -303,10 +303,10 @@ func _get_scatter_radius() -> float:
 
 func _get_nearby_targets(center: Vector2, excluded: Array, radius: float, max_count: int) -> Array:
     var main: Main = Utils.get_scene_node()
-    return FANTASY_CHAIN_TARGET_SERVICE.collect_nearby_enemies(main, center, excluded, radius, max_count)
+    return FANTASY_CHAIN_TARGET_SERVICE.collect_nearby_enemies(main, player_index, center, excluded, radius, max_count)
 
 func _is_valid_enemy(node: Node) -> bool:
-    return is_instance_valid(node) and node is Enemy and !node.dead
+    return Utils.fa_can_target_enemy(player_index, node)
 
 func _get_player_prism_towers() -> Array:
     var result: Array = []

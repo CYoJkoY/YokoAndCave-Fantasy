@@ -27,6 +27,7 @@ static func get_scaled_target_count_text(
 
 static func collect_nearby_enemies(
 	main: Main,
+	player_index: int,
 	center: Vector2,
 	excluded: Array,
 	radius: float,
@@ -44,7 +45,7 @@ static func collect_nearby_enemies(
 	var result_distances: Array = []
 	var radius_squared: float = radius * radius
 	for enemy in main._entity_spawner.get_all_enemies(false):
-		if !_is_valid_enemy(enemy):
+		if !Utils.fa_can_target_enemy(player_index, enemy):
 			continue
 		if excluded_ids.has(enemy.get_instance_id()):
 			continue
@@ -66,6 +67,3 @@ static func collect_nearby_enemies(
 			result_distances.pop_back()
 
 	return result
-
-static func _is_valid_enemy(node: Node) -> bool:
-	return is_instance_valid(node) and node is Enemy and !node.dead

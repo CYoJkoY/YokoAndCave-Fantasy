@@ -134,7 +134,7 @@ func _find_best_homing_target() -> Node:
         if cell[0] > best_distance:
             break
         for enemy in cell[1]:
-            if not is_instance_valid(enemy) or not (enemy is Enemy) or enemy.dead or _hitbox.ignored_objects.has(enemy):
+            if not Utils.fa_can_target_enemy(player_index, enemy) or _hitbox.ignored_objects.has(enemy):
                 continue
             var offset: Vector2 = enemy.global_position - global_position
             var distance: float = offset.length_squared()
@@ -151,7 +151,7 @@ func _find_best_homing_target() -> Node:
 
 
 func _is_valid_homing_target() -> bool:
-    if not is_instance_valid(_homing_target) or _homing_target.dead or _hitbox.ignored_objects.has(_homing_target):
+    if not Utils.fa_can_target_enemy(player_index, _homing_target) or _hitbox.ignored_objects.has(_homing_target):
         return false
     return global_position.distance_squared_to(_homing_target.global_position) <= HOMING_RELEASE_RANGE * HOMING_RELEASE_RANGE
 

@@ -10,6 +10,7 @@ var _main: Node = null
 var _pool_id: int = 0
 var _velocity: Vector2 = Vector2.ZERO
 var _target: Node = null
+var _player_index: int
 var _slow_percent: float = 35.0
 var _applies_slow: bool = false
 var _opacity: float = 1.0
@@ -39,6 +40,7 @@ func launch(
 	_pool_id = pool_id
 	_opacity = FANTASY_PROJECTILE_VISUAL_UTILS.get_opacity()
 	_secondary_damage = SECONDARY_DAMAGE.new(source, damage, Color("#98fb10"))
+	_player_index = source.from.player_index
 	_slow_percent = slow_percent
 	_applies_slow = applies_slow
 	_target = target_enemy
@@ -60,7 +62,9 @@ func _physics_process(delta: float) -> void:
 	_elapsed += delta
 	var progress = clamp(_elapsed / _lifetime, 0.0, 1.0)
 
-	if is_instance_valid(_target) and _target is Enemy and not _target.dead:
+	if _target != null and not Utils.fa_can_target_enemy(_player_index, _target):
+		_target = null
+	if _target != null:
 		var to_target = (_target.global_position - global_position).normalized()
 		_velocity = _velocity.linear_interpolate(to_target * 720.0, delta * 7.5)
 
@@ -79,10 +83,6 @@ func _physics_process(delta: float) -> void:
 
 
 func _hit_enemy(enemy: Enemy) -> void:
-	if enemy.dead:
-		_finish()
-		return
-
 	var damage_dealt: int = _secondary_damage.deal(enemy)
 
 	if damage_dealt > 0 and not enemy._pending_die and _applies_slow:
@@ -94,6 +94,8 @@ func _hit_enemy(enemy: Enemy) -> void:
 
 func _finish() -> void:
 	set_physics_process(false)
+	_target = null
+	_secondary_damage = null
 	visible = false
 	_particles.emitting = false
 	if _main != null and is_instance_valid(_main):

@@ -33,15 +33,6 @@ var fantasy_projectile_on_enemy_death_hash: int = Keys.generate_hash("fantasy_pr
 var fantasy_xp_on_consumable_hash: int = Keys.generate_hash("fantasy_xp_on_consumable")
 var fantasy_fractional_xp_hash: int = Keys.generate_hash("fantasy_fractional_xp")
 
-func fa_get_highest_health_enemy(enemies: Array, excluded_enemy: Node = null) -> Enemy:
-    var target: Enemy = null
-    for enemy in enemies:
-        if !is_instance_valid(enemy) or enemy == excluded_enemy or enemy.dead or enemy.current_stats.health <= 0:
-            continue
-        if target == null or enemy.current_stats.health > target.current_stats.health:
-            target = enemy
-    return target
-
 func fa_get_curse_accuracy_loss(curse_per_point: int, player_index: int) -> int:
     return -int(max(0.0, get_stat(Keys.stat_curse_hash, player_index)) / curse_per_point)
 
@@ -207,6 +198,54 @@ var plant_enemies_ids: Array = [
     fantasy_vine_stranger_hash,
     fantasy_flower_spirit_hash,
 ]
+
+func fa_has_tree_immunity(player_index: int) -> bool:
+    return player_index >= 0 and player_index != RunData.DUMMY_PLAYER_INDEX and RunData.get_player_effect_bool(fantasy_cannot_damage_tree_hash, player_index)
+
+func fa_is_plant_enemy(body) -> bool:
+    return is_instance_valid(body) and body is Enemy and plant_enemies_ids.has(body.enemy_id_hash)
+
+func fa_should_ignore_tree(player_index: int, body: Node) -> bool:
+    return (body is Neutral or fa_is_plant_enemy(body)) and fa_has_tree_immunity(player_index)
+
+func fa_can_target_enemy(player_index: int, enemy) -> bool:
+    if !is_instance_valid(enemy) or !(enemy is Enemy) or enemy.dead or enemy._pending_die or enemy._is_charmed:
+        return false
+    return !plant_enemies_ids.has(enemy.enemy_id_hash) or !fa_has_tree_immunity(player_index)
+
+func fa_get_random_enemy(player_index: int, enemies: Array, excluded: Array) -> Enemy:
+    var target: Enemy = get_rand_element(enemies)
+    if fa_can_target_enemy(player_index, target) and !excluded.has(target):
+        return target
+
+    target = null
+    var count: int = 0
+    for enemy in enemies:
+        if !fa_can_target_enemy(player_index, enemy) or excluded.has(enemy):
+            continue
+        count += 1
+        if count == 1 or randi_range(1, count) == 1:
+            target = enemy
+    return target
+
+func fa_collect_enemy_targets(player_index: int, enemies: Array, excluded: Enemy = null) -> Array:
+    var targets: Array = []
+    for enemy in enemies:
+        if enemy != excluded and fa_can_target_enemy(player_index, enemy):
+            targets.append(enemy)
+    return targets
+
+func fa_get_highest_health_enemy(player_index: int, enemies: Array, excluded: Enemy = null) -> Enemy:
+    var target: Enemy = null
+    for enemy in enemies:
+        if enemy == excluded or !fa_can_target_enemy(player_index, enemy) or enemy.current_stats.health <= 0:
+            continue
+        if target == null or enemy.current_stats.health > target.current_stats.health:
+            target = enemy
+    return target
+
+func fa_is_tree_immune_source(source) -> bool:
+    return is_instance_valid(source) and "player_index" in source and fa_has_tree_immunity(source.player_index)
 
 # Characters
 var character_fantasy_princess_hash = Keys.generate_hash("character_fantasy_princess")

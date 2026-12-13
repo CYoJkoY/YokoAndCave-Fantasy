@@ -18,8 +18,6 @@ func init(
 ) -> void:
     .init(zone_min_pos, zone_max_pos, p_players_ref, entity_spawner_ref)
     _fantasy_buff_future_target()
-    if Utils.plant_enemies_ids.has(enemy_id_hash):
-        _fantasy_cannot_tree_damage()
 
 func respawn() -> void:
     _fantasy_clear_control()
@@ -28,46 +26,88 @@ func respawn() -> void:
         _fantasy_control.respawn()
     FANTASY_ENEMY_SPEED_MODIFIER_SERVICE.clear_pooled_state(self)
     _fantasy_buff_future_target()
-    if Utils.plant_enemies_ids.has(enemy_id_hash):
-        _fantasy_cannot_tree_damage()
 
 func update_target() -> void:
-    .update_target()
-    if not _is_charmed:
-        _fantasy_prioritize_howling_pet()
-    if Utils.plant_enemies_ids.has(enemy_id_hash):
-        _fantasy_update_cannot_tree_damage_target()
+    var previous_target = current_target
+    if _is_charmed:
+        .update_target()
+        if previous_target != current_target:
+            _fantasy_disconnect_target(previous_target)
+        return
 
-func _fantasy_prioritize_howling_pet() -> void:
-    var target: Node2D = null
+    var filter_players: bool = Utils.fa_is_plant_enemy(self) and RunData.get_players_effect_bool(Utils.fantasy_cannot_damage_tree_hash)
+    if !filter_players:
+        .update_target()
+
+    var priority_pet: Node2D = null
+    var priority_distance: float = INF
     var nearest_distance: float = INF
+    if filter_players:
+        current_target = null
+
     for pet in _entity_spawner_ref.targetable_pets:
-        if pet.dead or not pet.has_meta("fantasy_priority_target") or not can_target_pet(pet):
+        var priority: bool = pet.has_meta("fantasy_priority_target")
+        if pet.dead or (!filter_players and !priority) or !can_target_pet(pet):
             continue
         var distance: float = global_position.distance_squared_to(pet.global_position)
-        if distance < nearest_distance:
+        if priority and distance < priority_distance:
+            priority_pet = pet
+            priority_distance = distance
+        if filter_players and distance < nearest_distance:
+            current_target = pet
             nearest_distance = distance
-            target = pet
-    if target == null or target == current_target:
+
+    if filter_players:
+        for player in players_ref:
+            if player.dead or Utils.fa_has_tree_immunity(player.player_index):
+                continue
+            var distance: float = global_position.distance_squared_to(player.global_position)
+            if distance < nearest_distance:
+                current_target = player
+                nearest_distance = distance
+        for effect_behavior in effect_behaviors.get_children():
+            effect_behavior.update_target()
+
+    if priority_pet != null and priority_pet != current_target:
+        if !filter_players and current_target != previous_target:
+            _fantasy_disconnect_target(current_target)
+        current_target = priority_pet
+    if previous_target != current_target:
+        _fantasy_disconnect_target(previous_target)
+    if !filter_players and priority_pet == null:
         return
-    if is_instance_valid(current_target) and current_target.is_connected("died", self, "_on_target_died"):
-        current_target.disconnect("died", self, "_on_target_died")
-    current_target = target
-    if not current_target.is_connected("died", self, "_on_target_died"):
+    if is_instance_valid(current_target) and !current_target.is_connected("died", self, "_on_target_died"):
         current_target.connect("died", self, "_on_target_died")
 
+func _fantasy_disconnect_target(target) -> void:
+    if is_instance_valid(target) and target.is_connected("died", self, "_on_target_died"):
+        target.disconnect("died", self, "_on_target_died")
 
 func is_playing_shoot_animation() -> bool:
-    var is_playing_shoot: bool =.is_playing_shoot_animation()
-    if Utils.plant_enemies_ids.has(enemy_id_hash):
-        is_playing_shoot = _fantasy_is_playing_shoot_animation_cannot_tree_damage(is_playing_shoot)
+    if current_target == null and Utils.fa_is_plant_enemy(self):
+        return true
+    return .is_playing_shoot_animation()
 
-    return is_playing_shoot
+func shoot() -> void:
+    if current_target == null and Utils.fa_is_plant_enemy(self):
+        return
+    .shoot()
 
-func _on_Hurtbox_area_entered(hitbox: Area2D) -> void:
-    if Utils.plant_enemies_ids.has(enemy_id_hash):
-        _fantasy_cannot_damage_tree(hitbox)
-    ._on_Hurtbox_area_entered(hitbox)
+func hurt_area_entered_deferred(hitbox: Area2D) -> void:
+    if !is_instance_valid(hitbox):
+        return
+    if !Utils.fa_is_plant_enemy(self) or !Utils.fa_is_tree_immune_source(hitbox.from):
+        .hurt_area_entered_deferred(hitbox)
+
+func apply_burning(burning_data: BurningData, source: Node = null) -> void:
+    if Utils.fa_is_plant_enemy(self) and Utils.fa_is_tree_immune_source(source if is_instance_valid(source) else burning_data.from):
+        return
+    .apply_burning(burning_data, source)
+
+func take_damage(value: int, args: TakeDamageArgs) -> Array:
+    if Utils.fa_is_plant_enemy(self) and Utils.fa_has_tree_immunity(args.from_player_index):
+        return [0, 0, false]
+    return .take_damage(value, args)
 
 func get_stats_value() -> int:
     var value: int =.get_stats_value()
@@ -176,10 +216,12 @@ func _fantasy_clear_control() -> void:
         _fantasy_control.cancel_for_pool()
 
 func die(args: Entity.DieArgs = Utils.default_die_args) -> void:
+    _fantasy_disconnect_target(current_target)
     _fantasy_clear_control()
     .die(args)
 
 func despawn() -> void:
+    _fantasy_disconnect_target(current_target)
     _fantasy_clear_control()
     .despawn()
 
@@ -227,48 +269,6 @@ func _fantasy_buff_future_target() -> void:
         fa_apply_stat_to_both(Utils.FANTASY_ENEMY_SPEED, bonus_stats[1])
         fa_apply_stat_to_both(Utils.FANTASY_ENEMY_DAMAGE, bonus_stats[2])
         fa_apply_stat_to_both(Utils.FANTASY_ENEMY_ARMOR, bonus_stats[3])
-
-func _fantasy_cannot_tree_damage() -> void:
-    for player_index in range(players_ref.size()):
-        if !RunData.get_player_effect_bool(Utils.fantasy_cannot_damage_tree_hash, player_index):
-            continue
-
-        _hitbox.ignored_objects.append(players_ref[player_index])
-
-func _fantasy_update_cannot_tree_damage_target() -> void:
-    for player_index in range(players_ref.size()):
-        if !RunData.get_player_effect_bool(Utils.fantasy_cannot_damage_tree_hash, player_index):
-            continue
-
-        if current_target != players_ref[player_index]:
-            continue
-
-        current_target.disconnect("died", self, "_on_target_died")
-        current_target = null
-        break
-
-func _fantasy_is_playing_shoot_animation_cannot_tree_damage(is_playing_shoot: bool) -> bool:
-    for player_index in range(players_ref.size()):
-        if !RunData.get_player_effect_bool(Utils.fantasy_cannot_damage_tree_hash, player_index):
-            continue
-
-        if current_target == null:
-            update_target()
-            return true
-
-    return is_playing_shoot
-
-func _fantasy_cannot_damage_tree(hitbox: Area2D) -> void:
-    if (
-        not is_instance_valid(hitbox)
-        or not is_instance_valid(hitbox.from)
-        or hitbox.from.player_index == -1
-        or hitbox.from.player_index == RunData.DUMMY_PLAYER_INDEX
-    ): return
-
-    var player_index: int = hitbox.from.player_index
-    if RunData.get_player_effect_bool(Utils.fantasy_cannot_damage_tree_hash, player_index):
-        hitbox.ignored_objects.append(self)
 
 # ══════════════════════════════════════════ Method ══════════════════════════════════════════ #
 func fa_apply_stat_to_both(target_stat: int, value: int) -> void:

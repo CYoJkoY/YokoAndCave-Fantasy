@@ -159,9 +159,7 @@ func _find_target() -> Node:
     var target: Node = null
     var nearest: float = float(_max_range) * float(_max_range)
     for enemy in _target_index.candidates(_main, global_position, _max_range):
-        if not is_instance_valid(enemy) or enemy.dead or enemy._pending_die or _hitbox.ignored_objects.has(enemy):
-            continue
-        if WeaponService.fantasy_should_ignore_tree_body(_hitbox.from, enemy):
+        if not Utils.fa_can_target_enemy(player_index, enemy) or _hitbox.ignored_objects.has(enemy):
             continue
         var distance: float = global_position.distance_squared_to(enemy.global_position)
         if distance <= nearest:
