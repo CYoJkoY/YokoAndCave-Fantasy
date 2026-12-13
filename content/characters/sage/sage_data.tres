@@ -1,4 +1,4 @@
-[gd_resource type="Resource" load_steps=40 format=2]
+[gd_resource type="Resource" load_steps=39 format=2]
 
 [ext_resource path="res://items/characters/character_data.gd" type="Script" id=1]
 [ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/characters/sage/sage_icon.webp" type="Texture" id=2]
@@ -7,7 +7,6 @@
 [ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/characters/sage/sage_effect_1.tres" type="Resource" id=5]
 [ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/characters/sage/sage_effect_2.tres" type="Resource" id=6]
 [ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/characters/sage/sage_effect_3.tres" type="Resource" id=7]
-[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/characters/sage/sage_effect_4.tres" type="Resource" id=8]
 [ext_resource path="res://weapons/ranged/crossbow/1/crossbow_data.tres" type="Resource" id=9]
 [ext_resource path="res://weapons/melee/dagger/1/dagger_data.tres" type="Resource" id=10]
 [ext_resource path="res://weapons/ranged/double_barrel_shotgun/1/double_barrel_shotgun_data.tres" type="Resource" id=11]
@@ -50,7 +49,7 @@ icon = ExtResource( 2 )
 name = "CHARACTER_FANTASY_SAGE"
 tier = 0
 value = 1
-effects = [ ExtResource( 4 ), ExtResource( 5 ), ExtResource( 6 ), ExtResource( 7 ), ExtResource( 8 ) ]
+effects = [ ExtResource( 4 ), ExtResource( 5 ), ExtResource( 6 ), ExtResource( 7 ) ]
 tracking_text = ""
 is_lockable = true
 unlock_codex_descr_after_get_it = 1

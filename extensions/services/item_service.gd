@@ -132,7 +132,7 @@ func _fantasy_rebuild_jobs_by_stage() -> void:
         var job_stage: int = job.stage
         jobs_by_stage[job_stage].append(job)
 
-func _fantasy_get_job_way_order() -> Array:
+func _fantasy_get_job_ways() -> Array:
     return [
         Utils.job_fantasy_elemental_hash,
         Utils.job_fantasy_engineering_hash,
@@ -173,27 +173,11 @@ func _fantasy_get_icon_for_limited_shop_item(icon, character: CharacterData, sho
     return icon
 
 # ══════════════════════════════════════════ Method ══════════════════════════════════════════ #
-func fa_get_jobs(stage: int, number: int = Utils.LARGE_NUMBER, way: int = Keys.empty_hash) -> Array:
-    var source: Array = jobs_by_stage.get(stage, [])
-    var candidates: Array = []
-    if way == Keys.empty_hash:
-        candidates = source.duplicate()
-    else:
-        for job in source:
-            if job.upgrade_id_hash != way and \
-            job.upgrade_id_hash != Utils.job_fantasy_universal_hash: continue
-
-            candidates.append(job)
-
-    var count = min(number, candidates.size())
-    candidates.shuffle()
-    return candidates.slice(0, count - 1)
-
 func fa_get_sorted_jobs_for_menu(stage: int) -> Array:
     var source: Array = jobs_by_stage.get(stage, [])
     var result: Array = []
 
-    for way_hash in _fantasy_get_job_way_order():
+    for way_hash in _fantasy_get_job_ways():
         for job in source:
             if job.upgrade_id_hash != way_hash: continue
 
@@ -201,98 +185,39 @@ func fa_get_sorted_jobs_for_menu(stage: int) -> Array:
 
     return result
 
-func fa_get_job_candidates(stage: int, number: int = Utils.LARGE_NUMBER, guaranteed_way: int = Keys.empty_hash) -> Array:
-    var candidates: Array = jobs_by_stage.get(stage, []).duplicate()
-    var result: Array = []
-
-    candidates.shuffle()
-    if guaranteed_way != Keys.empty_hash:
-        var guaranteed_candidates: Array = []
-        for job in candidates:
-            if job.upgrade_id_hash == guaranteed_way:
-                guaranteed_candidates.append(job)
-
-        guaranteed_candidates.shuffle()
-        if !guaranteed_candidates.empty():
-            result.append(guaranteed_candidates[0])
-
-    for job in candidates:
-        if result.has(job): continue
-
-        result.append(job)
-        if result.size() >= number: break
-
-    return result
-
 func fa_get_job_candidates_for_player(stage: int, number: int, player_index: int) -> Array:
-    if stage == 0:
-        return fa_get_job_candidates(0, number)
+    var owned: Dictionary = RunData.players_data[player_index].jobs
+    var excluded_ids: Dictionary = {}
+    for job in owned.values():
+        excluded_ids[job.my_id] = true
 
-    var s1_job: UpgradeData = RunData.fa_get_current_job(0, player_index)
+    var way: int = Keys.empty_hash
+    if stage == 1:
+        # The regular S1 choice determines progression unless it was skipped.
+        var s1_job: UpgradeData = owned.get(RunData.FantasyJobSlot.S1)
+        if s1_job == null:
+            s1_job = owned.get(RunData.FantasyJobSlot.EXTRA_S1)
+        if s1_job == null:
+            way = Utils.job_fantasy_universal_hash
+        elif _fantasy_get_job_ways().has(s1_job.upgrade_id_hash):
+            way = s1_job.upgrade_id_hash
+
     var candidates: Array = []
-    if s1_job == null or s1_job.upgrade_id_hash == Utils.job_fantasy_universal_hash:
-        candidates = fa_get_jobs(1, Utils.LARGE_NUMBER, Utils.job_fantasy_universal_hash)
+    var same_way: Array = []
+    for job in jobs_by_stage.get(stage, []):
+        if excluded_ids.has(job.my_id): continue
+        if way != Keys.empty_hash and job.upgrade_id_hash != Utils.job_fantasy_universal_hash:
+            if job.upgrade_id_hash != way: continue
+            same_way.append(job)
+        candidates.append(job)
+        excluded_ids[job.my_id] = true
 
-    elif Utils.fa_is_damage_job_way(s1_job.upgrade_id_hash) or s1_job.upgrade_id_hash in [Utils.job_fantasy_luck_hash, Utils.job_fantasy_holy_hash, Utils.job_fantasy_curse_hash]:
-        return _fantasy_get_mixed_s2_candidates(s1_job.upgrade_id_hash, number, player_index)
-
-    else:
-        candidates = fa_get_job_candidates(1, Utils.LARGE_NUMBER)
-
-    return _fantasy_exclude_current_s2_jobs(candidates, number, player_index)
-
-func _fantasy_exclude_current_s2_jobs(candidates: Array, number: int, player_index: int) -> Array:
-    var result: Array = []
-    var current_jobs: Array = [
-        RunData.fa_get_current_job(1, player_index),
-        RunData.fa_get_current_job(2, player_index),
-    ]
-    var current_job_ids: Array = []
-    for current_job in current_jobs:
-        if current_job != null:
-            current_job_ids.append(current_job.my_id)
-
-    for job in candidates:
-        if current_job_ids.has(job.my_id): continue
-        if result.has(job): continue
-
-        result.append(job)
-        if result.size() >= number: break
-
-    return result
-
-func _fantasy_get_mixed_s2_candidates(way_hash: int, number: int, player_index: int) -> Array:
-    var source: Array = _fantasy_exclude_current_s2_jobs(
-        jobs_by_stage.get(1, []).duplicate(),
-        Utils.LARGE_NUMBER,
-        player_index
-    )
-    var guaranteed_way_jobs: Array = []
-    var random_pool: Array = []
-
-    for job in source:
-        if job.upgrade_id_hash == way_hash:
-            guaranteed_way_jobs.append(job)
-        elif job.upgrade_id_hash == Utils.job_fantasy_universal_hash:
-            random_pool.append(job)
-
-    guaranteed_way_jobs.shuffle()
-
-    var result: Array = []
-    if !guaranteed_way_jobs.empty():
-        result.append(guaranteed_way_jobs[0])
-
-    for job in guaranteed_way_jobs:
-        if result.has(job):
-            continue
-        random_pool.append(job)
-
-    random_pool.shuffle()
-    for job in random_pool:
-        if result.has(job):
-            continue
-        result.append(job)
-        if result.size() >= number:
-            return result
-
-    return result
+    # Reserve one matching S2 job, then draw from both pools.
+    candidates.shuffle()
+    if !same_way.empty():
+        var first = same_way[randi() % same_way.size()]
+        candidates.erase(first)
+        candidates.push_front(first)
+    if candidates.size() > number:
+        candidates.resize(number)
+    return candidates

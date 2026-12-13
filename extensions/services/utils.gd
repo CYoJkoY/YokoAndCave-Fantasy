@@ -45,14 +45,6 @@ func fa_get_highest_health_enemy(enemies: Array, excluded_enemy: Node = null) ->
 func fa_get_curse_accuracy_loss(curse_per_point: int, player_index: int) -> int:
     return -int(max(0.0, get_stat(Keys.stat_curse_hash, player_index)) / curse_per_point)
 
-func fa_is_damage_job_way(way_hash: int) -> bool:
-    return [
-        job_fantasy_elemental_hash,
-        job_fantasy_engineering_hash,
-        job_fantasy_melee_hash,
-        job_fantasy_ranged_hash,
-    ].has(way_hash)
-
 # Stats
 var stat_fantasy_holy_hash: int = Keys.generate_hash("stat_fantasy_holy")
 var stat_fantasy_soul_hash: int = Keys.generate_hash("stat_fantasy_soul")
@@ -75,6 +67,8 @@ var fantasy_erosion_can_crit_hash: int = Keys.generate_hash("fantasy_erosion_can
 var fantasy_erosion_speed_hash: int = Keys.generate_hash("fantasy_erosion_speed")
 var fantasy_periodic_elites_hash: int = Keys.generate_hash("fantasy_periodic_elites")
 var fantasy_xp_gain_on_elite_kill_hash: int = Keys.generate_hash("fantasy_xp_gain_on_elite_kill")
+var fantasy_extra_s1_job_wave_one_hash: int = Keys.generate_hash("fantasy_extra_s1_job_wave_one")
+var fantasy_job_count_hash: int = Keys.generate_hash("fantasy_job_count")
 var fantasy_normal_elite_crates_hash: int = Keys.generate_hash("fantasy_normal_elite_crates")
 var fantasy_extra_elites_next_wave_hash: int = Keys.generate_hash("fantasy_extra_elites_next_wave")
 var fantasy_extra_curse_item_hash: int = Keys.generate_hash("fantasy_extra_curse_item")

@@ -437,6 +437,7 @@ translation_keys_needing_operator = {
 "effect_fantasy_gain_stat_every_killed_enemies": [ 0 ],
 "effect_fantasy_gain_stat_for_every_limited_item": [ 1 ],
 "effect_fantasy_gain_temp_stat_every_killed_enemies": [ 0 ],
+"effect_fantasy_xp_per_job": [ 0, 4 ],
 "effect_fantasy_limited_item_bonuses": [ 0, 3 ],
 "effect_fantasy_on_target_enemy_killed_buff_future_target_enemy": [ 4 ],
 "effect_fantasy_slow_cursed_enemy": [ 0 ],
@@ -452,6 +453,7 @@ translation_keys_needing_operator = {
 "stat_fantasy_soul": [ 0 ]
 }
 translation_keys_needing_percent = {
+"effect_fantasy_xp_per_job": [ 0, 4 ],
 "effect_fantasy_base_chance_drop_soul": [ 0 ],
 "effect_fantasy_modric_madrid": [ 0 ],
 "effect_fantasy_autumn_fruit": [ 2, 4 ],

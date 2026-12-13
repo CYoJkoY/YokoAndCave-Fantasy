@@ -15,7 +15,7 @@ func serialize() -> Dictionary:
     var serialized: Dictionary =.serialize()
 
     var serialized_jobs: Dictionary = {}
-    for job_stage in jobs: serialized_jobs[job_stage] = jobs[job_stage].serialize()
+    for job_slot in jobs: serialized_jobs[job_slot] = jobs[job_slot].serialize()
 
     serialized.jobs = serialized_jobs
     serialized.fantasy_synthesis_pity_data = fantasy_synthesis_pity_data.duplicate()
@@ -25,8 +25,8 @@ func serialize() -> Dictionary:
 func deserialize(data: Dictionary): # ! Avoid class problem
     .deserialize(data)
 
-    for job_stage in data.get("jobs", {}):
-        var serialized_job_data = data.jobs[job_stage]
+    for job_slot in data.get("jobs", {}):
+        var serialized_job_data = data.jobs[job_slot]
         if !(serialized_job_data is Dictionary): continue
 
         var serialized_job: Dictionary = serialized_job_data
@@ -37,8 +37,9 @@ func deserialize(data: Dictionary): # ! Avoid class problem
         if job_data != null:
             job_data = job_data.duplicate()
             job_data.deserialize_and_merge(serialized_job)
-            jobs[int(job_stage)] = job_data
+            jobs[int(job_slot)] = job_data
 
+    effects[Utils.fantasy_job_count_hash] = jobs.size()
     fantasy_synthesis_pity_data = data.get("fantasy_synthesis_pity_data", {}).duplicate()
 
     return self
@@ -90,6 +91,8 @@ static func init_effects() -> Dictionary:
             Utils.fantasy_erosion_can_crit_hash: 0,
             Utils.fantasy_periodic_elites_hash: [],
             Utils.fantasy_xp_gain_on_elite_kill_hash: 0,
+            Utils.fantasy_extra_s1_job_wave_one_hash: 0,
+            Utils.fantasy_job_count_hash: 0,
             Utils.fantasy_normal_elite_crates_hash: 0,
             Utils.fantasy_extra_elites_next_wave_hash: 0,
             Utils.fantasy_extra_curse_item_hash: [],

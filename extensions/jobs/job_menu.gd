@@ -23,9 +23,7 @@ onready var jobs_conts: Array = [
 ]
 
 var scene_before_created: Node = null
-var _job_ui_1: Array = [null, null, null, null]
-var _job_ui_2: Array = [null, null, null, null]
-var _job_ui_3: Array = [null, null, null, null]
+var _job_uis: Array = []
 var _jobs1: Array = [null, null, null, null]
 var _jobs2: Array = [null, null, null, null]
 var _job_elements_hovered: Array = [null, null, null, null]
@@ -70,9 +68,8 @@ func _ready():
 
     for player_index in range(RunData.get_player_count()):
         var job_player_cont: VBoxContainer = job_player_conts[player_index]
-        _job_ui_1[player_index] = job_player_cont.get_child(0)
-        _job_ui_2[player_index] = job_player_cont.get_child(1)
-        _job_ui_3[player_index] = job_player_cont.get_child(2)
+        # Keep slot order even when the extra S1 card is moved to the front.
+        _job_uis.append(job_player_cont.get_children())
 
         var jobs_cont = jobs_conts[player_index]
         _jobs1[player_index] = jobs_cont.get_child(0)
@@ -134,12 +131,18 @@ func show() -> void:
     _fantasy_focus_control(cross_button)
 
 func update_jobs() -> void:
-    var job_uis: Array = [_job_ui_1, _job_ui_2, _job_ui_3]
     for player_index in range(RunData.get_player_count()):
-        for job_stage in range(job_uis.size()):
-            var job_data: UpgradeData = RunData.fa_get_current_job(job_stage, player_index)
-            if job_data:
-                job_uis[job_stage][player_index].set_job(job_data, player_index)
+        var job_uis: Array = _job_uis[player_index]
+        for job_slot in RunData.FantasyJobSlot.values():
+            var job_data: UpgradeData = RunData.fa_get_current_job(job_slot, player_index)
+            if job_data == null: continue
+            if job_slot == RunData.FantasyJobSlot.EXTRA_S1 and job_uis.size() == job_slot:
+                var extra_ui = preload("res://mods-unpacked/YokoAndCave-Fantasy/extensions/jobs/job_ui.tscn").instance()
+                extra_ui.size_flags_vertical = SIZE_EXPAND_FILL
+                job_player_conts[player_index].add_child(extra_ui)
+                job_player_conts[player_index].move_child(extra_ui, 0)
+                job_uis.append(extra_ui)
+            job_uis[job_slot].set_job(job_data, player_index)
 
         var jobs1: InventoryContainer = _jobs1[player_index]
         var jobs2: InventoryContainer = _jobs2[player_index]

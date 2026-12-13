@@ -380,16 +380,16 @@ func _fantasy_connect_effect() -> void:
     var _error_on_soul_effect: int = RunData.connect("on_soul_effect", self , "fa_on_soul_effect")
 
 func _fantasy_queue_job_upgrades() -> void:
+    var job_stage: int
+    match RunData.current_wave:
+        1, 5: job_stage = 0
+        10, 15: job_stage = 1
+        _: return
+
     for player_index in range(_players.size()):
         if RunData.fa_has_pending_job_selection(player_index): continue
-
-        if RunData.current_wave == 5:
-            if !RunData.fa_has_s1_job(player_index):
-                fa_queue_job_selection(player_index, 0)
-
-        elif RunData.current_wave == 10 or RunData.current_wave == 15:
-            if RunData.fa_get_s2_job_count(player_index) < 2:
-                fa_queue_job_selection(player_index, 1)
+        if RunData.fa_get_next_job_slot(job_stage, player_index) == -1: continue
+        fa_queue_job_selection(player_index, job_stage)
 
 func _fantasy_clear_job_process_icons() -> void:
     for player_index in range(_things_to_process_player_containers.size()):
