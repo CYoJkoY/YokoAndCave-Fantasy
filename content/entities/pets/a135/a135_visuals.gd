@@ -7,6 +7,9 @@ const FLASH = preload("res://mods-unpacked/YokoAndCave-Fantasy/content/entities/
 const HALO = preload("res://mods-unpacked/YokoAndCave-Fantasy/content/entities/pets/a135/art/a135_halo.webp")
 const RING = preload("res://mods-unpacked/YokoAndCave-Fantasy/content/entities/pets/a135/art/a135_ring.webp")
 const CHARGE_DOT = preload("res://mods-unpacked/YokoAndCave-Fantasy/content/entities/pets/a135/art/a135_charge_dot.webp")
+const CHARGE_STREAMS = preload("res://mods-unpacked/YokoAndCave-Fantasy/content/entities/pets/a135/art/a135_charge_streams.webp")
+const MUZZLE_BURST = preload("res://mods-unpacked/YokoAndCave-Fantasy/content/entities/pets/a135/art/a135_muzzle_burst.webp")
+const TRACER = preload("res://mods-unpacked/YokoAndCave-Fantasy/content/entities/pets/a135/art/a135_tracer.webp")
 const MAX_SPARKS: int = 32
 const ECHO_COUNT: int = 3
 const ECHO_DURATION: float = 0.40
@@ -30,7 +33,6 @@ var _flash_left: float = 0.0
 var _laser_flash: bool = false
 var _sniper_blend: float = 0.0
 var _charge: float = 0.0
-var _charging: bool = false
 var _shots: int = 0
 var _facing: float = 1.0
 var _blink_left: float = 0.0
@@ -54,7 +56,7 @@ onready var _muzzle: Position2D = $WeaponRig/Muzzle
 onready var _shadow: Sprite = $Shadow
 onready var _energy: Node2D = $WeaponRig/Energy
 
-# ══════════════════════════════════════════ Animation ══════════════════════════════════════════ #
+# 鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲 Animation 鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲 #
 func _ready() -> void:
     CHARGE_DOT.flags = CHARGE_DOT.flags | Texture.FLAG_FILTER
     var echo_root := Node2D.new()
@@ -79,6 +81,10 @@ func sync_weapon_outline(source: ShaderMaterial) -> void:
         part.material.set_shader_param("texture_size", part.texture.get_size())
 
 
+func get_aim_origin() -> Vector2:
+    return _rig.global_position
+
+
 func get_muzzle_position() -> Vector2:
     return _muzzle.global_position
 
@@ -92,6 +98,7 @@ func hide_weapon() -> void:
 
 
 func reset() -> void:
+    settle()
     _rig.show()
     _recoil_age = 1.0
     _body_facing = _facing
@@ -100,13 +107,7 @@ func reset() -> void:
     _turning = false
     _idle_blend = 0.0
     _ready_pose = 0.0
-    _flash_left = 0.0
     _sniper_blend = 0.0
-    _charge = 0.0
-    _charging = false
-    _shots = 0
-    _sparks.clear()
-    _clear_motion()
     _reset_inertia()
     _float_strength = 1.0
     _body.modulate = Color.white
@@ -115,12 +116,9 @@ func reset() -> void:
     _body.rotation = 0.0
     _rifle.modulate.a = 1.0
     _sniper.modulate.a = 0.0
-    _energy.update()
-    update()
 
 
 func settle() -> void:
-    _charging = false
     _charge = 0.0
     _shots = 0
     _flash_left = 0.0
@@ -130,12 +128,12 @@ func settle() -> void:
     update()
 
 
-func animate(delta: float, velocity: Vector2, aim: float, charge: float, charging: bool, shots: int, relaxed: bool = false) -> void:
+func animate(delta: float, velocity: Vector2, aim: float, charge: float, shots: int, relaxed: bool = false) -> void:
+    var charging: bool = shots == A135_EFFECT.RIFLE_SHOTS
     var redraw_body: bool = shots != _shots or !_sparks.empty()
-    var redraw_energy: bool = charging or _charging or _flash_left > 0.0
+    var redraw_energy: bool = charging or _shots == A135_EFFECT.RIFLE_SHOTS or _flash_left > 0.0
     _phase += delta
     _charge = charge
-    _charging = charging
     _shots = shots
     _recoil_age += delta
     var recoil_duration: float = 0.46 if _laser_flash else 0.20
@@ -313,18 +311,26 @@ func _update_motion(delta: float, charging: bool) -> void:
 func kick(laser: bool) -> void:
     _laser_flash = laser
     _recoil_age = 0.0
-    _flash_left = 0.22 if laser else 0.075
+    _flash_left = _flash_duration()
     var origin: Vector2 = _muzzle.global_position
     var direction: Vector2 = Vector2.RIGHT.rotated(_rig.global_rotation)
-    for i in range(10 if laser else 3):
+    var spark_count: int = 5 if laser else 2
+    for i in range(spark_count):
         if _sparks.size() >= MAX_SPARKS:
             _sparks.pop_front()
-        _sparks.append({"position": origin, "velocity": direction.rotated(rand_range(-1.3, 1.3)) * rand_range(125.0, 320.0) * (1.25 if laser else 1.0),
-            "life": 0.28 + i * 0.012, "total": 0.28 + i * 0.012})
+        var spread: float = rand_range(-0.55, 0.55) if laser else rand_range(-1.1, 1.1)
+        var speed: float = rand_range(170.0, 360.0) if laser else rand_range(125.0, 280.0)
+        var life: float = (0.20 + rand_range(0.0, 0.12)) if laser else (0.18 + i * 0.02)
+        _sparks.append({"position": origin, "velocity": direction.rotated(spread) * speed,
+            "life": life, "total": life, "laser": laser})
     _energy.update()
     update()
 
-# ══════════════════════════════════════════ Procedural VFX ══════════════════════════════════════════ #
+
+func _flash_duration() -> float:
+    return 0.26 if _laser_flash else 0.075
+
+
 func _draw() -> void:
     for i in range(A135_EFFECT.RIFLE_SHOTS):
         var angle: float = -PI * 0.90 + i * 0.15
@@ -336,31 +342,68 @@ func _draw() -> void:
     for spark in _sparks:
         var point: Vector2 = to_local(spark.position)
         var fade: float = spark.life / spark.total
-        draw_line(point, point - spark.velocity.normalized() * 10.0 * fade, Color(0.63, 1.0, 1.0, fade), 1.5, true)
+        var is_laser: bool = spark.laser
+        var streak_w: float = (22.0 if is_laser else 13.0) * (0.45 + fade * 0.55)
+        var streak_h: float = (7.0 if is_laser else 4.5) * (0.50 + fade * 0.50)
+        draw_set_transform(point, spark.velocity.angle(), Vector2.ONE)
+        draw_texture_rect(TRACER, Rect2(-streak_w * 0.65, -streak_h * 0.5, streak_w, streak_h), false, Color(0.75, 0.99, 1.0, fade * 0.92))
+    if !_sparks.empty():
+        draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func draw_energy(canvas: Node2D) -> void:
-    if _charging:
-        var radius: float = lerp(46.0, 15.0, _charge)
-        canvas.draw_texture_rect(HALO, Rect2(-52, -52, 104, 104), false, Color(1, 1, 1, 0.25 + _charge * 0.65))
-        var core_size: float = lerp(18.0, 34.0, _charge)
-        canvas.draw_texture_rect(FLASH, Rect2(Vector2.ONE * -core_size * 0.5, Vector2.ONE * core_size), false, Color(1, 1, 1, _charge))
-        canvas.draw_set_transform(Vector2.ZERO, _phase * 3.0, Vector2.ONE)
-        canvas.draw_texture_rect(RING, Rect2(-radius, -radius, radius * 2.0, radius * 2.0), false, Color(1, 1, 1, 0.8))
-        for i in range(5):
-            var angle: float = _phase * 4.0 + i * TAU / 5.0
-            var point: Vector2 = Vector2.RIGHT.rotated(angle) * (radius + 6.0)
-            canvas.draw_line(point, point * 0.65, Color(0.65, 1.0, 1.0, 0.5 + _charge * 0.5), 1.5, true)
-        canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-        var line_alpha: float = 0.12 + _charge * 0.36
-        for i in range(13):
-            var start: float = 22.0 + i * 26.0
-            canvas.draw_line(Vector2(start, 0), Vector2(start + 13.0, 0), Color(0.8, 1.0, 1.0, line_alpha), 1.0, true)
+    if _shots == A135_EFFECT.RIFLE_SHOTS:
+        _draw_charge(canvas)
     if _flash_left > 0.0:
-        var duration: float = 0.22 if _laser_flash else 0.075
-        var fade: float = _flash_left / duration
-        var size: Vector2 = Vector2(132, 104) if _laser_flash else Vector2(68, 42)
-        canvas.draw_texture_rect(FLASH, Rect2(-size * 0.5, size), false, Color(1, 1, 1, fade))
-        if _laser_flash:
-            var radius: float = (1.0 - fade) * 82.0 + 10.0
-            canvas.draw_texture_rect(RING, Rect2(-radius, -radius, radius * 2.0, radius * 2.0), false, Color(1, 1, 1, fade * 0.8))
+        _draw_flash(canvas)
+
+
+func _draw_charge(canvas: Node2D) -> void:
+    var charge_ease: float = smoothstep(0.0, 1.0, _charge)
+    var lock_in: float = smoothstep(0.72, 1.0, _charge)
+
+    var halo_size: float = lerp(44.0, 80.0, charge_ease)
+    canvas.draw_texture_rect(HALO, Rect2(-halo_size * 0.5, -halo_size * 0.5, halo_size, halo_size), false, Color(0.70, 0.97, 1.0, 0.18 + charge_ease * 0.52))
+
+    for k in range(2):
+        var start_t: float = 0.0 if k == 0 else 0.24
+        var end_t: float = 0.86 if k == 0 else 1.0
+        if _charge < start_t or _charge > end_t:
+            continue
+        var t: float = (_charge - start_t) / (end_t - start_t)
+        var pull: float = smoothstep(0.0, 1.0, t)
+        var stream_size: float = lerp(132.0, 22.0, pull)
+        var rot: float = float(k) * 1.65 + pull * 0.38
+        var fade_in: float = smoothstep(0.0, 0.26, t)
+        var fade_out: float = 1.0 - smoothstep(0.74, 1.0, t)
+        var alpha: float = fade_in * fade_out * (0.55 + charge_ease * 0.38)
+        canvas.draw_set_transform(Vector2.ZERO, rot, Vector2.ONE)
+        canvas.draw_texture_rect(CHARGE_STREAMS, Rect2(-stream_size * 0.5, -stream_size * 0.5, stream_size, stream_size), false, Color(0.85, 0.99, 1.0, alpha))
+
+    var ring_r: float = lerp(36.0, 10.0, charge_ease)
+    canvas.draw_set_transform(Vector2.ZERO, -charge_ease * 0.65, Vector2.ONE)
+    canvas.draw_texture_rect(RING, Rect2(-ring_r, -ring_r, ring_r * 2.0, ring_r * 2.0), false, Color(0.80, 0.99, 1.0, 0.24 + charge_ease * 0.52))
+    canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+    var core_w: float = lerp(14.0, 42.0, charge_ease) + lock_in * 14.0
+    var core_h: float = lerp(12.0, 28.0, charge_ease) + lock_in * 9.0
+    canvas.draw_texture_rect(FLASH, Rect2(-core_w * 0.5, -core_h * 0.5, core_w, core_h), false, Color(1.0, 1.0, 1.0, 0.22 + charge_ease * 0.72))
+
+
+func _draw_flash(canvas: Node2D) -> void:
+    var fade: float = _flash_left / _flash_duration()
+    var progress: float = 1.0 - fade
+    if _laser_flash:
+        var blast_fade: float = pow(fade, 1.25)
+        var bloom_size: float = lerp(68.0, 112.0, progress)
+        canvas.draw_texture_rect(HALO, Rect2(-bloom_size * 0.36, -bloom_size * 0.5, bloom_size, bloom_size), false, Color(0.60, 0.96, 1.0, blast_fade * 0.75))
+        var burst_w: float = lerp(164.0, 108.0, progress)
+        var burst_h: float = lerp(122.0, 62.0, progress)
+        canvas.draw_texture_rect(MUZZLE_BURST, Rect2(-burst_w * 0.271, -burst_h * 0.5, burst_w, burst_h), false, Color(1.0, 1.0, 1.0, blast_fade))
+        var disc_r: float = 12.0 + pow(progress, 0.58) * 52.0
+        canvas.draw_set_transform(Vector2(6.0 + progress * 12.0, 0.0), 0.0, Vector2(0.30, 1.12))
+        canvas.draw_texture_rect(RING, Rect2(-disc_r, -disc_r, disc_r * 2.0, disc_r * 2.0), false, Color(0.84, 0.99, 1.0, fade * 0.82))
+        canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+    else:
+        var size := Vector2(56, 36)
+        canvas.draw_texture_rect(FLASH, Rect2(-size * 0.5, size), false, Color(1, 1, 1, fade * 0.88))

@@ -2,15 +2,15 @@
 
 importer="texture"
 type="StreamTexture"
-path="res://.import/a135_shadow.webp-320004005435bd7babbf5fea090b337a.stex"
+path="res://.import/a135_charge_streams.webp-851e9997d50c0464cd33039f109db43e.stex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://mods-unpacked/YokoAndCave-Fantasy/content/entities/pets/a135/art/a135_shadow.webp"
-dest_files=[ "res://.import/a135_shadow.webp-320004005435bd7babbf5fea090b337a.stex" ]
+source_file="res://mods-unpacked/YokoAndCave-Fantasy/content/entities/pets/a135/art/a135_charge_streams.webp"
+dest_files=[ "res://.import/a135_charge_streams.webp-851e9997d50c0464cd33039f109db43e.stex" ]
 
 [params]
 
