@@ -1,6 +1,6 @@
 [gd_resource type="Resource" load_steps=3 format=2]
 
-[ext_resource path="res://projectiles/bullet_medical/turret_healing/bullet_turret_healing.tscn" type="PackedScene" id=1]
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/projectiles/pet/nightingale_projectile/nightingale_heal_projectile.tscn" type="PackedScene" id=1]
 [ext_resource path="res://weapons/weapon_stats/ranged_weapon_stats.gd" type="Script" id=10]
 
 [resource]
@@ -14,7 +14,7 @@ min_range = 0
 max_range = 500
 knockback = 0
 knockback_piercing = 0.0
-can_have_positive_knockback = true
+can_have_positive_knockback = false
 can_have_negative_knockback = false
 effect_scale = 1.0
 scaling_stats = [ [ "stat_elemental_damage", 0.05 ] ]
@@ -33,7 +33,7 @@ piercing = 0
 piercing_dmg_reduction = 0.5
 bounce = 0
 bounce_dmg_reduction = 0.5
-can_bounce = true
-projectile_speed = 1500
+can_bounce = false
+projectile_speed = 760
 increase_projectile_speed_with_range = false
 projectile_scene = ExtResource( 1 )

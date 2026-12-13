@@ -1,0 +1,35 @@
+[gd_scene load_steps=6 format=2]
+
+[ext_resource path="res://projectiles/player_projectile.tscn" type="PackedScene" id=1]
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/projectiles/pet/nightingale_projectile/nightingale_heal_orb.webp" type="Texture" id=2]
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/projectiles/pet/nightingale_projectile/nightingale_heal_projectile.gd" type="Script" id=3]
+
+[sub_resource type="CanvasItemMaterial" id=1]
+blend_mode = 1
+
+[sub_resource type="CircleShape2D" id=2]
+radius = 72.0
+
+[node name="NightingaleHealProjectile" instance=ExtResource( 1 )]
+script = ExtResource( 3 )
+
+[node name="Sprite" parent="." index="0"]
+position = Vector2( 0, 0 )
+scale = Vector2( 0.42, 0.42 )
+texture = ExtResource( 2 )
+
+[node name="Aura" type="Sprite" parent="Sprite"]
+modulate = Color( 0.55, 1, 0.72, 0.45 )
+show_behind_parent = true
+material = SubResource( 1 )
+scale = Vector2( 1.5, 1.5 )
+texture = ExtResource( 2 )
+
+[node name="Hitbox" parent="." index="1"]
+collision_layer = 16
+
+[node name="Collision" parent="Hitbox" index="0"]
+position = Vector2( 0, 0 )
+shape = SubResource( 2 )
+
+[editable path="Hitbox"]

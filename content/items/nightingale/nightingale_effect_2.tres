@@ -1,8 +1,9 @@
-[gd_resource type="Resource" load_steps=4 format=2]
+[gd_resource type="Resource" load_steps=5 format=2]
 
 [ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/entities/pets/nightingale/nightingale_weapon_stats.tres" type="Resource" id=1]
 [ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/entities/pets/nightingale/scene/nightingale.tscn" type="PackedScene" id=2]
-[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/extensions/effects/ranged_pet/ranged_pet_effect.gd" type="Script" id=3]
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/items/nightingale/nightingale_effect.gd" type="Script" id=3]
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/entities/pets/nightingale/nightingale_dash_stats.tres" type="Resource" id=4]
 
 [resource]
 script = ExtResource( 3 )
@@ -16,3 +17,4 @@ custom_args = [  ]
 scene = ExtResource( 2 )
 is_structure = false
 weapon_stats = ExtResource( 1 )
+dash_weapon_stats = ExtResource( 4 )
