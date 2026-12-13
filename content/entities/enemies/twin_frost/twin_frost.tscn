@@ -390,6 +390,7 @@ slow_field_scene = ExtResource( 5 )
 cooldown = 99999
 slow_field_duration = 2.0
 speed_reduction = 0.75
+size = 1.375
 spawn_position = 1
 
 [node name="CheckStateTimer" type="Timer" parent="."]

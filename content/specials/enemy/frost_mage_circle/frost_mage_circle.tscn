@@ -1,27 +1,57 @@
-[gd_scene load_steps=5 format=2]
+[gd_scene load_steps=6 format=2]
 
-[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/specials/enemy/slow_field.gd" type="Script" id=1]
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/specials/enemy/frost_mage_circle/frost_mage_circle.gd" type="Script" id=1]
 [ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/content/specials/enemy/frost_mage_circle/frost_mage_circle.webp" type="Texture" id=2]
 
-[sub_resource type="CanvasItemMaterial" id=2]
-blend_mode = 1
+[sub_resource type="Shader" id=2]
+code = "shader_type canvas_item;
 
-[sub_resource type="CapsuleShape2D" id=1]
-radius = 57.0004
-height = 115.999
+uniform float melt = 0.0;
+uniform float age = 0.0;
+
+void fragment() {
+    vec2 pos = (UV - vec2(0.5)) * vec2(2.0, 2.15);
+    float radius = length(pos);
+    float opacity = smoothstep(radius, radius + 0.6, min(age / 0.48, 1.0) * 1.6);
+    // A soft wave follows the engraved lines without moving the pattern.
+    float crest = 0.5 + 0.5 * cos(8.0 * radius - 9.0 * age);
+    float light = crest * crest * crest;
+    float edge = 4.0 * opacity * (1.0 - opacity);
+    vec4 ink = texture(TEXTURE, UV);
+    if (melt > 0.0) {
+        // Fixed patches let the thin strokes soften first without flicker.
+        float frost = sin(pos.x * 23.0 + pos.y * 11.0) * sin(pos.y * 29.0 - pos.x * 8.0);
+        float delay = 0.20 * ink.a + 0.12 * (1.0 + frost);
+        opacity *= 1.0 - smoothstep(delay, delay + 0.56, melt);
+        light *= 1.0 - smoothstep(0.0, 0.5, melt);
+    }
+    ink.rgb *= mix(vec3(0.72, 0.91, 1.0), vec3(1.0, 1.12, 1.1), light);
+    ink.rgb += vec3(0.14, 0.26, 0.3) * (light + edge);
+    ink.a = min(1.0, ink.a * (0.94 + 0.4 * light + 0.32 * edge)) * opacity;
+    COLOR = ink;
+}
+"
+
+[sub_resource type="ShaderMaterial" id=3]
+resource_local_to_scene = true
+shader = SubResource( 2 )
+
+[sub_resource type="CircleShape2D" id=1]
+radius = 86.36
 
 [node name="FrostMageCircle" type="Area2D"]
+material = SubResource( 3 )
 collision_layer = 0
 collision_mask = 2
 monitorable = false
 script = ExtResource( 1 )
 
 [node name="Sprite" type="Sprite" parent="."]
-material = SubResource( 2 )
+use_parent_material = true
+scale = Vector2( 0.5, 0.5 )
 texture = ExtResource( 2 )
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-rotation = 1.57079
 shape = SubResource( 1 )
 
 [node name="Timer" type="Timer" parent="."]
