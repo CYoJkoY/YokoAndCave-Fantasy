@@ -14,6 +14,8 @@ func _on_element_pressed(element: InventoryElement, player_index: int, popup_foc
     ._on_element_pressed(element, player_index, popup_focused)
 
 func fill_shop_items(player_locked_items: Array, player_index: int, just_entered_shop: bool = false) -> void:
+    if just_entered_shop and player_index == 0:
+        FANTASY_COOP_SHOP_SERVICE._fantasy_on_shop_enter(self)
     .fill_shop_items(player_locked_items, player_index, just_entered_shop)
     FANTASY_COOP_SHOP_SERVICE._fantasy_on_shop_filled(self, player_index, just_entered_shop)
 

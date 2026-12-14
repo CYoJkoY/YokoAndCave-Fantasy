@@ -7,18 +7,17 @@ const BUTTON_SHOW_JOB = preload("res://mods-unpacked/YokoAndCave-Fantasy/extensi
 const FANTASY_UNIQUE = preload("res://mods-unpacked/YokoAndCave-Fantasy/extensions/services/unique_weapon_service.gd")
 
 # ══════════════════════════════════════════ Shop Entry ══════════════════════════════════════════ #
+# BaseShop fills players in order on entry and restores saved offers directly on resume.
+# Resolve all players before the first roll, inventory setup and vanilla save.
+static func _fantasy_on_shop_enter(shop: BaseShop) -> void:
+    _fantasy_shop_enter_synthesis()
+    _fantasy_shop_enter_stat_curse()
+    _fantasy_upgrade_specific_tier_weapons(shop)
+    _fantasy_scrap_specific_tier_weapons_for_items()
+
 static func _fantasy_on_shop_ready(shop: BaseShop) -> void:
     var update_stats_func: FuncRef = funcref(shop, "_update_stats")
     var get_gear_container_func: FuncRef = funcref(shop, "_get_gear_container")
-    var combine_weapon_func: FuncRef = funcref(shop, "_combine_weapon")
-
-    if !RunData.fantasy_resumed_from_state_in_shop:
-        _fantasy_shop_enter_synthesis(update_stats_func, get_gear_container_func)
-        _fantasy_shop_enter_stat_curse(update_stats_func, get_gear_container_func)
-        _fantasy_upgrade_specific_tier_weapons(shop, combine_weapon_func)
-        _fantasy_scrap_specific_tier_weapons_for_items(update_stats_func, get_gear_container_func)
-    else:
-        RunData.fantasy_resumed_from_state_in_shop = false
 
     for player_index in RunData.get_player_count():
         _fantasy_attach_bless_button(shop, get_gear_container_func, update_stats_func, shop._popup_manager, player_index)
@@ -59,12 +58,9 @@ static func _fantasy_try_show_item_popup(
     return true
 
 # ══════════════════════════════════════════ Synthesis ══════════════════════════════════════════ #
-static func _fantasy_shop_enter_synthesis(update_stats: FuncRef, get_gear_container: FuncRef) -> void:
+static func _fantasy_shop_enter_synthesis() -> void:
     for player_index in range(RunData.get_player_count()):
-        var updated_any_gear: bool = false
         var effect_items: Array = RunData.get_player_effect(Utils.fantasy_shop_enter_synthesis_hash, player_index)
-        var player_items: Array = RunData.get_player_items(player_index)
-        var player_weapons: Array = RunData.get_player_weapons(player_index)
         var syntheses: Dictionary = {}
 
         for effect in effect_items:
@@ -79,8 +75,8 @@ static func _fantasy_shop_enter_synthesis(update_stats: FuncRef, get_gear_contai
                 "source_id": Keys.empty_hash,
             }
 
-        _fantasy_collect_gear_syntheses(player_items, syntheses)
-        _fantasy_collect_gear_syntheses(player_weapons, syntheses)
+        _fantasy_collect_gear_syntheses(RunData.get_player_items_ref(player_index), syntheses)
+        _fantasy_collect_gear_syntheses(RunData.get_player_weapons_ref(player_index), syntheses)
 
         for pid in syntheses:
             var synthesis: Dictionary = syntheses[pid]
@@ -99,13 +95,6 @@ static func _fantasy_shop_enter_synthesis(update_stats: FuncRef, get_gear_contai
 
             _fantasy_synthesis(materials, result_id, player_index, source_id, cursed_materials)
             Utils.fa_record_synthesis_success(pid, player_index)
-            updated_any_gear = true
-
-        if updated_any_gear:
-            update_stats.call_func(player_index)
-            var player_gear_container: PlayerGearContainer = get_gear_container.call_func(player_index)
-            player_gear_container.set_weapons_data(RunData.get_player_weapons(player_index))
-            player_gear_container.set_items_data(RunData.get_player_items(player_index))
 
 static func _fantasy_collect_gear_syntheses(gears: Array, syntheses: Dictionary) -> void:
     for gear in gears:
@@ -151,6 +140,23 @@ static func _fantasy_has_synthesis_materials(
 
     return true
 
+static func _fantasy_remove_weapon(weapon: WeaponData, player_index: int, refund_dlc) -> void:
+    var index: int = RunData.get_player_weapons_ref(player_index).find(weapon)
+    assert(index != -1)
+    if refund_dlc != null:
+        refund_dlc.refund_weapon_meca_parts(weapon, player_index)
+    RunData.remove_weapon_by_index(index, player_index)
+
+static func _fantasy_replace_weapon(index: int, replacement: WeaponData, player_index: int) -> WeaponData:
+    assert(index != -1)
+    var source: WeaponData = RunData.get_player_weapons_ref(player_index)[index]
+    RunData.remove_weapon_by_index(index, player_index)
+    var added: WeaponData = RunData.add_weapon(replacement, player_index)
+    added.tracked_value = source.tracked_value
+    added.tracked_value_added_this_wave = source.tracked_value_added_this_wave
+    added.dmg_dealt_last_wave = source.dmg_dealt_last_wave
+    return added
+
 static func _fantasy_synthesis(
     synthesis_materials: Array,
     synthesis_result_id: int,
@@ -161,28 +167,23 @@ static func _fantasy_synthesis(
     var consumed: Array = _fantasy_select_synthesis_materials(synthesis_materials, source_gear_id, player_index)
     var result_is_cursed: bool = _fantasy_has_cursed_synthesis_materials(cursed_materials, consumed)
     var result: ItemParentData = _fantasy_build_synthesis_result(synthesis_result_id, player_index, result_is_cursed, consumed)
-    var refunded_parts: int = 0
+    var dlc_data = ItemService.get_dlc_data_by_id("primal_dread") if result_is_cursed else null
     for gear in consumed:
         if gear is WeaponData:
-            if result_is_cursed and gear.is_meca:
-                refunded_parts += ItemService.get_meca_parts(gear)
-            var index: int = RunData.get_player_weapons_ref(player_index).find(gear)
-            assert(index != -1)
-            RunData.remove_weapon_by_index(index, player_index)
+            _fantasy_remove_weapon(gear, player_index, dlc_data)
         else:
             RunData.remove_item(gear, player_index)
     if result is WeaponData:
         RunData.add_weapon(result, player_index)
     else:
         RunData.add_item(result, player_index)
-    RunData.add_meca_parts(refunded_parts, player_index)
 
 static func _fantasy_select_synthesis_materials(materials: Array, source_id: int, player_index: int) -> Array:
     var requirements: Array = materials.duplicate()
     if source_id != Keys.empty_hash:
         requirements.append([source_id, 1])
     var available: Array = RunData.get_player_items(player_index)
-    available.append_array(RunData.get_player_weapons(player_index))
+    available.append_array(RunData.get_player_weapons_ref(player_index))
     var consumed: Array = []
     for requirement in requirements:
         var remaining: int = requirement[1]
@@ -306,15 +307,7 @@ static func _fantasy_on_popup_bless_pressed(
     var player_gear_container: PlayerGearContainer = get_gear_container.call_func(player_index)
 
     if item_data is WeaponData:
-        var tracked_value: int = item_data.tracked_value
-        var dmg_dealt_last_wave: int = item_data.dmg_dealt_last_wave
-        var tracked_value_added_this_wave: int = item_data.tracked_value_added_this_wave
-        RunData.remove_weapon_by_index(item_index, player_index)
-        var added_weapon: WeaponData = RunData.add_weapon(blessed_gear as WeaponData, player_index)
-        added_weapon.tracked_value = tracked_value
-        added_weapon.dmg_dealt_last_wave = dmg_dealt_last_wave
-        added_weapon.tracked_value_added_this_wave = tracked_value_added_this_wave
-        blessed_gear = added_weapon
+        blessed_gear = _fantasy_replace_weapon(item_index, blessed_gear as WeaponData, player_index)
         player_gear_container.set_weapons_data(RunData.get_player_weapons(player_index))
     elif item_data is ItemData:
         RunData.fa_replace_item(item_data as ItemData, blessed_gear as ItemData, player_index)
@@ -374,27 +367,23 @@ static func _fantasy_apply_bless_mark(element: InventoryElement) -> void:
     border.show()
 
 # ══════════════════════════════════════════ Custom ══════════════════════════════════════════ #
-static func _fantasy_shop_enter_stat_curse(update_stats: FuncRef, get_gear_container: FuncRef) -> void:
+static func _fantasy_shop_enter_stat_curse() -> void:
     for player_index in range(RunData.get_player_count()):
         var effect_items: Array = RunData.get_player_effect(Utils.fantasy_shop_enter_stat_curse_hash, player_index).duplicate()
         for effect in effect_items:
             if !Utils.get_chance_success(effect[2] / 100.0): continue
 
-            RunData.remove_stat(effect[0], effect[1], player_index)
-            RunData.ncl_add_effect_tracking_value(effect[4], -effect[1], player_index, 0)
-            var player_items: Array = RunData.get_player_items(player_index)
-            var player_weapons: Array = RunData.get_player_weapons(player_index)
-
             var all_gears: Array = []
-            for item in player_items:
-                if ItemService.can_item_be_cursed(item):
+            for item in RunData.get_player_items_ref(player_index):
+                if !(item is CharacterData) and ItemService.can_item_be_cursed(item):
                     all_gears.append(item)
 
-            for weapon in player_weapons:
+            for weapon in RunData.get_player_weapons_ref(player_index):
                 if ItemService.can_item_be_cursed(weapon):
                     all_gears.append(weapon)
 
             var gear_count: int = int(min(effect[3], all_gears.size()))
+            if gear_count == 0: continue
 
             var gears_to_curse: Array = []
             for _i in range(gear_count):
@@ -408,66 +397,62 @@ static func _fantasy_shop_enter_stat_curse(update_stats: FuncRef, get_gear_conta
                 if !new_gear.is_cursed: continue
 
                 if new_gear is WeaponData:
-                    RunData.remove_weapon(gear, player_index)
-                    RunData.add_weapon(new_gear, player_index)
-                    cursed_count += 1
-
-                elif new_gear is ItemData:
+                    var weapon_index: int = RunData.get_player_weapons_ref(player_index).find(gear)
+                    _fantasy_replace_weapon(weapon_index, new_gear as WeaponData, player_index)
+                else:
                     RunData.fa_replace_item(gear as ItemData, new_gear as ItemData, player_index)
-                    cursed_count += 1
+                cursed_count += 1
 
-            update_stats.call_func(player_index)
-            if cursed_count > 0:
-                RunData.ncl_add_effect_tracking_value(effect[4], cursed_count, player_index, 1)
-                var player_gear_container: PlayerGearContainer = get_gear_container.call_func(player_index)
-                player_gear_container.set_weapons_data(RunData.get_player_weapons(player_index))
-                player_gear_container.set_items_data(RunData.get_player_items(player_index))
+            if cursed_count == 0: continue
+            if effect[1] != 0:
+                RunData.remove_stat(effect[0], effect[1], player_index)
+                RunData.ncl_add_effect_tracking_value(effect[4], -effect[1], player_index, 0)
+            RunData.ncl_add_effect_tracking_value(effect[4], cursed_count, player_index, 1)
 
-static func _fantasy_upgrade_specific_tier_weapons(shop: BaseShop, combine_weapon: FuncRef) -> void:
+static func _fantasy_upgrade_specific_tier_weapons(shop: BaseShop) -> void:
     for player_index in range(RunData.get_player_count()):
         var upgrade_effects: Array = RunData.get_player_effect(Utils.fantasy_upgrade_specific_tier_weapons_hash, player_index)
         for effect in upgrade_effects:
             var specific_tier: int = effect[0]
             var upgrade_num: int = effect[1]
             var upgraded: int = 0
-            var weapons: Array = RunData.get_player_weapons(player_index)
-            var to_upgrade: Array = []
-            var to_special_upgrade: Array = []
-            for w in weapons:
+            var candidates: Array = RunData.get_player_weapons(player_index)
+            candidates.shuffle()
+            for source in candidates:
                 if upgraded >= upgrade_num: break
+                if source.tier != specific_tier: continue
 
-                if w.tier != specific_tier: continue
+                var special: Array = fa_special_upgrade(source)
+                var target: WeaponData = null
+                if special[0]:
+                    target = ItemService.ncl_get_weapon_from_id(special[1])
+                    if !RunData.ncl_can_replace_weapon(source, target, player_index):
+                        target = null
 
-                var w_special_upgrade: Array = fa_special_upgrade(w)
-                var can_special_upgrade: bool = w_special_upgrade[0]
-                var new_weapon_id: int = w_special_upgrade[1]
+                var replacement: WeaponData
+                if target != null and (source.upgrades_into == null or Utils.get_chance_success(0.5)):
+                    replacement = Utils.ncl_get_replacement_weapon(source, target, player_index)
+                elif source.upgrades_into != null:
+                    replacement = ItemService.get_combined_weapon(source, null, player_index)
+                else:
+                    continue
 
-                match [w.upgrades_into == null, !can_special_upgrade]:
-                    [true, true]: continue
-                    [false, true]: to_upgrade.append(w)
-                    [true, false]: to_special_upgrade.append([w, new_weapon_id])
-                    [false, false]:
-                        if Utils.get_chance_success(0.5): to_upgrade.append(w)
-                        else: to_special_upgrade.append([w, new_weapon_id])
+                # Match the selected instance even when several weapons have identical stats.
+                var weapon_index: int = RunData.get_player_weapons_ref(player_index).find(source)
+                _fantasy_replace_weapon(weapon_index, replacement, player_index)
                 upgraded += 1
+                SoundManager.play(Utils.get_rand_element(shop.combine_sounds), 0, 0.1, true)
 
-            for w in to_upgrade:
-                combine_weapon.call_func(w, player_index, true)
-            for w_list in to_special_upgrade:
-                Utils.ncl_change_weapon_within_shop(w_list[0], w_list[1], player_index, shop)
-
-static func _fantasy_scrap_specific_tier_weapons_for_items(update_stats: FuncRef, get_gear_container: FuncRef) -> void:
+static func _fantasy_scrap_specific_tier_weapons_for_items() -> void:
     for player_index in range(RunData.get_player_count()):
         var scrap_effects: Array = RunData.get_player_effect(Utils.fantasy_scrap_specific_tier_weapons_for_items_hash, player_index)
-        for effect_index in range(scrap_effects.size()):
-            var effects: Array = scrap_effects[effect_index]
+        for tier in range(scrap_effects.size()):
+            var effects: Array = scrap_effects[tier]
             if effects.empty(): continue
 
-            var tier: int = effect_index
-            var player_weapons: Array = RunData.get_player_weapons(player_index)
             var weapons_to_remove: Array = []
             var cursed_num: int = 0
-            for weapon in player_weapons:
+            for weapon in RunData.get_player_weapons_ref(player_index):
                 if weapon.tier != tier: continue
 
                 weapons_to_remove.append(weapon)
@@ -475,22 +460,24 @@ static func _fantasy_scrap_specific_tier_weapons_for_items(update_stats: FuncRef
 
             if weapons_to_remove.empty(): continue
 
+            var rewards: Array = []
             for effect in effects:
                 var gain_item_num: int = effect[0]
                 var weapon_num_need: int = effect[1]
                 var item_id: int = effect[2]
                 var item_num: int = weapons_to_remove.size() / weapon_num_need * gain_item_num
                 var cursed_item_num: int = min(cursed_num, item_num) as int
-                for _i in range(item_num - cursed_item_num): RunData.add_item(ItemService.get_item_from_id(item_id), player_index)
+                var item: ItemData = ItemService.get_item_from_id(item_id)
+                for _i in range(item_num - cursed_item_num):
+                    rewards.append(item)
                 for _i in range(cursed_item_num):
-                    var item: ItemData = ItemService.get_item_from_id(item_id)
-                    RunData.add_item(Utils.ncl_curse_item(item, player_index), player_index)
+                    rewards.append(Utils.ncl_curse_item(item, player_index))
 
-            for weapon in weapons_to_remove: RunData.remove_weapon(weapon, player_index)
-            update_stats.call_func(player_index)
-            var player_gear_container: PlayerGearContainer = get_gear_container.call_func(player_index)
-            player_gear_container.set_weapons_data(RunData.get_player_weapons(player_index))
-            player_gear_container.set_items_data(RunData.get_player_items(player_index))
+            var dlc_data = ItemService.get_dlc_data_by_id("primal_dread")
+            for weapon in weapons_to_remove:
+                _fantasy_remove_weapon(weapon, player_index, dlc_data)
+            for reward in rewards:
+                RunData.add_item(reward, player_index)
 
 static func _fantasy_gain_item_on_reroll(get_gear_container: FuncRef, set_reroll_button_price: FuncRef, player_index: int) -> void:
     for effect in RunData.get_player_effect(Utils.fantasy_gain_item_on_reroll_hash, player_index):

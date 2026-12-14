@@ -4,7 +4,6 @@ const FANTASY_UNIQUE_RUN = preload("res://mods-unpacked/YokoAndCave-Fantasy/exte
 
 signal on_soul_effect(damage_to_add, speed_to_add, player_index)
 
-var fantasy_resumed_from_state_in_shop: bool = false
 var _fantasy_blessed_replacement: ItemData = null
 
 # ══════════════════════════════════════════ Extension ══════════════════════════════════════════ #
@@ -98,16 +97,7 @@ func ncl_can_replace_weapon(old_weapon: WeaponData, new_weapon: WeaponData, play
 
 func reset(restart: bool = false) -> void:
     .reset(restart)
-    fantasy_resumed_from_state_in_shop = false
     _fantasy_blessed_replacement = null
-
-func continue_current_run_in_shop() -> void:
-    .continue_current_run_in_shop()
-    fantasy_resumed_from_state_in_shop = true
-
-func cancel_resume() -> void:
-    .cancel_resume()
-    fantasy_resumed_from_state_in_shop = false
 
 func update_item_related_effects(player_index: int) -> void:
     _fantasy_add_weapon_sets(player_index)

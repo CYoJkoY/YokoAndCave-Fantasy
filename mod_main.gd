@@ -72,9 +72,9 @@ func install_script_extensions() -> void:
         "shop.gd",
         "coop_shop.gd",
         # SYSTEMS: Blessing Ritual[ 1/2 ]
-        # EFFECTS: shop_enter_stat_curse[ 1/2 ],
+        # EFFECTS: shop_enter_stat_curse,
         #          curse_all_on_reroll,
-        #          upgrade_specific_tier_weapons[ 1/2 ]
+        #          upgrade_specific_tier_weapons
         #          scrap_specific_tier_weapons_for_items
         #          shop_enter_synthesis
 
@@ -147,8 +147,6 @@ func install_script_extensions() -> void:
         "run_data.gd",
         # STATS: Soul[ 3/3 ]
         # EFFECTS: specific_set_weapon_bonuses
-        #          shop_enter_stat_curse[ 2/2 ]
-        #          upgrade_specific_tier_weapons[ 2/2 ]
         #          limited_item_bonuses
 
         "turret.gd",
