@@ -1,12 +1,14 @@
 extends EnemyEffectBehavior
 
+const MAX_EROSION_STACKS := 3
+
 class ActiveErosion:
     var marked_for_removal: bool = false
     var player_index: int = -1
     var damage: int = 0
     var current_times: int = 3
-    var cd: float = 0.5
-    var current_cd: float = 0.5
+    var cd: float = 1.0
+    var current_cd: float = 1.0
     var crit_chance: float = 0.0
     var crit_damage: float = 1.5
     var scaling_stats: Array = []
@@ -74,14 +76,30 @@ func fa_try_add_erosion(from_player_index: int, base_damage: int, scaling_stats:
     erosion.damage = Utils.ncl_get_dmg_with_scaling_stats(base_damage, scaling_stats, from_player_index)
     erosion.current_times = times
     erosion.cd = cd
-    erosion.current_cd = cd
-    if not timer.is_stopped():
-        erosion.current_cd += timer.wait_time - timer.time_left
     erosion.crit_chance = crit_chance
     erosion.crit_damage = crit_damage
     erosion.scaling_stats = scaling_stats.duplicate(true)
     erosion.source_id = source_id
     erosion.weapon_pos = weapon_pos
+
+    # on_hurt runs before the original hit deals damage.
+    call_deferred("fa_apply_erosion", erosion)
+
+func fa_apply_erosion(erosion: ActiveErosion) -> void:
+    if _parent.dead or _parent._pending_die: return
+
+    if erosion.current_times > 1 and active_erosions.size() >= MAX_EROSION_STACKS:
+        var oldest: ActiveErosion = active_erosions.pop_front()
+        erosion.current_cd = oldest.current_cd
+        active_erosions.append(erosion)
+        return
+
+    fa_on_erosion_cd_timeout(erosion)
+    if erosion.marked_for_removal or _parent.dead or _parent._pending_die: return
+
+    erosion.current_cd = erosion.cd
+    if not timer.is_stopped():
+        erosion.current_cd += timer.wait_time - timer.time_left
     active_erosions.append(erosion)
 
     if timer.is_stopped():

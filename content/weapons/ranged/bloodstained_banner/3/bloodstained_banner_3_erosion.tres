@@ -17,5 +17,5 @@ custom_args = [ SubResource( 1 ) ]
 scaling_stats = [ [ "stat_curse", 0.5 ] ]
 chance = 100
 times = 6
-cd = 30
+cd = 60
 source_id = "weapon_fantasy_bloodstained_banner"

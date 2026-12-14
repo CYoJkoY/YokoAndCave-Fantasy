@@ -3,7 +3,7 @@ extends Effect
 export(Array, Array) var scaling_stats = [["stat_curse", 1.0]]
 export(int, 0, 100) var chance = 25
 export(int) var times = 3
-export(int) var cd = 30
+export(int) var cd = 60
 export(int, 0, 100) var crit_chance = 0
 export(float) var crit_damage = 1.5
 export(String) var source_id = ""
