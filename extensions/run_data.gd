@@ -6,10 +6,6 @@ signal on_soul_effect(damage_to_add, speed_to_add, player_index)
 
 var fantasy_resumed_from_state_in_shop: bool = false
 var _fantasy_blessed_replacement: ItemData = null
-var fantasy_pending_job_selections: Array = [[], [], [], []]
-# Slot IDs are persisted in player saves.
-enum FantasyJobSlot { S1 = 0, S2_FIRST = 1, S2_SECOND = 2, EXTRA_S1 = 3 }
-const FANTASY_JOB_UI_LEVEL_BASE: int = -200000
 
 # ══════════════════════════════════════════ Extension ══════════════════════════════════════════ #
 func init_elites_spawn(base_wave: int = 10, horde_chance: float = 0.4) -> void:
@@ -104,7 +100,6 @@ func reset(restart: bool = false) -> void:
     .reset(restart)
     fantasy_resumed_from_state_in_shop = false
     _fantasy_blessed_replacement = null
-    fantasy_pending_job_selections = [[], [], [], []]
 
 func continue_current_run_in_shop() -> void:
     .continue_current_run_in_shop()
@@ -263,54 +258,9 @@ func fa_replace_item(item: ItemData, replacement: ItemData, player_index: int) -
     update_item_related_effects(player_index)
     LinkedStats.reset_player(player_index)
 
-func fa_add_job(job: UpgradeData, player_index: int) -> void:
-    var job_slot: int = fa_get_next_job_slot(job.stage, player_index)
-    if job_slot == -1: return
-
-    players_data[player_index].jobs[job_slot] = job
-    players_data[player_index].effects[Utils.fantasy_job_count_hash] = players_data[player_index].jobs.size()
-    update_item_related_effects(player_index)
-    LinkedStats.reset_player(player_index)
-
 func fa_add_fractional_xp(amount: float, player_index: int) -> void:
     var effects: Dictionary = get_player_effects(player_index)
     var total: float = effects[Utils.fantasy_fractional_xp_hash] + amount
     var whole_xp: int = int(total)
     effects[Utils.fantasy_fractional_xp_hash] = total - whole_xp
     add_xp(whole_xp, player_index)
-
-func fa_get_current_job(job_slot: int, player_index: int) -> UpgradeData:
-    return players_data[player_index].jobs.get(job_slot, null)
-
-func fa_get_next_job_slot(job_stage: int, player_index: int) -> int:
-    var jobs: Dictionary = players_data[player_index].jobs
-    match job_stage:
-        0:
-            if current_wave == 1:
-                if !get_player_effect_bool(Utils.fantasy_extra_s1_job_wave_one_hash, player_index): return -1
-                return -1 if jobs.has(FantasyJobSlot.EXTRA_S1) else FantasyJobSlot.EXTRA_S1
-            return -1 if jobs.has(FantasyJobSlot.S1) else FantasyJobSlot.S1
-        1:
-            if !jobs.has(FantasyJobSlot.S2_FIRST): return FantasyJobSlot.S2_FIRST
-            if !jobs.has(FantasyJobSlot.S2_SECOND): return FantasyJobSlot.S2_SECOND
-
-    return -1
-
-func fa_queue_pending_job_selection(player_index: int, job_stage: int, wave: int) -> int:
-    var ui_level: int = fa_make_job_ui_level(job_stage, wave)
-    fantasy_pending_job_selections[player_index].append([job_stage, wave, ui_level])
-    return ui_level
-
-func fa_pop_pending_job_selection(player_index: int) -> Array:
-    if fantasy_pending_job_selections[player_index].empty(): return []
-
-    return fantasy_pending_job_selections[player_index].pop_front()
-
-func fa_has_pending_job_selection(player_index: int) -> bool:
-    return !fantasy_pending_job_selections[player_index].empty()
-
-func fa_make_job_ui_level(job_stage: int, wave: int) -> int:
-    return FANTASY_JOB_UI_LEVEL_BASE - wave * 10 - job_stage
-
-func fa_is_job_ui_level(level: int) -> bool:
-    return level <= FANTASY_JOB_UI_LEVEL_BASE

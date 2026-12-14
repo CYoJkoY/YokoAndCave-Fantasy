@@ -7,7 +7,12 @@ static func get_id() -> String:
 	return "fantasy_music_override_track"
 
 func apply(_player_index: int) -> void:
-	return
+	if selection_sound_path != "":
+		var selection_sound: AudioStream = load(selection_sound_path)
+		SoundManager.play(selection_sound, 0, 0)
+	if bgm_stream_path != "":
+		var bgm_stream: AudioStream = load(bgm_stream_path)
+		MusicManager.fa_play_override_once(bgm_stream, 0)
 
 func unapply(_player_index: int) -> void:
 	return

@@ -17,15 +17,6 @@ const FANTASY_ENEMY_SPEED: int = 1
 const FANTASY_ENEMY_DAMAGE: int = 2
 const FANTASY_ENEMY_ARMOR: int = 3
 
-# Jobs
-var job_fantasy_elemental_hash: int = Keys.generate_hash("job_fantasy_elemental")
-var job_fantasy_engineering_hash: int = Keys.generate_hash("job_fantasy_engineering")
-var job_fantasy_luck_hash: int = Keys.generate_hash("job_fantasy_luck")
-var job_fantasy_melee_hash: int = Keys.generate_hash("job_fantasy_melee")
-var job_fantasy_ranged_hash: int = Keys.generate_hash("job_fantasy_ranged")
-var job_fantasy_universal_hash: int = Keys.generate_hash("job_fantasy_universal")
-var job_fantasy_holy_hash: int = Keys.generate_hash("job_fantasy_holy")
-var job_fantasy_curse_hash: int = Keys.generate_hash("job_fantasy_curse")
 var fantasy_damage_against_cursed_hash: int = Keys.generate_hash("fantasy_damage_against_cursed")
 var fantasy_spawn_enemies_per_interval_hash: int = Keys.generate_hash("fantasy_spawn_enemies_per_interval")
 var fantasy_curse_per_accuracy_loss_hash: int = Keys.generate_hash("fantasy_curse_per_accuracy_loss")
@@ -250,25 +241,6 @@ func fa_is_tree_immune_source(source) -> bool:
 # Characters
 var character_fantasy_princess_hash = Keys.generate_hash("character_fantasy_princess")
 var character_fantasy_clock_tower_guardian_hash = Keys.generate_hash("character_fantasy_clock_tower_guardian")
-
-func fa_get_job_category_text(job_data: UpgradeData) -> String:
-    var category_text: String = "JOB"
-    match job_data.upgrade_id_hash:
-        job_fantasy_elemental_hash: category_text = "JOB_ELEMENTAL"
-        job_fantasy_engineering_hash: category_text = "JOB_ENGINEERING"
-        job_fantasy_luck_hash: category_text = "JOB_LUCK"
-        job_fantasy_melee_hash: category_text = "JOB_MELEE"
-        job_fantasy_ranged_hash: category_text = "JOB_RANGED"
-        job_fantasy_holy_hash: category_text = "JOB_HOLY"
-        job_fantasy_curse_hash: category_text = "JOB_CURSE"
-        job_fantasy_universal_hash: category_text = "JOB_UNIVERSAL"
-
-    var stage_text: String = ""
-    match job_data.stage:
-        0: stage_text = "I"
-        1: stage_text = "II"
-
-    return tr(category_text).format([stage_text])
 
 func fa_get_pause_menu_focus_emulator(_player_index: int, root: Node = get_scene_node()) -> FocusEmulator:
     var pause_menu: Node = root.find_node("PauseMenu", true, false)

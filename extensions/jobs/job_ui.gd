@@ -1,15 +1,15 @@
 extends PanelContainer
 
-var job_data: UpgradeData = null
+const JobData = preload("res://mods-unpacked/YokoAndCave-Fantasy/content/jobs/job_data.gd")
 
 onready var _job_description = $"%JobDescription"
+onready var _panel: StyleBoxFlat = get_stylebox("panel").duplicate()
 
 # ══════════════════════════════════════════ Extension ══════════════════════════════════════════ #
-func set_job(p_job_data: UpgradeData, player_index: int) -> void:
-    show()
-    job_data = p_job_data
-    _job_description.set_item(p_job_data, player_index)
+func _ready() -> void:
+    add_stylebox_override("panel", _panel)
 
-    var stylebox_color = get_stylebox("panel").duplicate()
-    ItemService.change_panel_stylebox_from_tier(stylebox_color, p_job_data.tier)
-    add_stylebox_override("panel", stylebox_color)
+func set_job(job_data: JobData, player_index: int) -> void:
+    show()
+    _job_description.set_item(job_data, player_index)
+    _panel.border_color = job_data.get_way_color().darkened(0.32)

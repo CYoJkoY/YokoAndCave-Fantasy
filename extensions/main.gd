@@ -1,6 +1,7 @@
 extends "res://main.gd"
 
-const FANTASY_UPGRADE_HOOKS = preload("res://mods-unpacked/YokoAndCave-Fantasy/extensions/services/upgrade_hooks.gd")
+const FANTASY_JOBS = preload("res://mods-unpacked/YokoAndCave-Fantasy/extensions/services/job_service.gd")
+const FANTASY_JOB_SELECTION_PATH = "res://mods-unpacked/YokoAndCave-Fantasy/extensions/jobs/job_selection.tscn"
 const FANTASY_LIGHTNING_CHAIN_SERVICE = preload("res://mods-unpacked/YokoAndCave-Fantasy/extensions/services/lightning_chain_service.gd")
 const FANTASY_ENEMY_SPEED_MODIFIER_SERVICE = preload("res://mods-unpacked/YokoAndCave-Fantasy/extensions/services/enemy_speed_modifier_service.gd")
 const FANTASY_FOREST_ATMOSPHERE = preload("res://mods-unpacked/YokoAndCave-Fantasy/content/maps/atmosphere/forest_atmosphere.gd")
@@ -17,6 +18,7 @@ var _fantasy_field_soul_count: int = 0
 var _fantasy_wave_kills: int = 0
 var _fantasy_time_distortion = null
 var _fantasy_tree_loot: bool = false
+var _fantasy_job_icons: Dictionary = {}
 var fantasy_autumn_fruit = null
 
 # ══════════════════════════════════════════ Extension ══════════════════════════════════════════ #
@@ -24,7 +26,7 @@ func _ready() -> void:
     call("ncl_register_end_wave_hook", FANTASY_END_WAVE_BEFORE_REWARDS, self, "_fantasy_process_job_options", 100)
     call("ncl_register_end_wave_hook", FANTASY_END_WAVE_BEFORE_END_RUN_SCENE, self, "_fantasy_before_end_run_scene", 100)
     _fantasy_connect_effect()
-    _fantasy_queue_job_upgrades()
+    _fantasy_prepare_jobs()
     _fantasy_start_time_bonus_current_health_damage_timer()
     _fantasy_start_enemy_spawn_timers()
     var silver_watch_hash: int = Keys.generate_hash("item_fantasy_silver_pocket_watch")
@@ -44,11 +46,6 @@ func _ready() -> void:
 func on_bonus_gold_changed(value: int) -> void:
     .on_bonus_gold_changed(value)
     if value != 0: _ui_bonus_gold.show()
-
-func on_upgrade_selected(upgrade_data: UpgradeData, upgrade: UpgradesUI.UpgradeToProcess) -> void:
-    FANTASY_UPGRADE_HOOKS.fa_handle_selected_upgrade_hooks(upgrade_data)
-    .on_upgrade_selected(upgrade_data, upgrade)
-    _fantasy_add_job(upgrade_data, upgrade.player_index)
 
 func _on_EntitySpawner_players_spawned(players: Array) -> void:
     ._on_EntitySpawner_players_spawned(players)
@@ -164,15 +161,31 @@ func fa_spawn_bonus_materials(amount: int, pos: Vector2) -> void:
     .spawn_gold(amount, pos, 25)
 
 func _fantasy_process_job_options() -> void:
-    if RunData.is_coop_run:
-        _hud.hide()
-        if _coop_upgrades_ui.call("show_fantasy_job_options"):
-            yield(_coop_upgrades_ui, "fantasy_jobs_processed")
-    else:
-        if _upgrades_ui.call("show_fantasy_job_options"):
-            yield(_upgrades_ui, "fantasy_jobs_processed")
+    if _fantasy_job_icons.empty(): return
 
-    _fantasy_clear_job_process_icons()
+    var stage: int = FANTASY_JOBS.get_stage_for_wave(RunData.current_wave)
+    var choices: Dictionary = {}
+    for player_index in _fantasy_job_icons:
+        _fantasy_job_icons[player_index].hide()
+        _fantasy_job_icons[player_index].queue_free()
+        var jobs: Array = FANTASY_JOBS.get_candidates(stage, player_index)
+        if !jobs.empty(): choices[player_index] = jobs
+    _fantasy_job_icons.clear()
+    if choices.empty(): return
+
+    # Resolve ItemDescription after Mod Loader installs its job renderer.
+    var selection = load(FANTASY_JOB_SELECTION_PATH).instance()
+    var layer = _pause_menu.get_parent()
+    layer.add_child(selection)
+    layer.move_child(selection, _pause_menu.get_index())
+    var hud_visible: bool = _hud.visible
+    _hud.hide()
+    _pause_menu.connect("unpaused", selection, "restore_focus")
+    selection.open(choices)
+    yield(selection, "finished")
+    selection.hide()
+    selection.queue_free()
+    _hud.visible = hud_visible
 
 func _fantasy_before_end_run_scene() -> void:
     MusicManager.fa_clear_override()
@@ -375,34 +388,28 @@ func _fantasy_slow_cursed_enemy(enemy: Enemy) -> void:
 
         FANTASY_ENEMY_SPEED_MODIFIER_SERVICE.set_percent_modifier(enemy, "slow_cursed_enemy_%s" % player_index, slow_percent)
 
-func _fantasy_add_job(job_data: UpgradeData, player_index: int) -> void:
-    if job_data.get("stage") == null: return
-
-    RunData.fa_add_job(job_data, player_index)
-
 func _fantasy_connect_effect() -> void:
     var _error_on_soul_effect: int = RunData.connect("on_soul_effect", self , "fa_on_soul_effect")
 
-func _fantasy_queue_job_upgrades() -> void:
-    var job_stage: int
-    match RunData.current_wave:
-        1, 5: job_stage = 0
-        10, 15: job_stage = 1
-        _: return
+func _fantasy_prepare_jobs() -> void:
+    var stage: int = FANTASY_JOBS.get_stage_for_wave(RunData.current_wave)
+    if stage == -1 or ItemService.jobs_by_stage[stage].empty(): return
 
-    for player_index in range(_players.size()):
-        if RunData.fa_has_pending_job_selection(player_index): continue
-        if RunData.fa_get_next_job_slot(job_stage, player_index) == -1: continue
-        fa_queue_job_selection(player_index, job_stage)
-
-func _fantasy_clear_job_process_icons() -> void:
-    for player_index in range(_things_to_process_player_containers.size()):
-        var upgrades_to_process = _things_to_process_player_containers[player_index].upgrades
-        var levels: Array = upgrades_to_process._elements.duplicate()
-        for level in levels:
-            # Single-player end-wave flow waits on this UI list, so job icons must not leak into vanilla upgrade handling.
-            if RunData.fa_is_job_ui_level(level):
-                upgrades_to_process.remove_element(level)
+    # Keep the marker outside both vanilla reward lists. Their contents drive end-wave waits.
+    for player_index in RunData.get_player_count():
+        if FANTASY_JOBS.get_next_slot(stage, player_index) == -1: continue
+        var hud = _things_to_process_player_containers[player_index]
+        var icon = TextureRect.new()
+        icon.name = "FantasyJobPending"
+        icon.texture = ItemService.get_icon(Utils.icon_fantasy_job_to_process_hash)
+        icon.material = UIService.replace_color_positive
+        icon.expand = true
+        icon.rect_min_size = Vector2(80, 80) * (UIItemList.COOP_ELEMENT_SCALE if RunData.is_coop_run else 1.0)
+        icon.size_flags_horizontal = Control.SIZE_SHRINK_END if hud.horizontal_alignment == UIThingsToProcessPlayerContainer.Alignment.END else 0
+        icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        icon.modulate.a = 0.5
+        hud.get_node("VBoxContainer").add_child(icon)
+        _fantasy_job_icons[player_index] = icon
 
 func _fantasy_teleport_if_world_tree_enemy(players: Array) -> void:
     for group_data in _wave_manager.current_wave_data.groups_data:
@@ -462,9 +469,3 @@ func fa_time_bonus_current_health_damage(bonus: float, player_index: int, tracki
 
 func fa_on_soul_effect(damage_to_add: int, speed_to_add: int, player_index: int) -> void:
     _players[player_index].fa_on_soul_effect(damage_to_add, speed_to_add)
-
-func fa_queue_job_selection(player_index: int, job_stage: int) -> void:
-    if ItemService.jobs_by_stage.get(job_stage, []).empty(): return
-    var ui_level: int = RunData.fa_queue_pending_job_selection(player_index, job_stage, RunData.current_wave)
-
-    _things_to_process_player_containers[player_index].upgrades.add_element(ItemService.get_icon(Utils.icon_fantasy_job_to_process_hash), ui_level)

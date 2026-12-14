@@ -1,5 +1,8 @@
 extends PanelContainer
 
+const JobService = preload("res://mods-unpacked/YokoAndCave-Fantasy/extensions/services/job_service.gd")
+const JobData = preload("res://mods-unpacked/YokoAndCave-Fantasy/content/jobs/job_data.gd")
+
 onready var job_container: VBoxContainer = $"JobCont"
 onready var job_tabscontainer: HBoxContainer = $"JobCont/HBoxContainer"
 
@@ -24,10 +27,6 @@ onready var jobs_conts: Array = [
 
 var scene_before_created: Node = null
 var _job_uis: Array = []
-var _jobs1: Array = [null, null, null, null]
-var _jobs2: Array = [null, null, null, null]
-var _job_elements_hovered: Array = [null, null, null, null]
-var _job_elements_focused: Array = [null, null, null, null]
 var job_tab_buts: Array = [null, null, null, null]
 var menu_player_index: int = 0
 var _focus_emulator: FocusEmulator = null
@@ -66,22 +65,16 @@ func _ready():
         add_child(_focus_emulator)
         _focus_emulator.set_process_input(false)
 
+    var first_stage: Array = JobService.get_menu_jobs(JobData.Stage.S1)
+    var second_stage: Array = JobService.get_menu_jobs(JobData.Stage.S2)
     for player_index in range(RunData.get_player_count()):
         var job_player_cont: VBoxContainer = job_player_conts[player_index]
         # Keep slot order even when the extra S1 card is moved to the front.
         _job_uis.append(job_player_cont.get_children())
 
         var jobs_cont = jobs_conts[player_index]
-        _jobs1[player_index] = jobs_cont.get_child(0)
-        _jobs2[player_index] = jobs_cont.get_child(1)
-        _jobs1[player_index].player_index = player_index
-        _jobs2[player_index].player_index = player_index
-        _jobs1[player_index]._elements.player_index = player_index
-        _jobs2[player_index]._elements.player_index = player_index
-        _jobs1[player_index]._label.text = tr("COOP_S1_JOB")
-        _jobs2[player_index]._label.text = tr("COOP_S2_JOB")
-        _fantasy_connect_inventory_container(_jobs1[player_index])
-        _fantasy_connect_inventory_container(_jobs2[player_index])
+        _setup_job_inventory(jobs_cont.get_child(0), player_index, "COOP_S1_JOB", first_stage)
+        _setup_job_inventory(jobs_cont.get_child(1), player_index, "COOP_S2_JOB", second_stage)
 
         job_tab_buts[player_index] = job_tabscontainer.get_child(player_index)
         job_tab_buts[player_index].show()
@@ -126,28 +119,24 @@ func open_menu(p_scene_before_created: Node = null, player_index: int = 0, retur
 func show() -> void:
     .show()
     update_jobs()
-    if scene_before_created != null and is_instance_valid(scene_before_created):
+    if is_instance_valid(scene_before_created):
         scene_before_created.hide()
     _fantasy_focus_control(cross_button)
 
 func update_jobs() -> void:
     for player_index in range(RunData.get_player_count()):
         var job_uis: Array = _job_uis[player_index]
-        for job_slot in RunData.FantasyJobSlot.values():
-            var job_data: UpgradeData = RunData.fa_get_current_job(job_slot, player_index)
+        var owned: Dictionary = RunData.players_data[player_index].jobs
+        for job_slot in JobService.Slot.values():
+            var job_data: JobData = owned.get(job_slot)
             if job_data == null: continue
-            if job_slot == RunData.FantasyJobSlot.EXTRA_S1 and job_uis.size() == job_slot:
+            if job_slot == JobService.Slot.EXTRA_S1 and job_uis.size() == job_slot:
                 var extra_ui = preload("res://mods-unpacked/YokoAndCave-Fantasy/extensions/jobs/job_ui.tscn").instance()
                 extra_ui.size_flags_vertical = SIZE_EXPAND_FILL
                 job_player_conts[player_index].add_child(extra_ui)
                 job_player_conts[player_index].move_child(extra_ui, 0)
                 job_uis.append(extra_ui)
             job_uis[job_slot].set_job(job_data, player_index)
-
-        var jobs1: InventoryContainer = _jobs1[player_index]
-        var jobs2: InventoryContainer = _jobs2[player_index]
-        jobs1._elements.set_elements(ItemService.fa_get_sorted_jobs_for_menu(0))
-        jobs2._elements.set_elements(ItemService.fa_get_sorted_jobs_for_menu(1))
 
 func _on_CrossButton_pressed() -> void:
     _fantasy_close_menu()
@@ -156,13 +145,13 @@ func _fantasy_close_menu() -> void:
     if not visible:
         return
     hide()
-    _fantasy_reset_job_popup_state()
+    _item_popup.hide()
     if _focus_emulator != null:
         _focus_emulator.set_process_input(false)
         _focus_emulator.focused_control = null
-    if scene_before_created != null and is_instance_valid(scene_before_created):
+    if is_instance_valid(scene_before_created):
         scene_before_created.show()
-    if focus_before_created != null and is_instance_valid(focus_before_created):
+    if is_instance_valid(focus_before_created):
         Utils.focus_player_control(focus_before_created, menu_player_index, _previous_focus_emulator)
     for emulator in _focus_emulator_states:
         if is_instance_valid(emulator):
@@ -181,46 +170,23 @@ func _fantasy_close_menu() -> void:
 func _fantasy_focus_control(control: Control) -> void:
     Utils.focus_player_control(control, menu_player_index, _focus_emulator)
 
-func _fantasy_connect_inventory_container(container: InventoryContainer) -> void:
+func _setup_job_inventory(container: InventoryContainer, player_index: int, label: String, jobs: Array) -> void:
+    container.player_index = player_index
+    container.set_label(tr(label))
     var inventory = container._elements
-    inventory.connect("element_hovered", self, "_fantasy_on_job_element_hovered")
-    inventory.connect("element_unhovered", self, "_fantasy_on_job_element_unhovered")
-    inventory.connect("element_focused", self, "_fantasy_on_job_element_focused")
-    inventory.connect("element_unfocused", self, "_fantasy_on_job_element_unfocused")
+    inventory.player_index = player_index
+    inventory.set_elements(jobs)
+    inventory.connect("element_hovered", self, "_fantasy_display_job_element", [true])
+    inventory.connect("element_focused", self, "_fantasy_display_job_element")
+    inventory.connect("element_unhovered", self, "_fantasy_hide_job_element")
+    inventory.connect("element_unfocused", self, "_fantasy_hide_job_element")
 
-func _fantasy_on_job_element_hovered(element: InventoryElement) -> void:
-    var player_index: int = element.player_index
-
-    _fantasy_focus_control(element)
-    _job_elements_hovered[player_index] = element
-    _job_elements_focused[player_index] = element
-    _fantasy_display_job_element(element, player_index)
-
-func _fantasy_on_job_element_unhovered(element: InventoryElement) -> void:
-    var player_index: int = element.player_index
-    if _job_elements_hovered[player_index] == element:
-        _job_elements_hovered[player_index] = null
-        _fantasy_on_job_element_unfocused(element)
-
-func _fantasy_on_job_element_focused(element: InventoryElement) -> void:
-    var player_index: int = element.player_index
-
-    _job_elements_focused[player_index] = element
-    _fantasy_display_job_element(element, player_index)
-
-func _fantasy_on_job_element_unfocused(element: InventoryElement) -> void:
-    var player_index: int = element.player_index
-    if _job_elements_focused[player_index] == element:
-        _job_elements_focused[player_index] = null
-        _item_popup.hide()
-
-func _fantasy_display_job_element(element: InventoryElement, player_index: int) -> void:
-    _item_popup.player_index = player_index
+func _fantasy_display_job_element(element: InventoryElement, hovered: bool = false) -> void:
+    if hovered: _fantasy_focus_control(element)
+    if _item_popup.visible and _item_popup._attachment == element: return
+    _item_popup.player_index = element.player_index
     _item_popup.display_element(element)
 
-func _fantasy_reset_job_popup_state() -> void:
-    _item_popup.hide()
-
-    for player_index in range(_job_elements_hovered.size()):
-        _job_elements_hovered[player_index] = null
-        _job_elements_focused[player_index] = null
+func _fantasy_hide_job_element(element: InventoryElement) -> void:
+    if _item_popup.visible and _item_popup._attachment == element:
+        _item_popup.hide()

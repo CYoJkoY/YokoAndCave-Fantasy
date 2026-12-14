@@ -25,19 +25,20 @@ func serialize() -> Dictionary:
 func deserialize(data: Dictionary): # ! Avoid class problem
     .deserialize(data)
 
-    for job_slot in data.get("jobs", {}):
-        var serialized_job_data = data.jobs[job_slot]
-        if !(serialized_job_data is Dictionary): continue
+    jobs.clear()
+    var saved_jobs: Dictionary = data.get("jobs", {})
+    for job_slot in saved_jobs:
+        var serialized_job = saved_jobs[job_slot]
+        if !(serialized_job is Dictionary) or !serialized_job.has("my_id"): continue
 
-        var serialized_job: Dictionary = serialized_job_data
-        if !serialized_job.has("my_id"): continue
+        var definition: Resource = ItemService.get_element_safe(ItemService.jobs, serialized_job.my_id)
+        if definition == null:
+            push_warning("Fantasy could not restore job %s in slot %s" % [serialized_job.my_id, job_slot])
+            continue
 
-        var job_data: Resource = ItemService.get_element_safe(ItemService.jobs, serialized_job.my_id)
-
-        if job_data != null:
-            job_data = job_data.duplicate()
-            job_data.deserialize_and_merge(serialized_job)
-            jobs[int(job_slot)] = job_data
+        var job: Resource = definition.duplicate()
+        job.deserialize_and_merge(serialized_job)
+        jobs[int(job_slot)] = job
 
     effects[Utils.fantasy_job_count_hash] = jobs.size()
     fantasy_synthesis_pity_data = data.get("fantasy_synthesis_pity_data", {}).duplicate()

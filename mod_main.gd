@@ -18,10 +18,10 @@ func install_script_extensions() -> void:
     var extensions: Array = [
 
         "main.gd",
+        # SYSTEMS: job selection before wave rewards
         "consumable.gd",
         # EFFECTS: gain_stat_every_killed_enemies[ 1/3 ], cursed_kill_healing, xp_gain_on_elite_kill
         "sprite_destructible.gd",
-        # SYSTEMS: Job[ 1/6 ]
         # STATS: Soul[ 1/3 ]
         # VISUALS: Silver Pocket Watch time distortion
         # ENEMIES: World Tree
@@ -35,13 +35,14 @@ func install_script_extensions() -> void:
         #          projectile_on_enemy_death
 
         "ui/item_description.gd",
+        # UI: job descriptions and unique weapon gradients
         "ui/item_panel_ui.gd",
         "ui/shop_item.gd",
         "ui/synergy_container.gd",
         # SYSTEMS: Unique weapons
 
         "services/item_service.gd",
-        # SYSTEMS: Job[ 2/6 ]
+        # SYSTEMS: registered job pools
         # ITEMS: Erosion Items
         # STATS: Holy[ 1/2 ]
         # EFFECTS: gain_stat_for_limited_item
@@ -55,7 +56,7 @@ func install_script_extensions() -> void:
         #          cannot_damage_tree (plant targeting, hits and burning)
 
         "player_run_data.gd",
-        # SYSTEMS: Job[ 3/6 ]
+        # SYSTEMS: job saves
         # EFFECTS' NAMES
 
         "services/utils.gd",
@@ -144,7 +145,6 @@ func install_script_extensions() -> void:
         #          weapon_hit_proc[ 2/2 ]
 
         "run_data.gd",
-        # SYSTEMS: Job[ 4/6 ]
         # STATS: Soul[ 3/3 ]
         # EFFECTS: specific_set_weapon_bonuses
         #          shop_enter_stat_curse[ 2/2 ]
@@ -162,7 +162,7 @@ func install_script_extensions() -> void:
         # EFFECTS: turret_can_pursue_target[ 3/3 ]
 
         "ui/ingame_main_menu.gd",
-        # SYSTEMS: Job[ 5/6 ]
+        # UI: pause menu job inventory
 
         "ui/menus.gd",
         # UI: Fantasy music tracks
@@ -176,14 +176,8 @@ func install_script_extensions() -> void:
         "ui/menu_item_sets.gd",
         # UI: registered Fantasy jobs in content pack details
 
-        "ui/upgrades_ui_player_container.gd",
-        # SYSTEMS: Job[ skip job selection ]
-
-        "ui/upgrades_ui.gd",
-        # SYSTEMS: Job[ skip job selection ]
-
         "ui/end_run.gd",
-        # SYSTEMS: Job[ 6/6 ]
+        # UI: end-run job inventory
 
         "linked_stats.gd",
         # EFFECTS: crit_overflow_stat
