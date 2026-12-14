@@ -20,7 +20,6 @@ func get_args(player_index: int) -> Array:
 
     return [
         heal_cooldown_text,
-        str(heal_stats.max_range),
         str(heal_stats.damage),
         heal_scaling_text,
         dash_cooldown_text,

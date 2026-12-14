@@ -1,5 +1,7 @@
 extends Pet
 
+const DEFAULT_WEAPON_STATS = preload("res://mods-unpacked/YokoAndCave-Fantasy/content/entities/pets/nightingale/nightingale_weapon_stats.tres")
+
 const FANTASY_VISUAL_PARTS_SYNC = preload("res://mods-unpacked/YokoAndCave-Fantasy/extensions/services/visual_parts_sync.gd")
 
 const SWOOP_SOUNDS = [
@@ -174,10 +176,12 @@ func set_current_stats(new_stats: Array) -> void:
 
 
 func _apply_current_stats() -> void:
+    _current_heal_stats.max_range = DEFAULT_WEAPON_STATS.max_range
+    _current_dash_stats.max_range = _base_dash_stats.max_range
     _current_heal_stats.burning_data.from = self
     _current_dash_stats.burning_data.from = self
     _apply_dash_stats_to_hitbox()
-    var radius: float = max(SCOUT_MIN_RANGE, _get_dash_range() + SCOUT_RANGE_BUFFER)
+    var radius: float = max(SCOUT_MIN_RANGE, _current_dash_stats.max_range + SCOUT_RANGE_BUFFER)
     if _target_shape.radius != radius:
         _target_shape.radius = radius
         _target_refresh_left = 0.0
@@ -474,7 +478,7 @@ func _update_intercept(delta: float, owner_pos: Vector2, owner_dist: float) -> f
     var to_enemy: Vector2 = enemy_pos - global_position
     var dist: float = to_enemy.length()
     var dir: Vector2 = to_enemy / max(dist, 0.001)
-    var dash_range: float = _get_dash_range()
+    var dash_range: float = _current_dash_stats.max_range
     var preferred_range: float = clamp(dash_range * 0.56, 145.0, max(170.0, dash_range - 50.0))
 
     var radial_weight: float = clamp((dist - preferred_range) / max(80.0, preferred_range * 0.55), -0.90, 1.0)
@@ -768,7 +772,7 @@ func on_heal_orb_hit(world_pos: Vector2) -> void:
 
 
 func _find_heal_target_in_range() -> Player:
-    var max_range: float = max(80.0, float(_current_heal_stats.max_range))
+    var max_range: float = _current_heal_stats.max_range
     var max_range_sq: float = max_range * max_range
 
     var best_injured: Player = null
@@ -793,7 +797,7 @@ func _find_heal_target_in_range() -> Player:
 func _find_injured_ally_outside_heal_range() -> Player:
     if _cooldown > 20.0:
         return null
-    var max_range: float = max(80.0, float(_current_heal_stats.max_range))
+    var max_range: float = _current_heal_stats.max_range
     var comfort_sq: float = pow(max_range * 0.85, 2)
     var best_injured: Player = null
     var lowest_ratio: float = 2.0
@@ -960,10 +964,6 @@ func _get_flight_speed() -> float:
     return speed if speed > 1.0 else DEFAULT_SPEED
 
 
-func _get_dash_range() -> float:
-    return max(160.0, float(_current_dash_stats.max_range))
-
-
 func _get_owner_position() -> Vector2:
     if player_index >= 0 and player_index < players_ref.size():
         var owner = players_ref[player_index]
@@ -987,7 +987,7 @@ func _target_position(enemy: Node2D) -> Vector2:
 func _refresh_target() -> void:
     _target_refresh_left = TARGET_REFRESH_INTERVAL
 
-    var dash_range: float = _get_dash_range()
+    var dash_range: float = _current_dash_stats.max_range
     var scout_sq: float = _target_shape.radius * _target_shape.radius
     var owner_pos: Vector2 = _get_owner_position()
     var owner_limit_sq: float = pow(SOFT_LEASH_RADIUS + dash_range, 2)
@@ -1022,7 +1022,7 @@ func _refresh_target() -> void:
 
 
 func _pick_dash_target() -> Node2D:
-    var dash_range: float = _get_dash_range()
+    var dash_range: float = _current_dash_stats.max_range
     var dash_sq: float = dash_range * dash_range
     var candidates: Array = []
 

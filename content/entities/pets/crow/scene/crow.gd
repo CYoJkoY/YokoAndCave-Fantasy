@@ -1,5 +1,7 @@
 extends Pet
 
+const DEFAULT_WEAPON_STATS = preload("res://mods-unpacked/YokoAndCave-Fantasy/content/entities/pets/crow/crow_weapon_stats.tres")
+
 const FANTASY_VISUAL_PARTS_SYNC = preload("res://mods-unpacked/YokoAndCave-Fantasy/extensions/services/visual_parts_sync.gd")
 const FLICK_SOUNDS = [
     preload("res://entities/units/unit/dodge_sounds/whoosh_swish_small_harsh_02.wav"),
@@ -105,11 +107,13 @@ func should_data_be_reload() -> bool:
 func reload_data() -> void:
     var args := WeaponServiceInitStatsArgs.new()
     _current_weapon_stats = WeaponService.init_ranged_pet_stats(_base_weapon_stats, player_index, false, args)
+    _current_weapon_stats.max_range = DEFAULT_WEAPON_STATS.max_range
     _current_weapon_stats.burning_data.from = self
 
 
 func set_current_stats(new_stats: Array) -> void:
     _current_weapon_stats = new_stats[0]
+    _current_weapon_stats.max_range = DEFAULT_WEAPON_STATS.max_range
     _current_weapon_stats.burning_data.from = self
 
 
@@ -356,7 +360,7 @@ func _update_skirmish(delta: float, owner_pos: Vector2, owner_dist: float) -> fl
     var to_enemy: Vector2 = enemy_pos - global_position
     var dist: float = to_enemy.length()
     var dir: Vector2 = to_enemy / max(dist, 0.001)
-    var max_range: float = max(140.0, float(_current_weapon_stats.max_range))
+    var max_range: float = _current_weapon_stats.max_range
     var preferred_range: float = clamp(max_range * 0.68, 120.0, max_range - 32.0)
 
     var radial_weight: float = clamp((dist - preferred_range) / max(80.0, preferred_range * 0.55), -0.85, 1.0)
