@@ -93,7 +93,7 @@ func spawn_projectile(rot: float, pos: Vector2, spd: int) -> Node:
 
     projectile.global_position = pos
     projectile.set_from(_parent)
-    projectile.velocity = Vector2.DOWN.rotated(rot) * spd * RunData.current_run_accessibility_settings.speed # (-24°~24°, Down) for (480~1440,1080)
+    projectile.velocity = Vector2.DOWN.rotated(rot) * spd * RunData.current_run_accessibility_settings.speed
 
     if rotate_projectile:
         projectile.rotation = rot

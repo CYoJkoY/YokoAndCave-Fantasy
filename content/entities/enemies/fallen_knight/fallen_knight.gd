@@ -17,7 +17,6 @@ func shoot() -> void:
     .shoot()
     if _current_state != -1: return
 
-    # Mutation 0 switch attack mode
     mutation_0_attack_mode ^= 1
     match mutation_0_attack_mode:
         0: _current_attack_behavior = _attack_behavior

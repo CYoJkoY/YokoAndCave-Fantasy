@@ -252,8 +252,6 @@ func _get_deferred_state(node: Node, property: String):
 
 
 func _set_deferred_state(node: Node, property: String, value) -> void:
-    # A new control can start before the previous deferred restore reaches the node.
-    # Read the latest requested value until its own write has completed.
     _deferred_revision += 1
     var id: int = node.get_instance_id()
     if !_deferred_state.has(id):

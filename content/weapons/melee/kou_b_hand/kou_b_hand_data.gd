@@ -9,7 +9,6 @@ func get_weapon_stats_text(player_index: int, hide_if_non_unlock_in_codex: bool 
     var current_stats: WeaponStats = get_current_stats(player_index)
     var compared_stats: WeaponStats = stats_compare_to.get_current_stats(player_index) if stats_compare_to != null else stats
     var duration: float = SHOOTING_BEHAVIOR.get_animation_duration(current_stats, player_index) + current_stats.cooldown / 60.0
-    # Upgrade previews compare both full attack cycles with the same player bonuses.
     var compared_duration: float = SHOOTING_BEHAVIOR.get_animation_duration(compared_stats, player_index if stats_compare_to != null else -1, stats_compare_to != null) + compared_stats.cooldown / 60.0
     var step: float = 0.001 if duration < 0.2 else 0.01
     var cooldown_text: String = current_stats.get_signed_col_a(-duration, -compared_duration) + str(stepify(duration, step)) + "s" + current_stats.col_b

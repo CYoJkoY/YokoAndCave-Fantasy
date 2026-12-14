@@ -56,7 +56,7 @@ onready var _muzzle: Position2D = $WeaponRig/Muzzle
 onready var _shadow: Sprite = $Shadow
 onready var _energy: Node2D = $WeaponRig/Energy
 
-# 鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲 Animation 鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲 #
+# ══════════════════════════════════════════ Animation ══════════════════════════════════════════ #
 func _ready() -> void:
     CHARGE_DOT.flags = CHARGE_DOT.flags | Texture.FLAG_FILTER
     var echo_root := Node2D.new()

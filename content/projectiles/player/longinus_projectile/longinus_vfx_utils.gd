@@ -67,7 +67,6 @@ static func nearest_point_on_path(source_points: Array, point: Vector2) -> Vecto
         var b: Vector2 = source_points[i]
         var ab: Vector2 = b - a
         var projection: float = (point - a).dot(ab)
-        # The previous segment already covered this endpoint.
         if projection <= 0.0:
             continue
         var length_squared: float = ab.length_squared()

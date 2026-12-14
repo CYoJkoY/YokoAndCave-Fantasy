@@ -122,7 +122,6 @@ func _fantasy_try_wig(result: Unit.GetDamageValueResult) -> void:
     if RunData.get_player_effect(Keys.die_in_one_hit_hash, player_index) > 0:
         lethal = true
     if !lethal: return
-    # Native material protection resolves after get_damage_value(), before death.
     if !uses_materials_as_health() and RunData.get_player_effect(Keys.damage_taken_on_materials_hash, player_index) > 0:
         var overflow: int = int(max(0, result.value - current_stats.health))
         if RunData.get_player_gold(player_index) > overflow: return
@@ -151,7 +150,6 @@ func _fantasy_wig_knockback() -> void:
         var distance_squared: float = offset.length_squared()
         if distance_squared > FANTASY_WIG_PUSH_RADIUS * FANTASY_WIG_PUSH_RADIUS: continue
         var direction: Vector2 = offset.normalized() if distance_squared > 0.001 else Vector2.RIGHT
-        # Unit's movement applies knockback resistance and decay; no damage/hit procs.
         enemy.knockback_vector = direction * FANTASY_WIG_PUSH_FORCE
 
 func fa_add_wave_bonuses(bonuses: Array) -> void:

@@ -66,7 +66,6 @@ func _on_AnimationPlayer_animation_finished(anim_name: String) -> void:
 func _physics_process(delta: float) -> void:
     if dead: return
 
-    # Mutation 2: Plus Mutation 0 attack behavior
     if _current_state == 1 and _move_locked and _charge_shots_remaining > 0:
         cooldown_0 -= Utils.physics_one(delta)
         if cooldown_0 <= 0.0:

@@ -26,7 +26,6 @@ func get_interval(kind: int, player_index: int) -> float:
 
 func get_impact_stats(player_index: int) -> RangedWeaponStats:
     if !_has_player(player_index): return stats
-    # Apply Fantasy's extra structure scaling before native damage calculation.
     var base: WeaponStats = stats.duplicate()
     base.scaling_stats = WeaponService._fantasy_apply_structure_scaling_stat_effects(Utils.convert_to_hash_array(base.scaling_stats), player_index)
     _init_stats_args_structure.effects = effects

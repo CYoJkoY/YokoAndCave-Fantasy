@@ -78,7 +78,6 @@ func _get_limited_item_origins() -> Dictionary:
     var origins: Dictionary = ._get_limited_item_origins()
     var normal: int = Utils.item_fantasy_lyd_wig_hash
     var spent: int = Utils.item_fantasy_lyd_wig_spent_hash
-    # Share native ownership limits without making recycling transform either state.
     origins[spent] = normal
     _limited_item_descendants[normal] = [spent]
     return origins

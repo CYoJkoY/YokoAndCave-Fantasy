@@ -82,7 +82,6 @@ func fa_try_add_erosion(from_player_index: int, base_damage: int, scaling_stats:
     erosion.source_id = source_id
     erosion.weapon_pos = weapon_pos
 
-    # on_hurt runs before the original hit deals damage.
     call_deferred("fa_apply_erosion", erosion)
 
 func fa_apply_erosion(erosion: ActiveErosion) -> void:

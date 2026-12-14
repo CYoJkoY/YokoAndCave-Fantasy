@@ -6,7 +6,6 @@ var _wave_phase := 0.0
 var _previous_wave_offset := 0.0
 
 func shoot() -> void:
-    # Straight and waving shots share the same projectile pool.
     _wave_amplitude = Vector2.ZERO
     _wave_phase = 0.0
     _previous_wave_offset = 0.0

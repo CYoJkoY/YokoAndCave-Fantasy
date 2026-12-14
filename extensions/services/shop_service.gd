@@ -7,8 +7,6 @@ const BUTTON_SHOW_JOB = preload("res://mods-unpacked/YokoAndCave-Fantasy/extensi
 const FANTASY_UNIQUE = preload("res://mods-unpacked/YokoAndCave-Fantasy/extensions/services/unique_weapon_service.gd")
 
 # ══════════════════════════════════════════ Shop Entry ══════════════════════════════════════════ #
-# BaseShop fills players in order on entry and restores saved offers directly on resume.
-# Resolve all players before the first roll, inventory setup and vanilla save.
 static func _fantasy_on_shop_enter(shop: BaseShop) -> void:
     _fantasy_shop_enter_synthesis()
     _fantasy_shop_enter_stat_curse()
@@ -437,7 +435,6 @@ static func _fantasy_upgrade_specific_tier_weapons(shop: BaseShop) -> void:
                 else:
                     continue
 
-                # Match the selected instance even when several weapons have identical stats.
                 var weapon_index: int = RunData.get_player_weapons_ref(player_index).find(source)
                 _fantasy_replace_weapon(weapon_index, replacement, player_index)
                 upgraded += 1

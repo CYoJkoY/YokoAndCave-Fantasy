@@ -8,7 +8,6 @@ func curse_item(item_data: ItemParentData, player_index: int, turn_randomization
         return cursed_item_data
     return _fantasy_curse_item(cursed_item_data, turn_randomization_off, min_modifier)
 
-# These effects store a cost, interval, threshold, or damage floor in value.
 func _boost_effect_value_positively(effect: Effect, effect_modifier: float, override_effect_good_or_bad_status: bool = false, overriden_sign: int = Sign.POSITIVE, modify_value2: bool = false) -> int:
     if not override_effect_good_or_bad_status and not modify_value2:
         match effect.get_id():
@@ -93,7 +92,6 @@ func _fantasy_curse_item(cursed_item_data: ItemParentData, turn_randomization_of
                 new_effect.bonus_materials = int(ceil(effect.bonus_materials * (1.0 + effect_modifier)))
                 new_effect.bonus_materials_scaling = Utils.ncl_curse_effect_value(effect.bonus_materials_scaling, effect_modifier, {"step": 0.0001})
             ["fantasy_bear_sacred_capy", _]:
-                # Native code boosts landing stats; duplicate() omits the runtime curse flag.
                 new_effect.is_cursed = effect.is_cursed
                 new_effect.healing_stats = _boost_weapon_stats_damage(effect.healing_stats, effect_modifier)
                 new_effect.blessing_amount = int(ceil(effect.blessing_amount * (1.0 + _get_cursed_item_effect_modifier(turn_randomization_off, min_modifier))))

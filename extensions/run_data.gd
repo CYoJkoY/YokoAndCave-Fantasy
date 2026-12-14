@@ -18,7 +18,6 @@ func init_elites_spawn(base_wave: int = 10, horde_chance: float = 0.4) -> void:
     for schedule in schedules:
         var first_wave: int = schedule[0]
         var interval: int = schedule[1]
-        # Plan a window only in the native batch containing its last wave.
         var first_end: int = first_wave + interval - 1
         var batch_start: int = first_end if base_wave == 10 else max(first_end, base_wave)
         for end in range(batch_start, base_wave + 10):
@@ -228,7 +227,6 @@ func fa_convert_wig(owned: ItemData, replacement_id: int, player_index: int, use
     var items: Array = get_player_items_ref(player_index)
     var item_index: int = items.find(owned)
     assert(item_index != -1)
-    # State changes preserve applied effects and must not trigger item-acquisition bonuses.
     items[item_index] = replacement
     if replacement_id != owned.my_id_hash:
         _update_item_caches(owned, player_index)

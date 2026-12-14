@@ -50,7 +50,6 @@ func on_bonus_gold_changed(value: int) -> void:
 func _on_EntitySpawner_players_spawned(players: Array) -> void:
     ._on_EntitySpawner_players_spawned(players)
     _fantasy_teleport_if_world_tree_enemy(players)
-    # This signal is called before fog wave judgment
     call_deferred("_fantasy_sacrificial_circle", players)
     call_deferred("_fantasy_clock_tower_area", players)
 
@@ -145,7 +144,6 @@ func spawn_gold(value: float, pos: Vector2, spread: int) -> void:
     var tree_batch: bool = _fantasy_tree_loot
     if tree_batch: _fantasy_tree_loot = false
     if tree_batch:
-        # Resolve the native fractional roll before the asynchronous pool spawn.
         value = int(value) + (1 if Utils.get_chance_success(value - int(value)) else 0)
     .spawn_gold(value, pos, spread)
     if tree_batch and value > 0:
@@ -157,7 +155,6 @@ func get_gold_value(entity_type: int, args: Entity.DieArgs, base_value: float, u
     return value
 
 func fa_spawn_bonus_materials(amount: int, pos: Vector2) -> void:
-    # Bonus materials bypass native tree-drop hooks to prevent recursion.
     .spawn_gold(amount, pos, 25)
 
 func _fantasy_process_job_options() -> void:
@@ -173,7 +170,6 @@ func _fantasy_process_job_options() -> void:
     _fantasy_job_icons.clear()
     if choices.empty(): return
 
-    # Resolve ItemDescription after Mod Loader installs its job renderer.
     var selection = load(FANTASY_JOB_SELECTION_PATH).instance()
     var layer = _pause_menu.get_parent()
     layer.add_child(selection)
@@ -312,7 +308,6 @@ func _fantasy_gain_stat_every_killed_enemies() -> void:
             if is_temp: TempStats.add_stat(stat, stat_nb, player_index)
             else: RunData.add_stat(stat, stat_nb, player_index)
 
-            # Update when hit_protection first added
             if stat == Keys.hit_protection_hash:
                 _players[player_index]._hit_protection += stat_nb
 
@@ -395,7 +390,6 @@ func _fantasy_prepare_jobs() -> void:
     var stage: int = FANTASY_JOBS.get_stage_for_wave(RunData.current_wave)
     if stage == -1 or ItemService.jobs_by_stage[stage].empty(): return
 
-    # Keep the marker outside both vanilla reward lists. Their contents drive end-wave waits.
     for player_index in RunData.get_player_count():
         if FANTASY_JOBS.get_next_slot(stage, player_index) == -1: continue
         var hud = _things_to_process_player_containers[player_index]

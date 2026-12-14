@@ -197,7 +197,6 @@ func _fantasy_gain_stat_every_killed_enemies(weapon: Node) -> void:
         if effect.is_temp: TempStats.add_stat(effect.stat_hash, effect.stat_nb, weapon.player_index)
         else: RunData.add_stat(effect.stat_hash, effect.stat_nb, weapon.player_index)
 
-        # Update when first add hit_protection
         if effect.stat_hash == Keys.hit_protection_hash:
             weapon._parent._hit_protection += effect.stat_nb
 

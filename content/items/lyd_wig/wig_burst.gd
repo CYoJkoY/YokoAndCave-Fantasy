@@ -18,7 +18,6 @@ var _embers: Array = []
 
 
 func _ready() -> void:
-    # Filled flame planes stay behind the wearer; no contour strokes or fog.
     show_behind_parent = true
     _aura_material = ShaderMaterial.new()
     _aura_material.shader = AURA_SHADER
@@ -53,7 +52,6 @@ func play(opacity: float, ground_parent: Node2D, radius: float) -> void:
         _ground_material.set_shader_param("ground_wave", true)
         _ground = Polygon2D.new()
         _ground.material = _ground_material
-        # The TileMap draws before all entity/item containers at the same z-index.
         ground_parent.add_child(_ground)
     var extent: float = radius + 24.0
     _ground.polygon = PoolVector2Array([
@@ -105,7 +103,6 @@ func _update_aura() -> void:
     var breath: float = sin(_age * 15.0) * sin(_age * 5.0) * 0.04 * rise
     _aura.scale = Vector2((0.88 + 0.12 * launch - recoil * 0.10 - breath - surge * 0.25) * (1.0 - release * 0.24),
         (0.34 + 0.56 * launch + recoil * 0.075 + breath + surge) * (1.0 - release * 0.10))
-    # Keep the feet anchored during the initial squash and overshoot.
     _aura.position.y = -112.0 * _aura.scale.y - release * 38.0
     _burst.visible = _age < 0.15
     if _burst.visible:
@@ -114,7 +111,6 @@ func _update_aura() -> void:
         _ground.visible = _age < GROUND_DURATION
         if _ground.visible:
             _ground_material.set_shader_param("phase", _age)
-    # Fixed trajectories animate filled fragments without touching gameplay RNG.
     for i in range(_embers.size()):
         var ember: Polygon2D = _embers[i]
         var ember_launch: float = 0.045 + float(i % 6) * 0.035

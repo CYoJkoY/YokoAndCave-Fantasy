@@ -33,7 +33,6 @@ void fragment() {
 	float flicker = 0.72 + 0.28 * n;
 	vec3 color = mix(vec3(1.0, 0.16, 0.012), vec3(1.0, 0.70, 0.16), clamp(tex.r * 0.75 + 0.28, 0.0, 1.0));
 
-	// A quick rising lick of flame at the top of the texture.
 	float lick = (1.0 - smoothstep(0.0, 0.10, uv.y)) * noise(vec2(uv.x * 9.0 + age * 2.0, age * 1.5));
 	color += vec3(1.0, 0.44, 0.04) * lick * 0.35;
 

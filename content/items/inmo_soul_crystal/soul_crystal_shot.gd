@@ -32,7 +32,6 @@ func fire(player: Player, base_damage: int, scaling_stats: Array) -> void:
     add_child(beam)
     beam.fire(self, global_position + direction * length, 0.75, TINT)
 
-    # Test the entire ray against actual hurtbox shapes, without a physics-query hit cap.
     var ray: RectangleShape2D = RectangleShape2D.new()
     ray.extents = Vector2(length * 0.5, HALF_WIDTH)
     var ray_transform := Transform2D(direction.angle(), global_position + direction * length * 0.5)

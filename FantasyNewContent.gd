@@ -10,6 +10,7 @@ export(Resource) var soul_data
 # ══════════════════════════════════════════ Extension ══════════════════════════════════════════ #
 func add_custom_resources() -> void:
     .add_custom_resources()
+    _ncl_update_data.baner_illu = preload("res://mods-unpacked/YokoAndCave-Fantasy/content/title_screen/content_set/fantasy_content_banner.png")
     for job in jobs: job._generate_hashes()
     add_if_not_null(ItemService.jobs, jobs)
     ItemService._fantasy_rebuild_jobs_by_stage()

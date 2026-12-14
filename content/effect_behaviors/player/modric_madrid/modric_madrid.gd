@@ -10,7 +10,6 @@ func should_add_on_spawn() -> bool:
     return !effects.empty()
 
 func _ready() -> void:
-    # Player item application finishes after behavior creation.
     call_deferred("_activate_forms")
 
 func _activate_forms() -> void:

@@ -24,11 +24,9 @@ func _ready() -> void:
 func on_state_changed(_new_state: int) -> void:
     .on_state_changed(_new_state)
 
-    # Mutation 1 howling once ans spawn twelve maple wolf
     if _new_state == 0:
         _animation_player.play("howling")
 
-    # Mutation 2 boost speed, spawn five, disable charging, five shoot
     if _new_state == 1:
         reset_speed_stat(50)
         shoot_anime_set(State.VIOLENT)
@@ -40,7 +38,6 @@ func on_state_changed(_new_state: int) -> void:
         _animation_player.play(shoot_animation_name)
 
 func is_playing_shoot_animation() -> bool:
-    # Avoid "shoot" animation interrupt "howling" animation
 	return _animation_player.current_animation == "shoot" or \
     _animation_player.current_animation == "shoot_charmed" or \
     _animation_player.current_animation == "howling"

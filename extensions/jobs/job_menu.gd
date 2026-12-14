@@ -69,7 +69,6 @@ func _ready():
     var second_stage: Array = JobService.get_menu_jobs(JobData.Stage.S2)
     for player_index in range(RunData.get_player_count()):
         var job_player_cont: VBoxContainer = job_player_conts[player_index]
-        # Keep slot order even when the extra S1 card is moved to the front.
         _job_uis.append(job_player_cont.get_children())
 
         var jobs_cont = jobs_conts[player_index]

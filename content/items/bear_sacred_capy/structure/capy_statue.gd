@@ -71,7 +71,6 @@ func set_data(data: Resource) -> void:
     set_process(true)
 
 func free_entity() -> void:
-    # Keep the floor visuals owned by this instance while it is outside the tree.
     _ground.get_parent().remove_child(_ground)
     add_child(_ground)
     .free_entity()

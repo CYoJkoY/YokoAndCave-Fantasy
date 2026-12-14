@@ -41,7 +41,6 @@ func _on_StructureTimer_timeout() -> void:
     var spawning_base_structures: bool = !_base_structures_spawned
     ._on_StructureTimer_timeout()
     if !spawning_base_structures: return
-    # Bypass the birth queue so other turrets cannot delay Capy's three-second drop.
     for player_index in queues_to_spawn_structures.size():
         var queue: Array = queues_to_spawn_structures[player_index]
         for i in range(queue.size() - 1, -1, -1):

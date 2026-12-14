@@ -15,7 +15,6 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
     if dead: return
 
-    # Mutation 2: shoot five projectiles
     if _current_state == 1:
         current_cooldown_0 = current_cooldown_0 - Utils.physics_one(delta)
         if current_cooldown_0 <= 0:

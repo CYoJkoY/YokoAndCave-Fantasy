@@ -26,7 +26,6 @@ func _ready() -> void:
 func _physics_process(delta) -> void:
     if dead: return
 
-    # Mutation 1: Plus Mutation 0 attack behavior
     if _current_state == 0:
         current_spawn_cooldown_0 = current_spawn_cooldown_0 - Utils.physics_one(delta)
         if current_spawn_cooldown_0 <= 0:

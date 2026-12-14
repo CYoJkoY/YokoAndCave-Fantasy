@@ -133,8 +133,6 @@ func fa_apply_direct_crit_kill_gold_rewards(player_index: int, was_crit: bool, w
     if gold_added > 0:
         RunData.add_gold(gold_added, player_index)
 
-# Clock Tower Guardian runtime state. Kept outside RunData so the area can act
-# like a temporary battlefield object instead of changing permanent stats.
 var fantasy_clock_tower_players_in_area: Dictionary = {}
 
 func fa_set_clock_tower_player_in_area(player_index: int, in_area: bool) -> void:

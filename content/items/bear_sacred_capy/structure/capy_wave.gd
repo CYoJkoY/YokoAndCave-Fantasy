@@ -32,7 +32,6 @@ func _ready() -> void:
         _hitbox.effects = source_effect.effects
         _hitbox.effect_scale = impact_stats.effect_scale
         _hitbox.speed_percent_modifier = impact_stats.speed_percent_modifier
-        # Burning outlives the wave; retain the owning structure as its source.
         _hitbox.burning_data = impact_stats.burning_data.duplicate()
         _hitbox.burning_data.from = source_structure
         _hitbox.set_meta("fantasy_damage_color", RULES.COLORS[kind])

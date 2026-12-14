@@ -192,7 +192,6 @@ func _is_source_valid() -> bool:
 
 
 func _set_time_until_max_range() -> void:
-    # The wave drives its own travel and lifetime instead of the base range timer.
     _time_until_max_range = INF
 
 

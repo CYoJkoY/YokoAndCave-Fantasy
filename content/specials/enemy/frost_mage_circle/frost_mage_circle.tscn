@@ -13,13 +13,11 @@ void fragment() {
     vec2 pos = (UV - vec2(0.5)) * vec2(2.0, 2.15);
     float radius = length(pos);
     float opacity = smoothstep(radius, radius + 0.6, min(age / 0.48, 1.0) * 1.6);
-    // A soft wave follows the engraved lines without moving the pattern.
     float crest = 0.5 + 0.5 * cos(8.0 * radius - 9.0 * age);
     float light = crest * crest * crest;
     float edge = 4.0 * opacity * (1.0 - opacity);
     vec4 ink = texture(TEXTURE, UV);
     if (melt > 0.0) {
-        // Fixed patches let the thin strokes soften first without flicker.
         float frost = sin(pos.x * 23.0 + pos.y * 11.0) * sin(pos.y * 29.0 - pos.x * 8.0);
         float delay = 0.20 * ink.a + 0.12 * (1.0 + frost);
         opacity *= 1.0 - smoothstep(delay, delay + 0.56, melt);

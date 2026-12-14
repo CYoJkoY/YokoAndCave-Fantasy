@@ -47,7 +47,6 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
     if dead: return
 
-    # Mutation 1 Dash:  Shoot Slashes and Projectiles
     if _current_state == 0 and _move_locked:
         current_cooldown_0 = current_cooldown_0 - Utils.physics_one(delta)
         if current_cooldown_0 <= 0:
@@ -55,7 +54,6 @@ func _physics_process(delta: float) -> void:
             _crescent_shooting_attack_behavior_1.shoot()
             _projectile_shooting_attack_behavior_1.shoot()
 
-    # Mutation 3 Dash: Shoot random direction Slashes
     elif _current_state == 2 and _move_locked:
         current_cooldown_1 = current_cooldown_1 - Utils.physics_one(delta)
         if current_cooldown_1 <= 0:
@@ -64,7 +62,6 @@ func _physics_process(delta: float) -> void:
 
 func shoot() -> void:
     .shoot()
-    # Mutation 2: Async operation
     if _current_state == 1:
         _mutation_2_slash_shoot_token += 1
         mutation_2_slash_shoot(_mutation_2_slash_shoot_token)
@@ -96,7 +93,6 @@ func _set_outlines(alpha: float = 1.0, desaturation: float = 0.0) -> void:
 func on_state_changed(_new_state: int) -> void:
     .on_state_changed(_new_state)
     if _new_state != 1: _mutation_2_slash_shoot_token += 1
-    # Mutation 2 Change: Stand still when shoot and speed up
     if _new_state == 1:
         shoot_animation_name = "shoot_stand"
         reset_speed_stat(50)
