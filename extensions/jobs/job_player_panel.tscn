@@ -1,49 +1,148 @@
-[gd_scene load_steps=8 format=2]
+[gd_scene load_steps=15 format=2]
 
 [ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/extensions/jobs/job_player_panel.gd" type="Script" id=1]
-[ext_resource path="res://resources/fonts/actual/base/font_40_outline_thick.tres" type="DynamicFont" id=2]
-[ext_resource path="res://resources/fonts/actual/base/font_32_outline.tres" type="DynamicFont" id=3]
-[ext_resource path="res://resources/themes/panel_button_theme.tres" type="Theme" id=4]
+[ext_resource path="res://resources/fonts/actual/base/font_32_outline.tres" type="DynamicFont" id=2]
+[ext_resource path="res://resources/fonts/actual/base/font_26_outline_thick.tres" type="DynamicFont" id=3]
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/extensions/jobs/job_action_theme.tres" type="Theme" id=4]
 [ext_resource path="res://ui/menus/global/my_menu_button.gd" type="Script" id=5]
 [ext_resource path="res://ui/menus/global/big_checkmark.png" type="Texture" id=6]
 [ext_resource path="res://resources/fonts/actual/base/font_60_outline.tres" type="DynamicFont" id=7]
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/extensions/jobs/assets/header_flourish.png" type="Texture" id=8]
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/extensions/jobs/assets/coop_panel_frame_9patch.png" type="Texture" id=9]
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/extensions/jobs/assets/medallion_ring.png" type="Texture" id=10]
 
-[node name="JobPlayerPanel" type="VBoxContainer"]
-custom_constants/separation = 12
+[sub_resource type="StyleBoxFlat" id=1]
+bg_color = Color( 0.075, 0.075, 0.085, 0.92 )
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+expand_margin_left = -5.0
+expand_margin_right = -5.0
+expand_margin_top = -5.0
+expand_margin_bottom = -5.0
+shadow_color = Color( 0, 0, 0, 0.45 )
+shadow_size = 14
+shadow_offset = Vector2( 0, 4 )
+
+[sub_resource type="StyleBoxFlat" id=2]
+content_margin_left = 14.0
+content_margin_right = 14.0
+content_margin_top = 3.0
+content_margin_bottom = 4.0
+bg_color = Color( 1, 1, 1, 0.22 )
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id=3]
+bg_color = Color( 0.06, 0.06, 0.07, 0.95 )
+corner_radius_top_left = 59
+corner_radius_top_right = 59
+corner_radius_bottom_right = 59
+corner_radius_bottom_left = 59
+
+[sub_resource type="StyleBoxEmpty" id=4]
+
+[node name="JobPlayerPanel" type="PanelContainer"]
+rect_min_size = Vector2( 1780, 900 )
+custom_styles/panel = SubResource( 4 )
 script = ExtResource( 1 )
+coop_panel_style = SubResource( 1 )
 
-[node name="Header" type="HBoxContainer" parent="."]
-custom_constants/separation = 26
+[node name="CoopFrame" type="NinePatchRect" parent="."]
+texture = ExtResource( 9 )
+visible = false
+mouse_filter = 2
+patch_margin_left = 34
+patch_margin_top = 34
+patch_margin_right = 34
+patch_margin_bottom = 34
+
+[node name="Padding" type="MarginContainer" parent="."]
+custom_constants/margin_left = 0
+custom_constants/margin_top = 0
+custom_constants/margin_right = 0
+custom_constants/margin_bottom = 0
+
+[node name="Content" type="VBoxContainer" parent="Padding"]
+custom_constants/separation = 14
+
+[node name="HeaderWrap" type="VBoxContainer" parent="Padding/Content"]
+custom_constants/separation = 6
+
+[node name="Header" type="HBoxContainer" parent="Padding/Content/HeaderWrap"]
+custom_constants/separation = 18
 alignment = 1
 
-[node name="Player" type="Label" parent="Header"]
-custom_fonts/font = ExtResource( 2 )
+[node name="PlayerBadge" type="PanelContainer" parent="Padding/Content/HeaderWrap/Header"]
+visible = false
+size_flags_vertical = 4
+mouse_filter = 2
+custom_styles/panel = SubResource( 2 )
 
-[node name="Title" type="Label" parent="Header"]
+[node name="Player" type="Label" parent="Padding/Content/HeaderWrap/Header/PlayerBadge"]
+custom_fonts/font = ExtResource( 3 )
+align = 1
+valign = 1
+
+[node name="Title" type="Label" parent="Padding/Content/HeaderWrap/Header"]
 custom_fonts/font = ExtResource( 7 )
 text = "FANTASY_CHOOSE_JOB"
+valign = 1
 
-[node name="Body" type="HBoxContainer" parent="."]
+[node name="Flourish" type="TextureRect" parent="Padding/Content/HeaderWrap"]
+texture = ExtResource( 8 )
+modulate = Color( 0.901961, 0.780392, 0.478431, 1 )
+rect_min_size = Vector2( 0, 34 )
+mouse_filter = 2
+expand = true
+stretch_mode = 6
+
+[node name="Body" type="HBoxContainer" parent="Padding/Content"]
 size_flags_vertical = 3
-custom_constants/separation = 18
+custom_constants/separation = 22
 
-[node name="Options" type="VBoxContainer" parent="Body"]
-rect_min_size = Vector2( 350, 0 )
+[node name="Options" type="VBoxContainer" parent="Padding/Content/Body"]
+visible = false
+rect_min_size = Vector2( 360, 0 )
 custom_constants/separation = 10
 
-[node name="Skip" type="Button" parent="."]
-rect_min_size = Vector2( 210, 56 )
+[node name="Skip" type="Button" parent="Padding/Content"]
+rect_min_size = Vector2( 224, 54 )
 size_flags_horizontal = 4
 theme = ExtResource( 4 )
-custom_fonts/font = ExtResource( 3 )
+custom_fonts/font = ExtResource( 2 )
 text = "FANTASY_SKIP_JOB"
 script = ExtResource( 5 )
 
-[node name="Check" type="TextureRect" parent="."]
+[node name="ReadyOverlay" type="CenterContainer" parent="Padding/Content"]
 visible = false
-rect_min_size = Vector2( 112, 112 )
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Medallion" type="CenterContainer" parent="Padding/Content/ReadyOverlay"]
+rect_min_size = Vector2( 148, 148 )
+mouse_filter = 2
+
+[node name="Disc" type="PanelContainer" parent="Padding/Content/ReadyOverlay/Medallion"]
+rect_min_size = Vector2( 118, 118 )
+mouse_filter = 2
+custom_styles/panel = SubResource( 3 )
+
+[node name="Check" type="TextureRect" parent="Padding/Content/ReadyOverlay/Medallion/Disc"]
+rect_min_size = Vector2( 74, 74 )
 size_flags_horizontal = 4
-size_flags_vertical = 6
+size_flags_vertical = 4
+mouse_filter = 2
 texture = ExtResource( 6 )
+expand = true
+stretch_mode = 6
+
+[node name="Ring" type="TextureRect" parent="Padding/Content/ReadyOverlay/Medallion"]
+texture = ExtResource( 10 )
+rect_min_size = Vector2( 148, 148 )
+mouse_filter = 2
 expand = true
 stretch_mode = 6

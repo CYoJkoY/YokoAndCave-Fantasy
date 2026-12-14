@@ -177,7 +177,7 @@ var consumable_fantasy_soul_hash: int = Keys.generate_hash("consumable_fantasy_s
 
 const FANTASY_MAX_SOUL_STACKS: int = 5
 const FANTASY_BASE_SOUL_BONUS: int = 6
-const FANTASY_BASE_SOUL_DURATION: float = 3.0
+const FANTASY_BASE_SOUL_DURATION: float = 3.5
 
 # Enemies
 var fantasy_great_demon_lord_hash: int = Keys.generate_hash("fantasy_great_demon_lord")

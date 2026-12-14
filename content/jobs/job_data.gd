@@ -4,13 +4,13 @@ enum Stage {S1, S2}
 
 const UNIVERSAL = "job_fantasy_universal"
 const WAYS = {
-    "job_fantasy_elemental": {"label": "JOB_ELEMENTAL", "color": "78DFFF"},
-    "job_fantasy_engineering": {"label": "JOB_ENGINEERING", "color": "FFA854"},
+    "job_fantasy_elemental": {"label": "JOB_ELEMENTAL", "color": "FFA854"},
+    "job_fantasy_engineering": {"label": "JOB_ENGINEERING", "color": "78DFFF"},
     "job_fantasy_luck": {"label": "JOB_LUCK", "color": "A5E875"},
     "job_fantasy_melee": {"label": "JOB_MELEE", "color": "FF7970"},
-    "job_fantasy_ranged": {"label": "JOB_RANGED", "color": "73ABFF"},
+    "job_fantasy_ranged": {"label": "JOB_RANGED", "color": "F198E0"},
     "job_fantasy_holy": {"label": "JOB_HOLY", "color": "FFE078"},
-    "job_fantasy_curse": {"label": "JOB_CURSE", "color": "D695FF"},
+    "job_fantasy_curse": {"label": "JOB_CURSE", "color": "884AD8"},
     UNIVERSAL: {"label": "JOB_UNIVERSAL", "color": "E6DCC9"},
 }
 

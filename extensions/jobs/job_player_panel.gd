@@ -1,14 +1,25 @@
-extends VBoxContainer
+extends PanelContainer
 
 signal decided(job)
 
 const CARD = preload("res://mods-unpacked/YokoAndCave-Fantasy/extensions/jobs/job_card.tscn")
 const OPTION = preload("res://mods-unpacked/YokoAndCave-Fantasy/extensions/jobs/job_option.tscn")
-const SMALL_TITLE = preload("res://resources/fonts/actual/base/font_35_outline.tres")
+const COOP_TITLE_FONT = preload("res://resources/fonts/actual/base/font_32_outline.tres")
+const COOP_SKIP_FONT = preload("res://resources/fonts/actual/base/font_26_outline.tres")
 
-onready var _body: HBoxContainer = $Body
-onready var _options: VBoxContainer = $Body/Options
-onready var _skip: Button = $Skip
+export(StyleBox) var coop_panel_style
+
+onready var _coop_frame: NinePatchRect = $CoopFrame
+onready var _padding: MarginContainer = $Padding
+onready var _content: VBoxContainer = $Padding/Content
+onready var _player_badge: PanelContainer = $Padding/Content/HeaderWrap/Header/PlayerBadge
+onready var _player_label: Label = $Padding/Content/HeaderWrap/Header/PlayerBadge/Player
+onready var _title: Label = $Padding/Content/HeaderWrap/Header/Title
+onready var _flourish: TextureRect = $Padding/Content/HeaderWrap/Flourish
+onready var _body: HBoxContainer = $Padding/Content/Body
+onready var _options: VBoxContainer = $Padding/Content/Body/Options
+onready var _skip: Button = $Padding/Content/Skip
+onready var _ready_overlay: CenterContainer = $Padding/Content/ReadyOverlay
 
 var focus_emulator: FocusEmulator
 var _player_index: int
@@ -17,23 +28,47 @@ var _decided: bool = false
 
 func setup(player_index: int, jobs: Array, compact: bool) -> void:
     _player_index = player_index
-    $Header/Player.visible = RunData.is_coop_run
-    _options.visible = RunData.is_coop_run
     var buttons: Array
     if RunData.is_coop_run:
-        rect_min_size = Vector2(910, 500 if compact else 678)
-        $Header/Player.text = tr("COOP_PLAYER").format([player_index + 1])
-        $Header/Player.modulate = CoopService.get_player_color(player_index)
-        $Header/Title.add_font_override("font", SMALL_TITLE)
+        _setup_coop_layout(compact)
         buttons = _build_coop_list(jobs)
     else:
-        rect_min_size = Vector2(1760, 880)
         buttons = _build_cards(jobs)
 
     for i in buttons.size():
         buttons[i].connect("pressed", self, "_decide", [jobs[i]])
     _skip.connect("pressed", self, "_decide", [null])
     _setup_focus(buttons)
+
+func _setup_coop_layout(compact: bool) -> void:
+    _player_badge.show()
+    _options.show()
+    _coop_frame.show()
+    var p_color: Color = CoopService.get_player_color(_player_index)
+    rect_min_size = Vector2(920, 506 if compact else 704)
+    add_stylebox_override("panel", coop_panel_style)
+    _coop_frame.self_modulate = Color(p_color.r, p_color.g, p_color.b, 0.78)
+
+    _padding.add_constant_override("margin_left", 22)
+    _padding.add_constant_override("margin_right", 22)
+    _padding.add_constant_override("margin_top", 16 if compact else 20)
+    _padding.add_constant_override("margin_bottom", 16 if compact else 20)
+    _content.add_constant_override("separation", 8 if compact else 12)
+    _body.add_constant_override("separation", 14)
+    _options.add_constant_override("separation", 8 if compact else 10)
+
+    _player_badge.self_modulate = p_color
+    _player_label.text = tr("COOP_PLAYER").format([_player_index + 1])
+    _player_label.modulate = p_color.lightened(0.2)
+
+    _title.add_font_override("font", COOP_TITLE_FONT)
+    _flourish.rect_min_size.y = 20
+    _flourish.modulate = Color(p_color.r, p_color.g, p_color.b, 0.85)
+
+    _skip.rect_min_size = Vector2(186, 42 if compact else 48)
+    _skip.add_font_override("font", COOP_SKIP_FONT)
+
+    $Padding/Content/ReadyOverlay/Medallion/Ring.modulate = p_color.lightened(0.15)
 
 func _setup_focus(buttons: Array) -> void:
     var use_mouse: bool = !RunData.is_coop_run or !CoopService.is_player_using_gamepad(_player_index)
@@ -67,9 +102,7 @@ func _build_coop_list(jobs: Array) -> Array:
     for job in jobs:
         var option = OPTION.instance()
         _options.add_child(option)
-        option.get_node("Icon").texture = job.get_icon()
-        option.get_node("Name").text = job.get_name_text()
-        option.get_node("Stripe").color = job.get_way_color()
+        option.setup(job)
         option.connect("focus_entered", preview, "show_job", [job, _player_index])
         buttons.append(option)
 
@@ -92,6 +125,7 @@ func _decide(job) -> void:
         focus_emulator.set_process_input(false)
         _body.hide()
         _skip.hide()
-        $Header/Title.hide()
-        $Check.show()
+        _title.hide()
+        _ready_overlay.show()
+        modulate = Color(0.74, 0.74, 0.78, 0.92)
     emit_signal("decided", job)

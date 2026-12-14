@@ -1,72 +1,223 @@
-[gd_scene load_steps=9 format=2]
+[gd_scene load_steps=19 format=2]
 
 [ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/extensions/jobs/job_card.gd" type="Script" id=1]
 [ext_resource path="res://ui/menus/shop/item_description.tscn" type="PackedScene" id=2]
 [ext_resource path="res://resources/fonts/actual/base/font_35_outline.tres" type="DynamicFont" id=3]
-[ext_resource path="res://resources/fonts/actual/base/font_26_outline.tres" type="DynamicFont" id=4]
-[ext_resource path="res://resources/themes/panel_button_theme.tres" type="Theme" id=5]
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/extensions/jobs/job_action_theme.tres" type="Theme" id=5]
 [ext_resource path="res://ui/menus/global/my_menu_button.gd" type="Script" id=6]
 [ext_resource path="res://resources/fonts/actual/base/font_menus.tres" type="DynamicFont" id=7]
+[ext_resource path="res://resources/fonts/actual/base/font_32_outline.tres" type="DynamicFont" id=8]
+[ext_resource path="res://resources/fonts/actual/base/font_22.tres" type="DynamicFont" id=9]
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/extensions/jobs/assets/card_frame_9patch.png" type="Texture" id=4]
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/extensions/jobs/assets/medallion_ring.png" type="Texture" id=10]
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/extensions/jobs/assets/medallion_ring_coop.png" type="Texture" id=11]
+[ext_resource path="res://mods-unpacked/YokoAndCave-Fantasy/extensions/jobs/assets/divider_ornament.png" type="Texture" id=12]
 
 [sub_resource type="StyleBoxFlat" id=1]
-bg_color = Color( 1, 1, 1, 0.08 )
-corner_radius_top_left = 76
-corner_radius_top_right = 76
-corner_radius_bottom_right = 76
-corner_radius_bottom_left = 76
+bg_color = Color( 0.09, 0.09, 0.102, 0.96 )
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+expand_margin_left = -6.0
+expand_margin_right = -6.0
+expand_margin_top = -6.0
+expand_margin_bottom = -6.0
+shadow_color = Color( 0, 0, 0, 0.45 )
+shadow_size = 14
+shadow_offset = Vector2( 0, 6 )
+
+[sub_resource type="StyleBoxFlat" id=2]
+bg_color = Color( 0.055, 0.055, 0.065, 0.95 )
+corner_radius_top_left = 62
+corner_radius_top_right = 62
+corner_radius_bottom_right = 62
+corner_radius_bottom_left = 62
+
+[sub_resource type="StyleBoxFlat" id=3]
+content_margin_left = 16.0
+content_margin_right = 16.0
+content_margin_top = 3.0
+content_margin_bottom = 4.0
+bg_color = Color( 1, 1, 1, 0.16 )
+corner_radius_top_left = 11
+corner_radius_top_right = 11
+corner_radius_bottom_right = 11
+corner_radius_bottom_left = 11
+
+[sub_resource type="StyleBoxFlat" id=4]
+bg_color = Color( 0.055, 0.055, 0.065, 0.95 )
+corner_radius_top_left = 33
+corner_radius_top_right = 33
+corner_radius_bottom_right = 33
+corner_radius_bottom_left = 33
+
+[sub_resource type="StyleBoxFlat" id=5]
+content_margin_left = 10.0
+content_margin_right = 10.0
+content_margin_top = 8.0
+content_margin_bottom = 8.0
+bg_color = Color( 0, 0, 0, 0.34 )
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id=6]
+content_margin_left = 8.0
+content_margin_right = 8.0
+content_margin_top = 6.0
+content_margin_bottom = 6.0
+bg_color = Color( 0, 0, 0, 0.34 )
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
 
 [node name="JobCard" type="PanelContainer"]
 size_flags_horizontal = 3
 size_flags_vertical = 3
+custom_styles/panel = SubResource( 1 )
 script = ExtResource( 1 )
+coop_desc_style = SubResource( 6 )
+
+[node name="Frame" type="NinePatchRect" parent="."]
+texture = ExtResource( 4 )
+mouse_filter = 2
+patch_margin_left = 38
+patch_margin_top = 38
+patch_margin_right = 38
+patch_margin_bottom = 38
 
 [node name="Padding" type="MarginContainer" parent="."]
-custom_constants/margin_left = 18
-custom_constants/margin_top = 18
-custom_constants/margin_right = 18
-custom_constants/margin_bottom = 18
+custom_constants/margin_left = 26
+custom_constants/margin_top = 24
+custom_constants/margin_right = 26
+custom_constants/margin_bottom = 24
 
 [node name="Body" type="VBoxContainer" parent="Padding"]
-custom_constants/separation = 14
+custom_constants/separation = 12
 
 [node name="Portrait" type="VBoxContainer" parent="Padding/Body"]
-custom_constants/separation = 7
+custom_constants/separation = 5
 
-[node name="Disc" type="PanelContainer" parent="Padding/Body/Portrait"]
-rect_min_size = Vector2( 152, 152 )
+[node name="Medallion" type="CenterContainer" parent="Padding/Body/Portrait"]
+rect_min_size = Vector2( 156, 156 )
 size_flags_horizontal = 4
-custom_styles/panel = SubResource( 1 )
+mouse_filter = 2
 
-[node name="Icon" type="TextureRect" parent="Padding/Body/Portrait/Disc"]
-rect_min_size = Vector2( 116, 116 )
+[node name="Disc" type="PanelContainer" parent="Padding/Body/Portrait/Medallion"]
+rect_min_size = Vector2( 124, 124 )
+mouse_filter = 2
+custom_styles/panel = SubResource( 2 )
+
+[node name="Icon" type="TextureRect" parent="Padding/Body/Portrait/Medallion/Disc"]
+rect_min_size = Vector2( 98, 98 )
 size_flags_horizontal = 4
 size_flags_vertical = 4
+mouse_filter = 2
+expand = true
+stretch_mode = 6
+
+[node name="Ring" type="TextureRect" parent="Padding/Body/Portrait/Medallion"]
+texture = ExtResource( 10 )
+rect_min_size = Vector2( 156, 156 )
+mouse_filter = 2
 expand = true
 stretch_mode = 6
 
 [node name="Name" type="Label" parent="Padding/Body/Portrait"]
-rect_min_size = Vector2( 0, 86 )
+rect_min_size = Vector2( 0, 52 )
 custom_fonts/font = ExtResource( 3 )
 align = 1
 valign = 1
 autowrap = true
 
-[node name="Way" type="Label" parent="Padding/Body/Portrait"]
-custom_fonts/font = ExtResource( 4 )
-align = 1
-autowrap = true
+[node name="WayBadge" type="PanelContainer" parent="Padding/Body/Portrait"]
+size_flags_horizontal = 4
+mouse_filter = 2
+custom_styles/panel = SubResource( 3 )
 
-[node name="Rule" type="ColorRect" parent="Padding/Body/Portrait"]
-rect_min_size = Vector2( 0, 4 )
+[node name="Way" type="Label" parent="Padding/Body/Portrait/WayBadge"]
+custom_fonts/font = ExtResource( 9 )
+align = 1
+
+[node name="Divider" type="TextureRect" parent="Padding/Body/Portrait"]
+texture = ExtResource( 12 )
+rect_min_size = Vector2( 0, 24 )
+mouse_filter = 2
+expand = true
+stretch_mode = 6
+
+[node name="CoopHeader" type="VBoxContainer" parent="Padding/Body"]
+visible = false
+custom_constants/separation = 8
+
+[node name="Row" type="HBoxContainer" parent="Padding/Body/CoopHeader"]
+custom_constants/separation = 14
+
+[node name="Medallion" type="CenterContainer" parent="Padding/Body/CoopHeader/Row"]
+rect_min_size = Vector2( 84, 84 )
 mouse_filter = 2
 
-[node name="Description" parent="Padding/Body" instance=ExtResource( 2 )]
-custom_constants/separation = 12
+[node name="Disc" type="PanelContainer" parent="Padding/Body/CoopHeader/Row/Medallion"]
+rect_min_size = Vector2( 66, 66 )
+mouse_filter = 2
+custom_styles/panel = SubResource( 4 )
+
+[node name="Icon" type="TextureRect" parent="Padding/Body/CoopHeader/Row/Medallion/Disc"]
+rect_min_size = Vector2( 50, 50 )
+size_flags_horizontal = 4
+size_flags_vertical = 4
+mouse_filter = 2
+expand = true
+stretch_mode = 6
+
+[node name="Ring" type="TextureRect" parent="Padding/Body/CoopHeader/Row/Medallion"]
+texture = ExtResource( 11 )
+rect_min_size = Vector2( 84, 84 )
+mouse_filter = 2
+expand = true
+stretch_mode = 6
+
+[node name="Info" type="VBoxContainer" parent="Padding/Body/CoopHeader/Row"]
+size_flags_horizontal = 3
+size_flags_vertical = 4
+custom_constants/separation = 4
+
+[node name="Name" type="Label" parent="Padding/Body/CoopHeader/Row/Info"]
+custom_fonts/font = ExtResource( 8 )
+valign = 1
+autowrap = true
+
+[node name="WayBadge" type="PanelContainer" parent="Padding/Body/CoopHeader/Row/Info"]
+size_flags_horizontal = 0
+mouse_filter = 2
+custom_styles/panel = SubResource( 3 )
+
+[node name="Way" type="Label" parent="Padding/Body/CoopHeader/Row/Info/WayBadge"]
+custom_fonts/font = ExtResource( 9 )
+
+[node name="Divider" type="TextureRect" parent="Padding/Body/CoopHeader"]
+texture = ExtResource( 12 )
+rect_min_size = Vector2( 0, 18 )
+mouse_filter = 2
+expand = true
+stretch_mode = 6
+
+[node name="DescWell" type="PanelContainer" parent="Padding/Body"]
+size_flags_vertical = 3
+custom_styles/panel = SubResource( 5 )
+
+[node name="Description" parent="Padding/Body/DescWell" instance=ExtResource( 2 )]
+custom_constants/separation = 10
 expand_indefinitely = false
 
 [node name="Choose" type="Button" parent="Padding/Body"]
-rect_min_size = Vector2( 0, 62 )
+rect_min_size = Vector2( 0, 60 )
 theme = ExtResource( 5 )
 custom_fonts/font = ExtResource( 7 )
 text = "MENU_CHOOSE"
 script = ExtResource( 6 )
+
+[node name="AnimTween" type="Tween" parent="."]

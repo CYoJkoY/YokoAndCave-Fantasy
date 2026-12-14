@@ -6,10 +6,12 @@ const PLAYER_PANEL = preload("res://mods-unpacked/YokoAndCave-Fantasy/extensions
 const JobService = preload("res://mods-unpacked/YokoAndCave-Fantasy/extensions/services/job_service.gd")
 
 onready var _players: GridContainer = $Center/Players
+onready var _fade_tween: Tween = $FadeTween
 var _remaining: int = 0
 
 func open(choices: Dictionary) -> void:
     _remaining = choices.size()
+    _players.columns = 1 if choices.size() <= 1 else 2
     for player_index in choices:
         var panel = PLAYER_PANEL.instance()
         _players.add_child(panel)
@@ -18,6 +20,10 @@ func open(choices: Dictionary) -> void:
             panel.focus_emulator = _add_focus_emulator(panel, player_index)
         panel.setup(player_index, choices[player_index], choices.size() > 2)
     restore_focus()
+
+    modulate.a = 0.0
+    _fade_tween.interpolate_property(self, "modulate:a", 0.0, 1.0, 0.22, Tween.TRANS_CUBIC, Tween.EASE_OUT)
+    _fade_tween.start()
 
 func restore_focus() -> void:
     for panel in _players.get_children():
