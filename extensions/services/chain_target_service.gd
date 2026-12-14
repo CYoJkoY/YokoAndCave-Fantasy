@@ -45,21 +45,20 @@ static func collect_nearby_enemies(
 	var result_distances: Array = []
 	var radius_squared: float = radius * radius
 	for enemy in main._entity_spawner.get_all_enemies(false):
-		if !Utils.fa_can_target_enemy(player_index, enemy):
-			continue
-		if excluded_ids.has(enemy.get_instance_id()):
+		if !is_instance_valid(enemy):
 			continue
 
 		var distance_squared: float = enemy.global_position.distance_squared_to(center)
 		if distance_squared > radius_squared:
 			continue
+		if result.size() == max_count and distance_squared > result_distances.back():
+			continue
+		if excluded_ids.has(enemy.get_instance_id()) or !Utils.fa_can_target_enemy(player_index, enemy):
+			continue
 
 		var insert_index: int = result_distances.size()
 		while insert_index > 0 and distance_squared <= result_distances[insert_index - 1]:
 			insert_index -= 1
-		if insert_index >= max_count:
-			continue
-
 		result.insert(insert_index, enemy)
 		result_distances.insert(insert_index, distance_squared)
 		if result.size() > max_count:

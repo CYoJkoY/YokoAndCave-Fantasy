@@ -172,20 +172,26 @@ func _is_valid_target(target) -> bool:
 
 func _choose_main_target() -> Unit:
     var selected: Unit = null
-    for enemy in (_main._entity_spawner.get_all_enemies(false) + _main._entity_spawner.neutrals):
-        if _is_valid_target(enemy) and (selected == null or enemy.current_stats.health > selected.current_stats.health):
-            selected = enemy
+    var spawner = _main._entity_spawner
+    for group in [spawner.get_all_enemies(false), spawner.neutrals]:
+        for enemy in group:
+            if _is_valid_target(enemy) and (selected == null or enemy.current_stats.health > selected.current_stats.health):
+                selected = enemy
     return selected
 
 
 func _choose_extra_target() -> Unit:
-    var candidates: Array = (_main._entity_spawner.get_all_enemies(false) + _main._entity_spawner.neutrals)
-    if candidates.empty():
+    var enemies: Array = _main._entity_spawner.get_all_enemies(false)
+    var neutrals: Array = _main._entity_spawner.neutrals
+    var enemy_count: int = enemies.size()
+    var count: int = enemy_count + neutrals.size()
+    if count == 0:
         return null
-    var start: int = Utils.randi_range(0, candidates.size() - 1)
+    var start: int = Utils.randi_range(0, count - 1)
     var fallback: Unit = null
-    for offset in range(candidates.size()):
-        var enemy = candidates[(start + offset) % candidates.size()]
+    for offset in count:
+        var index: int = (start + offset) % count
+        var enemy = enemies[index] if index < enemy_count else neutrals[index - enemy_count]
         if _is_valid_target(enemy):
             if enemy != _target and enemy != _last_main_target:
                 return enemy

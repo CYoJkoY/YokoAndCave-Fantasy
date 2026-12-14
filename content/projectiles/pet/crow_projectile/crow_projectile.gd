@@ -1,6 +1,7 @@
 extends PlayerProjectile
 
 const BASE_SPRITE_SCALE: Vector2 = Vector2(0.54, 0.54)
+const EXTRA_FLIGHT_DISTANCE: float = 50.0
 const FADE_OUT_WINDOW: float = 0.06
 
 var _active: bool = false
@@ -17,8 +18,12 @@ func shoot() -> void:
     _sprite.rotation = 0.0
 
 
+func _set_time_until_max_range() -> void:
+    ._set_time_until_max_range()
+    _time_until_max_range += EXTRA_FLIGHT_DISTANCE / _weapon_stats.projectile_speed
+
+
 func _physics_process(delta: float) -> void:
-    ._physics_process(delta)
     if not _active or not is_inside_tree() or not _hitbox.active:
         return
 

@@ -16,7 +16,7 @@ const SOFT_LEASH_RADIUS: float = 540.0
 const HARD_LEASH_RADIUS: float = 760.0
 const PERCH_MAX_OWNER_DIST: float = 420.0
 const SCOUT_MIN_RANGE: float = 580.0
-const SCOUT_RANGE_BUFFER: float = 220.0
+const SCOUT_RANGE_BUFFER: float = 100.0
 
 const ACCEL_NORMAL: float = 680.0
 const ACCEL_BRAKE: float = 880.0

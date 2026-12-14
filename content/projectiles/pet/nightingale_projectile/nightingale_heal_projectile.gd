@@ -19,7 +19,6 @@ var _add_material: CanvasItemMaterial = null
 
 
 func _ready() -> void:
-    ._ready()
     _add_material = CanvasItemMaterial.new()
     _add_material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
     for _i in range(TRAIL_POOL_SIZE):
@@ -54,14 +53,10 @@ func shoot() -> void:
 
 
 func _physics_process(delta: float) -> void:
-    if _active and is_inside_tree() and _hitbox.active:
-        _update_homing(delta)
-
-    ._physics_process(delta)
-
     if not _active or not is_inside_tree() or not _hitbox.active:
         return
 
+    _update_homing(delta)
     _age += delta
 
     var pop_t: float = clamp(_age / 0.10, 0.0, 1.0)

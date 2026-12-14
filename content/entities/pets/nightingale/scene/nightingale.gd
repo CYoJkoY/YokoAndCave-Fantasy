@@ -38,6 +38,7 @@ const DEFAULT_SPEED: float = 320.0
 const MIN_ALTITUDE: float = 24.0
 const MAX_ALTITUDE: float = 54.0
 
+const DASH_RETRY_TICKS: float = 3.0
 const DASH_PREP_DURATION: float = 0.115
 const DASH_RECOVER_DURATION: float = 0.22
 const DASH_EXIT_DISTANCE: float = 155.0
@@ -54,7 +55,6 @@ onready var _visuals: Node2D = $Animation
 onready var _parts_offset: Node2D = $Animation/Offset
 onready var _dash_hitbox: Hitbox = $DashHitbox
 onready var _dash_hitbox_collision: CollisionShape2D = $DashHitbox/Collision
-onready var _target_shape: CircleShape2D = $TargetTriggerZone/CollisionShape2D.shape
 
 var _dash_hitbox_shape: RectangleShape2D = null
 var _dash_hitbox_enabled: bool = false
@@ -71,7 +71,6 @@ var _current_cooldown: float = 0.0
 
 var _target_refresh_left: float = 0.0
 var _attack_target: Node2D = null
-var _targets_in_range: Array = []
 
 var _state: int = FlightState.FLUTTER
 var _velocity: Vector2 = Vector2.ZERO
@@ -181,10 +180,6 @@ func _apply_current_stats() -> void:
     _current_heal_stats.burning_data.from = self
     _current_dash_stats.burning_data.from = self
     _apply_dash_stats_to_hitbox()
-    var radius: float = max(SCOUT_MIN_RANGE, _current_dash_stats.max_range + SCOUT_RANGE_BUFFER)
-    if _target_shape.radius != radius:
-        _target_shape.radius = radius
-        _target_refresh_left = 0.0
 
 
 func get_stats() -> Array:
@@ -225,9 +220,6 @@ func die(args: Entity.DieArgs = Utils.default_die_args) -> void:
 
 func _exit_tree() -> void:
     _disable_dash_hitbox()
-    for target in _targets_in_range:
-        _disconnect_target(target)
-    _targets_in_range.clear()
 
 
 func _integrate_forces(state: Physics2DDirectBodyState) -> void:
@@ -538,7 +530,8 @@ func _step_aerial_motion(delta: float, desired_vel: Vector2, base_speed: float, 
 
 func _try_start_swoop_dash() -> void:
     var target: Node2D = _pick_dash_target()
-    if not _can_target(target):
+    if target == null:
+        _current_cooldown = DASH_RETRY_TICKS
         return
 
     _attack_target = target
@@ -988,7 +981,8 @@ func _refresh_target() -> void:
     _target_refresh_left = TARGET_REFRESH_INTERVAL
 
     var dash_range: float = _current_dash_stats.max_range
-    var scout_sq: float = _target_shape.radius * _target_shape.radius
+    var scout_range: float = max(SCOUT_MIN_RANGE, dash_range + SCOUT_RANGE_BUFFER)
+    var scout_sq: float = scout_range * scout_range
     var owner_pos: Vector2 = _get_owner_position()
     var owner_limit_sq: float = pow(SOFT_LEASH_RADIUS + dash_range, 2)
 
@@ -1002,7 +996,7 @@ func _refresh_target() -> void:
 
     var nearest: Node2D = retained
     var nearest_sq: float = retained_sq if retained != null else scout_sq
-    for enemy in _targets_in_range:
+    for enemy in _entity_spawner_ref.get_all_enemies(false):
         if not _can_target(enemy):
             continue
         var epos: Vector2 = _target_position(enemy)
@@ -1026,7 +1020,7 @@ func _pick_dash_target() -> Node2D:
     var dash_sq: float = dash_range * dash_range
     var candidates: Array = []
 
-    for enemy in _targets_in_range:
+    for enemy in _entity_spawner_ref.get_all_enemies(false):
         if not _can_target(enemy):
             continue
         var epos: Vector2 = _target_position(enemy)
@@ -1075,36 +1069,6 @@ func _pick_dash_target() -> Node2D:
             best_target = enemy
 
     return best_target
-
-
-func _on_TargetTriggerZone_body_entered(body: Node) -> void:
-    if not body is Enemy or _targets_in_range.has(body):
-        return
-    _targets_in_range.append(body)
-    body.connect("died", self, "on_target_died")
-    if _attack_target == null:
-        _target_refresh_left = 0.0
-
-
-func _on_TargetTriggerZone_body_exited(body: Node) -> void:
-    _remove_target(body)
-
-
-func on_target_died(target: Node2D, _args: Entity.DieArgs) -> void:
-    _remove_target(target)
-
-
-func _remove_target(target: Node) -> void:
-    _disconnect_target(target)
-    _targets_in_range.erase(target)
-    if _attack_target == target:
-        _attack_target = null
-        _target_refresh_left = 0.0
-
-
-func _disconnect_target(target: Node) -> void:
-    if is_instance_valid(target) and target.is_connected("died", self, "on_target_died"):
-        target.disconnect("died", self, "on_target_died")
 
 
 static func _bezier2(p0: Vector2, p1: Vector2, p2: Vector2, t: float) -> Vector2:

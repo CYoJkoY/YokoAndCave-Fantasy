@@ -1,6 +1,7 @@
 extends Pet
 
 const TARGET_REFRESH_INTERVAL: float = 0.1
+const MOVEMENT_REFRESH_INTERVAL: float = 0.2
 
 export(String) var damage_tracking_id = ""
 var _damage_tracking_id_hash: int = Keys.empty_hash
@@ -19,6 +20,7 @@ var _cooldown: float = 0.0
 var _is_shooting: bool = false
 var _next_proj_rotation = 0
 var _target_refresh_left: float = 0.0
+var _movement_refresh_left: float = 0.0
 
 # ══════════════════════════════════════════ Extension ══════════════════════════════════════════ #
 func init(zone_min_pos: Vector2, zone_max_pos: Vector2, p_players_ref: Array = [], entity_spawner_ref = null) -> void:
@@ -32,6 +34,7 @@ func update_data(effect: PetEffect) -> void:
     reload_data()
 
     _cooldown = _current_weapon_stats.cooldown
+    _movement_refresh_left = 0.0
 
 func should_data_be_reload() -> bool:
     return true
@@ -53,12 +56,17 @@ func get_stats() -> Array:
 func _physics_process(delta) -> void:
     if dead: return
 
-    _current_target_behavior.update_target()
+    _movement_refresh_left -= delta
+    if _movement_refresh_left <= 0.0 or !is_instance_valid(current_target) or current_target.dead:
+        _current_target_behavior.update_target()
+        _movement_refresh_left = MOVEMENT_REFRESH_INTERVAL
 
     var attack_was_ready: bool = _cooldown <= 0.0
     _cooldown -= Utils.physics_one(delta)
+    if _cooldown > 0.0 or _is_shooting: return
+
     _target_refresh_left -= delta
-    if _target_refresh_left <= 0.0 or (!attack_was_ready and _cooldown <= 0.0):
+    if !attack_was_ready or _target_refresh_left <= 0.0:
         _refresh_current_target()
 
     if !should_shoot(_cooldown, _current_target): return

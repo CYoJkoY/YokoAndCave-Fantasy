@@ -16,10 +16,11 @@ func shoot_ex(p_from: Node, pos: Vector2, p_velocity: Vector2, p_rotation: float
         p_weapon_stats: WeaponStats, damage_tracking_key: int, effects: Array,
         hitbox_args: Hitbox.HitboxArgs, knockback_direction: Vector2) -> void:
     player_index = p_from.player_index
-    var targets: Array = Utils.fa_collect_enemy_targets(player_index, Utils.get_scene_node()._entity_spawner.get_all_enemies(false))
-    _has_target = not targets.empty()
+    var enemies: Array = Utils.get_scene_node()._entity_spawner.get_all_enemies(false)
+    var target: Enemy = Utils.fa_get_random_enemy(player_index, enemies, [])
+    _has_target = target != null
     if _has_target:
-        pos = targets[randi() % targets.size()].global_position
+        pos = target.global_position
     p_rotation = rand_range(0.0, TAU)
     p_velocity = Vector2.ZERO
     .shoot_ex(p_from, pos, p_velocity, p_rotation, p_weapon_stats,
@@ -63,15 +64,19 @@ func _physics_process(delta: float) -> void:
 
 func _damage_enemies() -> void:
     var direction: Vector2 = Vector2.RIGHT.rotated(rotation)
+    var origin: Vector2 = global_position
+    var half_width: float = LASER_HALF_WIDTH * _beam.rect_scale.y + 28.0
     for enemy in Utils.get_scene_node()._entity_spawner.get_all_enemies(false):
-        if not Utils.fa_can_target_enemy(player_index, enemy) or _hit_enemies.has(enemy.get_instance_id()) or _hitbox.ignored_objects.has(enemy):
+        if not is_instance_valid(enemy):
             continue
-        var offset: Vector2 = enemy.global_position - global_position
-        if abs(offset.dot(direction)) > LASER_HALF_LENGTH:
+        var offset: Vector2 = enemy.global_position - origin
+        if abs(offset.cross(direction)) > half_width or abs(offset.dot(direction)) > LASER_HALF_LENGTH:
             continue
-        if abs(offset.cross(direction)) <= LASER_HALF_WIDTH * _beam.rect_scale.y + 28.0:
-            _hit_enemies[enemy.get_instance_id()] = true
-            enemy.call_deferred("hurt_area_entered_deferred", _hitbox)
+        var id: int = enemy.get_instance_id()
+        if _hit_enemies.has(id) or _hitbox.ignored_objects.has(enemy) or not Utils.fa_can_target_enemy(player_index, enemy):
+            continue
+        _hit_enemies[id] = true
+        enemy.call_deferred("hurt_area_entered_deferred", _hitbox)
 
 
 func _on_Hitbox_hit_something(thing_hit: Node, damage_dealt: int) -> void:

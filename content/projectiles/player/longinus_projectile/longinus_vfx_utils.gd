@@ -64,12 +64,14 @@ static func nearest_point_on_path(source_points: Array, point: Vector2) -> Vecto
     var closest_distance: float = point.distance_squared_to(closest_point)
     for i in range(1, source_points.size()):
         var a: Vector2 = source_points[i - 1]
-        var ab: Vector2 = source_points[i] - a
+        var b: Vector2 = source_points[i]
+        var ab: Vector2 = b - a
+        var projection: float = (point - a).dot(ab)
+        # The previous segment already covered this endpoint.
+        if projection <= 0.0:
+            continue
         var length_squared: float = ab.length_squared()
-        var closest: Vector2 = a
-        if length_squared > 0.0001:
-            var t: float = clamp((point - a).dot(ab) / length_squared, 0.0, 1.0)
-            closest = a + ab * t
+        var closest: Vector2 = b if projection >= length_squared else a + ab * (projection / length_squared)
         var distance_squared: float = point.distance_squared_to(closest)
         if distance_squared < closest_distance:
             closest_distance = distance_squared
